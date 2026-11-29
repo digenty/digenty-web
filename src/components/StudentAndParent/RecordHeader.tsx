@@ -48,7 +48,8 @@ export const RecordHeader = ({
   loadingArms?: boolean;
 }) => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [filterCount, setFilterCount] = useState(0);
+  // Counted from what is actually applied, so it follows selections being cleared or reset.
+  const filterCount = [filter.branchSelected, filter.classSelected, filter.armSelected, filter.statusSelected].filter(Boolean).length;
 
   const { branchIds: assignedBranchIds, isMain, isAdmin, adminBranchIds, permissions } = useLoggedInUser();
   const canManage = canManageStudentParentRecords(permissions);
@@ -190,7 +191,6 @@ export const RecordHeader = ({
                   onValueChange={value => {
                     const branch = visibleBranches.data?.find((branch: BranchWithClassLevels) => branch.branch.uuid === value);
                     onFilterChange("branchSelected", branch?.branch);
-                    setFilterCount(prev => (!filter.branchSelected ? prev + 1 : prev));
                   }}
                 >
                   <SelectTrigger className="bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal!">
@@ -226,7 +226,6 @@ export const RecordHeader = ({
                     onValueChange={value => {
                       const cls = visibleClasses.data.content?.find((cls: ClassType) => cls.uuid === value);
                       onFilterChange("classSelected", cls);
-                      setFilterCount(prev => (!filter.classSelected ? prev + 1 : prev));
                     }}
                   >
                     <SelectTrigger className="bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal!">
@@ -298,7 +297,6 @@ export const RecordHeader = ({
                         onValueChange={value => {
                           const arm = arms.data?.find((arm: Arm) => arm.uuid === value);
                           onFilterChange("armSelected", arm);
-                          setFilterCount(prev => (!filter.armSelected ? prev + 1 : prev));
                         }}
                       >
                         <SelectTrigger className="bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal!">
@@ -326,7 +324,6 @@ export const RecordHeader = ({
                     onValueChange={value => {
                       const status = studentsStatus.find((status: { value: StudentsStatus; label: string }) => status.value === value);
                       onFilterChange("statusSelected", status);
-                      setFilterCount(prev => (!filter.statusSelected ? prev + 1 : prev));
                     }}
                   >
                     <SelectTrigger className="bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal!">
