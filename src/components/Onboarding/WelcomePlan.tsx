@@ -5,10 +5,9 @@ import { Button } from "../ui/button";
 
 interface WelcomePlanProps {
   onUpgrade: () => void;
-  onFinish: () => void;
 }
 
-export const WelcomePlan = ({ onUpgrade, onFinish }: WelcomePlanProps) => {
+export const WelcomePlan = ({ onUpgrade }: WelcomePlanProps) => {
   return (
     <div className="flex flex-col items-center gap-6 py-6 text-center">
       <div className="animate-in fade-in-0 zoom-in-95 flex flex-col items-center gap-3 duration-700" style={{ animationFillMode: "both" }}>
@@ -33,15 +32,6 @@ export const WelcomePlan = ({ onUpgrade, onFinish }: WelcomePlanProps) => {
           Choose a Plan
         </Button>
       </div>
-
-      {/* <button
-        type="button"
-        onClick={onFinish}
-        className="text-text-muted hover:text-text-default animate-in fade-in-0 text-xs font-medium underline-offset-4 delay-500 duration-700 hover:underline"
-        style={{ animationFillMode: "both" }}
-      >
-        Maybe later, take me to my dashboard
-      </button> */}
     </div>
   );
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useGetOnboardingProgress, useGetSchoolDetails } from "@/hooks/queryHooks/useSchool";
+import { useGetSchoolDetails } from "@/hooks/queryHooks/useSchool";
 import { useGetCurrentSubscription } from "@/hooks/queryHooks/useSubscription";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { MobileDrawer } from "../MobileDrawer";
 import { Modal } from "../Modal";
 import { Button } from "../ui/button";
-import { OnboardingStep, OnboardingStepsType } from "@/api/types";
+import { OnboardingStepsType } from "@/api/types";
 import { getSetupProgressBarClass } from "./constants";
 
 interface OnboardingStepsModalProps {

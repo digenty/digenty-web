@@ -2,7 +2,7 @@ import { CreateSchoolTypes } from "@/components/Onboarding/types";
 import api from "@/lib/axios/axios-auth";
 import apiPublic from "@/lib/axios/axios-public";
 import { isAxiosError } from "axios";
-import { updateSchoolPayload } from "./types";
+import { OnboardingSchoolUpdatePayload, updateSchoolPayload } from "./types";
 
 export const addSchool = async (payload: CreateSchoolTypes) => {
   try {
@@ -16,7 +16,7 @@ export const addSchool = async (payload: CreateSchoolTypes) => {
   }
 };
 
-export const updateSchool = async (payload: updateSchoolPayload) => {
+export const updateSchool = async (payload: updateSchoolPayload | OnboardingSchoolUpdatePayload) => {
   try {
     const { data } = await api.put("/schools", payload);
     return data;
