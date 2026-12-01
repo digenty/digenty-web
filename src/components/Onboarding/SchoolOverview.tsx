@@ -8,17 +8,10 @@ import { Checkbox } from "../ui/checkbox";
 import { Button } from "../ui/button";
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { BranchType } from "./types";
+import { BranchFormValues } from "./types";
 import { FormikProps } from "formik";
 
 const numbersOfBranches = [2, 3, 4, 5, 6, 7];
-
-interface BranchFormValues {
-  activeOption: BranchType | null;
-  numOfBranches: number;
-  branches: { branchName: string; address: string; levels: string[] }[];
-  singleBranch: { branchName: string; address: string; levels: string[] };
-}
 
 interface SchoolOverviewProps {
   formik: FormikProps<BranchFormValues>;
@@ -149,7 +142,7 @@ export const SchoolOverview = ({ formik }: SchoolOverviewProps) => {
             </Select>
           </div>
 
-          <div className="flex flex-col gap-3 md:max-h-50 md:min-h-0 md:overflow-y-auto">
+          <div className="flex flex-col gap-3">
             {branches.map((b, index) => (
               <div key={index} className="bg-bg-muted flex flex-col gap-3 rounded-lg p-3">
                 <div className="flex items-center justify-between">

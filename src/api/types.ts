@@ -583,6 +583,19 @@ export interface UpdateBranchPayload {
   address: string;
 }
 
+/** PUT /schools while the school is still being onboarded (the token has no schoolId yet). */
+export interface OnboardingSchoolUpdatePayload {
+  schoolId?: number;
+  adminId?: number;
+  firstName?: string;
+  lastName?: string;
+  schoolName?: string;
+  schoolSize?: string;
+  role?: string;
+  country: string;
+  currency?: string;
+}
+
 export interface updateSchoolPayload {
   schoolId: number;
   logo: string;

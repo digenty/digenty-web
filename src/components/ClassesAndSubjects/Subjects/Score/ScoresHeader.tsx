@@ -24,7 +24,7 @@ export default function ScoresHeader({
   isError: boolean;
   onExport?: () => void;
   status: string;
-  /** False on tabs other than "Standard" — those have their own submit button below, so the score actions here don't apply and would just add confusing extra buttons. */
+  /** False on tabs other than "Annual Report" — those have their own submit button below, so the score actions here don't apply and would just add confusing extra buttons. */
   showScoreActions?: boolean;
 }) {
   const [openModal, setOpenModal] = useState<boolean>(false);

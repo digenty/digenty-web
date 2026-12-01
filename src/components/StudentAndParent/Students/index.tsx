@@ -208,8 +208,19 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
     });
   };
 
-  const handleFilterChange = (filter: string, value: Branch | ClassType | Arm | { value: StudentsStatus; label: string } | undefined) => {
-    setFilter(prev => ({ ...prev, [filter]: value }));
+  const handleFilterChange = (key: string, value: Branch | ClassType | Arm | { value: StudentsStatus; label: string } | undefined) => {
+    setFilter(prev => {
+      const next: ViewFilter = { ...prev, [key]: value };
+      // A class belongs to one branch and an arm to one class: a leftover pick from before would match no students.
+      if (key === "branchSelected" && next.classSelected && next.branchSelected && next.classSelected.branchId !== next.branchSelected.id) {
+        next.classSelected = undefined;
+        next.armSelected = undefined;
+      }
+      if (key === "classSelected") next.armSelected = undefined;
+      return next;
+    });
+    // Page numbers belong to the previous result set.
+    setPage(1);
   };
 
   useEffect(() => {

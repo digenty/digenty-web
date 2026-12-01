@@ -11,6 +11,7 @@ import { toast } from "@/components/Toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetGradingsForClass } from "@/hooks/queryHooks/useGrading";
 import { useAddScore } from "@/hooks/queryHooks/useScore";
+import { useGetClassAssessments } from "@/hooks/queryHooks/useAssessment";
 import { useIsMidtermEnabled } from "@/hooks/queryHooks/useMidterm";
 import { useSubmitArmTeacherInput } from "@/hooks/queryHooks/useStudent";
 import { useGetSubjectStudents } from "@/hooks/queryHooks/useSubject";
@@ -22,9 +23,11 @@ import { SubjectReportPermissionWrapper } from "../SubjectReportPermissionWrappe
 import { DevelopmentPreview } from "./DevelopmentPreview";
 import { useArmDevelopmentData } from "./DevelopmentPreview/useArmDevelopmentData";
 import { MidtermComments } from "./MidtermComments";
+import { MidtermScores, midtermScoreKey } from "./MidtermScores";
 import ScoresHeader from "./ScoresHeader";
 
 const MIDTERM_COMMENTS_TAB = "Mid-term Comments";
+const MIDTERM_SCORES_TAB = "Mid-term Scores";
 
 export default function Score() {
   useBreadcrumb([
@@ -39,8 +42,9 @@ export default function Score() {
   const armId = pathname.split("/")[8];
 
   const [updatedData, setUpdatedData] = useState<ScoreType[]>([]);
-  const [activeScoreTab, setActiveScoreTab] = useState<string>("Standard");
+  const [activeScoreTab, setActiveScoreTab] = useState<string>("Annual Report");
   const [developmentEdits, setDevelopmentEdits] = useState<Record<string, string>>({});
+  const [midtermScoreEdits, setMidtermScoreEdits] = useState<Record<string, string>>({});
   const [midtermCommentEdits, setMidtermCommentEdits] = useState<Record<number, string>>({});
 
   const { data: studentsItem, isLoading, isError, error } = useGetSubjectStudents(Number(subjectId), Number(armId));
@@ -60,15 +64,26 @@ export default function Score() {
   // Local edits win over whatever was last saved, so an in-progress rating survives switching category tabs.
   const developmentRatings = { ...developmentServerRatings, ...developmentEdits };
   const midtermComments = { ...midtermServerComments, ...midtermCommentEdits };
-  const scoreTabs = ["Standard", ...developmentCategories.map(category => category.categoryName), ...(midtermEnabled ? [MIDTERM_COMMENTS_TAB] : [])];
-  const activeDevelopmentCategory = developmentCategories.find(category => category.categoryName === activeScoreTab);
-
   const assessmentHeader = Object.values((studentsData[0]?.assessmentScores ?? {}) as Record<string, Assessment>).map((assessment: Assessment) => ({
     assessmentId: assessment.assessmentId,
     assessmentName: assessment.assessmentName,
     weight: assessment.weight,
     score: assessment.score,
   }));
+  const { data: classAssessments } = useGetClassAssessments(Number(classId));
+  const midtermAssessmentIds = new Set<number>(
+    ((classAssessments?.data?.assessments ?? []) as { id: number; includeInMidterm?: boolean }[]).filter(a => a.includeInMidterm).map(a => a.id),
+  );
+  const midtermColumns = assessmentHeader.filter(header => midtermAssessmentIds.has(header.assessmentId));
+  const showMidtermScores = midtermEnabled && midtermColumns.length > 0;
+  const scoreTabs = [
+    "Annual Report",
+    ...(showMidtermScores ? [MIDTERM_SCORES_TAB] : []),
+    ...developmentCategories.map(category => category.categoryName),
+    ...(midtermEnabled ? [MIDTERM_COMMENTS_TAB] : []),
+  ];
+  const activeDevelopmentCategory = developmentCategories.find(category => category.categoryName === activeScoreTab);
+
   const gradings = classGrading?.data ?? [];
 
   const handleSubmit = (status: "SUBMITTED" | "IN_PROGRESS", closeModal: (bool: boolean) => void) => {
@@ -168,6 +183,36 @@ export default function Score() {
     );
   };
 
+  // Mid-term scores go through the same report endpoint as the Annual Report tab. Always IN_PROGRESS so saving mid-term scores never
+  // submits (locks) the full-term report. Every assessment of an edited student is sent, with the edits laid over the saved scores.
+  const handleSubmitMidtermScores = () => {
+    const editedStudentIds = new Set(Object.keys(midtermScoreEdits).map(key => Number(key.split("-")[0])));
+    const payload: SubmitScorePayload = {
+      subjectId: Number(subjectId),
+      armId: Number(armId),
+      status: "IN_PROGRESS",
+      studentReports: studentsData
+        .filter((student: ScoreType) => editedStudentIds.has(student.studentId))
+        .map((student: ScoreType) => ({
+          studentId: student.studentId,
+          scores: (Object.values(student.assessmentScores) as Assessment[]).map((assessment: Assessment) => {
+            const edited = midtermScoreEdits[midtermScoreKey(student.studentId, assessment.assessmentId)];
+            return { assessmentId: assessment.assessmentId, score: edited === undefined ? assessment.score : Number(edited) || 0 };
+          }),
+        })),
+    };
+
+    mutate(payload, {
+      onSuccess: () => {
+        toast({ title: "Saved", description: "Mid-term scores saved successfully", type: "success" });
+        setMidtermScoreEdits({});
+      },
+      onError: error => {
+        toast({ title: "Could not save", description: getApiErrorMessage(error, "Failed to save mid-term scores"), type: "error" });
+      },
+    });
+  };
+
   const handleSubmitMidtermComments = () => {
     const studentReports = Object.entries(midtermCommentEdits).map(([studentId, midtermComment]) => ({
       studentId: Number(studentId),
@@ -190,13 +235,15 @@ export default function Score() {
   };
 
   const tabDescription =
-    activeScoreTab === "Standard"
+    activeScoreTab === "Annual Report"
       ? "Enter each student's score for every assessment below. Use “Save Scores as Draft” to keep editing later, or “Submit Scores” once you're done."
-      : activeScoreTab === MIDTERM_COMMENTS_TAB
-        ? "Write a short mid-term comment for each student below, then click “Submit Mid-term Comments” when you're done."
-        : activeDevelopmentCategory
-          ? `Rate each student on ${activeDevelopmentCategory.categoryName} using the scale below, then click “Submit ${activeDevelopmentCategory.categoryName} Ratings” when you're done.`
-          : "";
+      : activeScoreTab === MIDTERM_SCORES_TAB
+        ? "Enter each student's score for the mid-term assessments below, then click “Save Mid-term Scores”. These are saved as a draft and can be edited later."
+        : activeScoreTab === MIDTERM_COMMENTS_TAB
+          ? "Write a short mid-term comment for each student below, then click “Submit Mid-term Comments” when you're done."
+          : activeDevelopmentCategory
+            ? `Rate each student on ${activeDevelopmentCategory.categoryName} using the scale below, then click “Submit ${activeDevelopmentCategory.categoryName} Ratings” when you're done.`
+            : "";
 
   return (
     <SubjectReportPermissionWrapper subjectId={Number(subjectId)} isLoading={isLoading} type="edit">
@@ -207,7 +254,7 @@ export default function Score() {
           isError={isError}
           onExport={handleExport}
           status={status}
-          showScoreActions={activeScoreTab === "Standard"}
+          showScoreActions={activeScoreTab === "Annual Report"}
         />
 
         <div className="border-border-default hide-scrollbar flex w-full max-w-full min-w-0 items-center overflow-x-auto overscroll-x-contain border-b px-4 [-webkit-overflow-scrolling:touch] md:px-8">
@@ -237,7 +284,7 @@ export default function Score() {
         )}
 
         {/* Kept mounted (just hidden) on other tabs so unsaved score inputs aren't lost when switching tabs. */}
-        <div className={cn("flex flex-col gap-5", activeScoreTab !== "Standard" && "hidden")}>
+        <div className={cn("flex flex-col gap-5", activeScoreTab !== "Annual Report" && "hidden")}>
           <>
             {!isLoading && isError && !studentsItem && (
               <div className="flex h-80 items-center justify-center pt-15">
@@ -293,6 +340,24 @@ export default function Score() {
             editable={status === "IN_PROGRESS" || status === "NOT_SUBMITTED" || status === "APPROVED_EDIT_ACCESS"}
             onSubmit={handleSubmitDevelopment}
             isSubmitting={isSubmittingDevelopment}
+          />
+        )}
+
+        {activeScoreTab === MIDTERM_SCORES_TAB && showMidtermScores && !isLoading && !isError && studentsData.length > 0 && (
+          <MidtermScores
+            students={studentsData.map((s: ScoreType) => ({
+              studentId: s.studentId,
+              studentName: s.studentName,
+              scores: Object.fromEntries((Object.values(s.assessmentScores) as Assessment[]).map((a: Assessment) => [a.assessmentId, a.score])),
+            }))}
+            columns={midtermColumns}
+            edits={midtermScoreEdits}
+            onScoreChange={(studentId, assessmentId, value) =>
+              setMidtermScoreEdits(prev => ({ ...prev, [midtermScoreKey(studentId, assessmentId)]: value }))
+            }
+            editable={status === "IN_PROGRESS" || status === "NOT_SUBMITTED" || status === "APPROVED_EDIT_ACCESS"}
+            onSubmit={handleSubmitMidtermScores}
+            isSubmitting={isSubmitting}
           />
         )}
 

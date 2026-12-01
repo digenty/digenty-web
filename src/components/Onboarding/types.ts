@@ -23,3 +23,10 @@ export interface CreateBranchPayload {
   }[];
 }
 export type BranchType = "one" | "multiple";
+
+export interface BranchFormValues {
+  activeOption: BranchType | null;
+  numOfBranches: number;
+  branches: { branchName: string; address: string; levels: string[] }[];
+  singleBranch: { branchName: string; address: string; levels: string[] };
+}

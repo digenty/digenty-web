@@ -3,8 +3,7 @@
 import { useGetOnboardingProgress } from "@/hooks/queryHooks/useSchool";
 import { JWTPayload } from "@/types";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import OnboardingModal from "./OnBoardingModal";
+import { useEffect } from "react";
 import { OnboardingStepsModal } from "./OnboardingStepsModal";
 import { OnboardingStepsType } from "@/api/types";
 import { useOnboardingStore } from "@/store";
@@ -15,20 +14,8 @@ interface OnboardingFlowProps {
 
 export const OnboardingFlow = ({ user }: OnboardingFlowProps) => {
   const pathname = usePathname();
-  const needsOnboarding = !user?.schoolId;
-  // Nothing to have progress on before a school exists — this endpoint is school-scoped.
-  const { data: progressResp, isLoading: isProgressLoading, refetch: refetchProgress } = useGetOnboardingProgress(!needsOnboarding);
-
-  // Once the welcome flow opens, keep it mounted until it explicitly finishes.
-  // schoolId flips truthy partway through (right after the branch step), but the
-  // user still has the welcome/plan step left to see - if we derived this straight
-  // from `needsOnboarding` it would unmount mid-flow and let the setup-guide modal
-  // below race in ahead of it.
-  const [isOnboardingModalOpen, setIsOnboardingModalOpen] = useState(needsOnboarding);
-
-  useEffect(() => {
-    if (needsOnboarding) setIsOnboardingModalOpen(true);
-  }, [needsOnboarding]);
+  // The welcome flow lives at /staff/onboarding now; the core layout redirects there until a school exists.
+  const { data: progressResp, isLoading: isProgressLoading, refetch: refetchProgress } = useGetOnboardingProgress(!!user?.schoolId);
 
   const apiSteps = progressResp?.data?.steps || [];
 
@@ -52,19 +39,11 @@ export const OnboardingFlow = ({ user }: OnboardingFlowProps) => {
       const isSetupPage = pathname.includes("/settings");
 
       // Auto-open if required steps are not completed AND it's not a setup page AND it's currently closed
-      // AND the welcome flow modal isn't still showing its final step.
-      if (!areRequiredStepsCompleted && !isSetupPage && !showSetupSteps && !isOnboardingModalOpen) {
+      if (!areRequiredStepsCompleted && !isSetupPage && !showSetupSteps) {
         setShowSetupSteps(true);
       }
     }
-  }, [user?.schoolId, isProgressLoading, areRequiredStepsCompleted, pathname, setShowSetupSteps, isOnboardingModalOpen]);
+  }, [user?.schoolId, isProgressLoading, areRequiredStepsCompleted, pathname, setShowSetupSteps]);
 
-  return (
-    <>
-      {isOnboardingModalOpen && <OnboardingModal initialShow={isOnboardingModalOpen} onClose={() => setIsOnboardingModalOpen(false)} />}
-      {!isOnboardingModalOpen && showSetupSteps && user?.isMain && (
-        <OnboardingStepsModal open={showSetupSteps} setOpen={setShowSetupSteps} apiSteps={apiSteps} />
-      )}
-    </>
-  );
+  return <>{showSetupSteps && user?.isMain && <OnboardingStepsModal open={showSetupSteps} setOpen={setShowSetupSteps} apiSteps={apiSteps} />}</>;
 };
