@@ -4,6 +4,7 @@ import {
   deleteAssessment,
   getAssessmentDefault,
   getAssessmentForBranch,
+  getAssessmentsForClass,
   updateAssessmentForLevel,
   updateMidtermAssessments,
 } from "@/api/assessment";
@@ -92,5 +93,13 @@ export const useDeleteAssessment = () => {
       queryClient.invalidateQueries({ queryKey: [levelKeys.levelAssessments] });
       queryClient.invalidateQueries({ queryKey: midtermKeys.all });
     },
+  });
+};
+
+export const useGetClassAssessments = (classId?: number) => {
+  return useQuery({
+    queryKey: assessmentKeys.classAssessments(classId as number),
+    queryFn: () => getAssessmentsForClass(classId as number),
+    enabled: !!classId,
   });
 };

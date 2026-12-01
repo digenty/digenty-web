@@ -1,4 +1,5 @@
 import { addScoreToStudent, viewStudentScore } from "@/api/score";
+import { midtermKeys } from "@/queries/midterm";
 import { scoresKey } from "@/queries/score";
 import { subjectKeys } from "@/queries/subject";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,6 +14,8 @@ export const useAddScore = () => {
       queryClient.invalidateQueries({
         queryKey: [subjectKeys.studentsBySubjectClass],
       });
+      // Mid-term reports are built from these scores, so a cached report would keep showing the old ones.
+      queryClient.invalidateQueries({ queryKey: midtermKeys.all });
     },
     // "Subject '…' is not taught in this class" / 404: the subject was removed from the class, so refresh the subject list.
     onError: refreshIfStale(queryClient),

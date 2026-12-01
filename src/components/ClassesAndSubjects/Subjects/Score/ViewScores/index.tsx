@@ -57,7 +57,7 @@ export const ViewScore = () => {
   const [activeSession, setActiveSession] = useState<string | null>();
   const [openRequest, setOpenRequest] = useState<boolean>(false);
   const [termFilterOpen, setTermFilterOpen] = useState<boolean>(false);
-  const [activeScoreTab, setActiveScoreTab] = useState<string>("Standard");
+  const [activeScoreTab, setActiveScoreTab] = useState<string>("Annual Report");
 
   const pageSize = 15;
 
@@ -70,7 +70,7 @@ export const ViewScore = () => {
     ratingLegend: developmentRatingLegend,
     ratings: developmentRatings,
   } = useArmDevelopmentData(Number(armId));
-  const scoreTabs = ["Standard", ...developmentCategories.map(category => category.categoryName)];
+  const scoreTabs = ["Annual Report", ...developmentCategories.map(category => category.categoryName)];
   const activeDevelopmentCategory = developmentCategories.find(category => category.categoryName === activeScoreTab);
 
   useBreadcrumb([
@@ -246,7 +246,7 @@ export const ViewScore = () => {
         })}
       </div>
 
-      {activeScoreTab === "Standard" && (
+      {activeScoreTab === "Annual Report" && (
         <>
           {isError && !isLoadingScores && !viewScoreData && (
             <div className="flex h-80 items-center justify-center">
