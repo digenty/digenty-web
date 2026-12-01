@@ -195,7 +195,7 @@ export default function Score() {
         .filter((student: ScoreType) => editedStudentIds.has(student.studentId))
         .map((student: ScoreType) => ({
           studentId: student.studentId,
-          scores: Object.values(student.assessmentScores).map((assessment: Assessment) => {
+          scores: (Object.values(student.assessmentScores) as Assessment[]).map((assessment: Assessment) => {
             const edited = midtermScoreEdits[midtermScoreKey(student.studentId, assessment.assessmentId)];
             return { assessmentId: assessment.assessmentId, score: edited === undefined ? assessment.score : Number(edited) || 0 };
           }),
@@ -348,7 +348,7 @@ export default function Score() {
             students={studentsData.map((s: ScoreType) => ({
               studentId: s.studentId,
               studentName: s.studentName,
-              scores: Object.fromEntries(Object.values(s.assessmentScores).map((a: Assessment) => [a.assessmentId, a.score])),
+              scores: Object.fromEntries((Object.values(s.assessmentScores) as Assessment[]).map((a: Assessment) => [a.assessmentId, a.score])),
             }))}
             columns={midtermColumns}
             edits={midtermScoreEdits}
