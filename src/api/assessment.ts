@@ -99,3 +99,15 @@ export const deleteAssessment = async (assessmentId: number) => {
     throw error;
   }
 };
+
+export const getAssessmentsForClass = async (classId: number) => {
+  try {
+    const { data } = await api.get("/assessments/class", { params: { classId } });
+    return data;
+  } catch (error: unknown) {
+    if (isAxiosError(error)) {
+      throw error.response?.data;
+    }
+    throw error;
+  }
+};
