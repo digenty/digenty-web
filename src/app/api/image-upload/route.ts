@@ -2,8 +2,13 @@ import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { spacesClient } from "@/lib/digitalOceanSpaces";
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
+import { hasValidSessionCookie } from "@/lib/session-cookie";
 
 export async function POST(req: Request) {
+  if (!(await hasValidSessionCookie())) {
+    return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  }
+
   try {
     const formData = await req.formData();
     const file = formData.get("file") as File;

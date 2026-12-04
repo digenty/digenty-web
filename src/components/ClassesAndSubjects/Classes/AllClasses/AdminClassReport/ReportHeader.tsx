@@ -14,12 +14,13 @@ import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
 import { cn } from "@/lib/utils";
-import { MoreHorizontalIcon } from "lucide-react";
+import { History, MoreHorizontalIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { StudentRow } from "../../ClassOverview/ClassReport/students";
 import { ApproveModal } from "../AllClassesModal";
 import { ReturnModal } from "./ClassReportModal";
+import { PastResultsSheet } from "./PastResultsSheet";
 import { toast } from "@/components/Toast";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canManageClassesAndSubjects } from "@/lib/permissions/classes-and-subjects";
@@ -56,6 +57,7 @@ export const ReportHeader = ({
 
   const [openApprove, setOpenApprove] = useState(false);
   const [openReturn, setOpenReturn] = useState(false);
+  const [openPast, setOpenPast] = useState(false);
   const [returnReason, setReturnReason] = useState("");
 
   const user = useLoggedInUser();
@@ -154,6 +156,14 @@ export const ReportHeader = ({
           isSubmitting={isSubmitting}
         />
       )}
+      {openPast && (
+        <PastResultsSheet
+          open={openPast}
+          setOpen={setOpenPast}
+          students={students.map(student => ({ id: student.id, name: student.name }))}
+          defaultStudentId={isStudentView ? Number(activeFilter) : undefined}
+        />
+      )}
       {openReturn && (
         <ReturnModal
           openReturnModal={openReturn}
@@ -201,6 +211,12 @@ export const ReportHeader = ({
 
           <div className="border-border-default border-t py-1 md:border-none">
             <div className="flex items-center gap-1 px-4 py-2 md:p-0">
+              <Button
+                onClick={() => setOpenPast(true)}
+                className="bg-bg-state-secondary border-border-default text-text-default flex h-8 items-center gap-1 rounded-md border px-2.5 text-sm font-medium"
+              >
+                <History className="text-icon-default-muted size-4" /> Past results
+              </Button>
               {!reportStatus ? (
                 <>
                   <Skeleton className="bg-bg-input-soft hidden h-8 w-22 md:block" />

@@ -58,7 +58,16 @@ export interface FeeItemPayment {
 export interface PayFeeRequest {
   studentFeeId: number;
   items: FeeItemPayment[];
+  /** First receipt. Kept alongside `paymentProofUrls` so a backend that only knows the single field still works. */
   paymentProofUrl: string;
+  paymentProofUrls?: string[];
+  /** Which invoice this payment is for, when the student has more than one in the term. */
+  invoiceId?: number;
+  /** Optional details of the transfer, so the school can match it to its bank statement. */
+  paidOn?: string;
+  method?: ReceiptPaymentMethod;
+  reference?: string;
+  note?: string;
 }
 
 export interface InvoiceLineItem {
@@ -67,6 +76,12 @@ export interface InvoiceLineItem {
   amount: number;
   amountPaid: number;
   balance: number;
+  /** Optional: when the backend sends it we use it, otherwise it is worked out from the amounts (see feeGrouping.ts). */
+  status?: FeeStatus;
+  /** Money the parent has reported (receipt sent) that the school has not confirmed yet. Not part of `amountPaid`. */
+  amountPendingReview?: number;
+  /** yyyy-MM-dd. Lets the screen say "Due 12 Jan" and flag overdue fees. */
+  dueDate?: string | null;
 }
 
 export interface InvoiceAccount {
@@ -89,6 +104,8 @@ export interface InvoiceResponse {
   className: string;
   termName: string;
   issueDate: string;
+  /** When the school sent the invoice to the parent (ISO date-time). Older backends omit it, then `issueDate` is shown instead. */
+  sentAt?: string | null;
   dueDate: string;
   requiredFees: InvoiceLineItem[];
   optionalFees: InvoiceLineItem[];
@@ -142,10 +159,12 @@ export const recordPayment = async (studentId: number, payload: PayFeeRequest): 
   }
 };
 
-export const getInvoice = async (studentId: number, termId?: number): Promise<InvoiceResponse> => {
+export const getInvoice = async (studentId: number, termId?: number, invoiceId?: number): Promise<InvoiceResponse> => {
   try {
     const params = new URLSearchParams();
     if (termId) params.append("termId", String(termId));
+    // Only sent when a student has several invoices in the term; without it the backend returns its default one.
+    if (invoiceId) params.append("invoiceId", String(invoiceId));
     const qs = params.toString();
     const { data } = await api.get(`/parent/portal/fees/${studentId}/invoice${qs ? `?${qs}` : ""}`);
     return data?.data ?? data;
@@ -174,6 +193,9 @@ export interface ParentPaymentHistoryEntry {
   feeItems: PaymentHistoryFeeItem[];
   reference: string | null;
   proofOfPaymentUrl: string | null;
+  proofOfPaymentUrls?: string[] | null;
+  /** True when the parent sent only a receipt, without choosing fee items. */
+  receiptOnly?: boolean;
   reviewedBy: string | null;
   note: string | null;
 }
@@ -185,12 +207,7 @@ export interface ParentPaymentHistoryResponse {
   size: number;
 }
 
-export const getParentPaymentHistory = async (
-  studentId: number,
-  termId?: number,
-  page = 0,
-  size = 10,
-): Promise<ParentPaymentHistoryResponse> => {
+export const getParentPaymentHistory = async (studentId: number, termId?: number, page = 0, size = 10): Promise<ParentPaymentHistoryResponse> => {
   try {
     const params = new URLSearchParams({ page: String(page), size: String(size) });
     if (termId) params.append("termId", String(termId));
@@ -200,4 +217,102 @@ export const getParentPaymentHistory = async (
     if (isAxiosError(error)) throw error.response?.data;
     throw error;
   }
+};
+
+/** Every receipt on a payment, whether the backend sent the single field, the list, or both. */
+export const getPaymentProofUrls = (entry: Pick<ParentPaymentHistoryEntry, "proofOfPaymentUrl" | "proofOfPaymentUrls">): string[] => {
+  const urls = entry.proofOfPaymentUrls?.length ? entry.proofOfPaymentUrls : entry.proofOfPaymentUrl ? [entry.proofOfPaymentUrl] : [];
+  return Array.from(new Set(urls));
+};
+
+export interface ResubmitProofPayload {
+  paymentProofUrls: string[];
+  note?: string;
+}
+
+/** Replace the receipts on a REJECTED payment. Puts it back in the school's review queue. */
+export const resubmitPaymentProof = async (studentId: number, paymentId: number, payload: ResubmitProofPayload): Promise<RecordPaymentResponse> => {
+  try {
+    const { data } = await api.put(`/parent/portal/fees/${studentId}/payments/${paymentId}/proof`, payload);
+    return data?.data ?? data;
+  } catch (error: unknown) {
+    if (isAxiosError(error)) throw error.response?.data;
+    throw error;
+  }
+};
+
+export type ReceiptPaymentMethod = Exclude<PaymentHistoryMethod, "ONLINE" | "BANK_TRANSFER_TERMINAL">;
+
+export interface SubmitReceiptPayload {
+  amount: number;
+  /** yyyy-MM-dd, the day the money was sent. */
+  paidOn: string;
+  method: ReceiptPaymentMethod;
+  reference?: string;
+  note?: string;
+  paymentProofUrls: string[];
+  invoiceId?: number;
+  /** Optional term; the backend defaults to the active one. */
+  termId?: number;
+}
+
+/** A receipt without choosing fee items (for money already sent). The school decides what it covers when they review it. */
+export const submitReceipt = async (studentId: number, payload: SubmitReceiptPayload): Promise<RecordPaymentResponse> => {
+  try {
+    const { data } = await api.post(`/parent/portal/fees/${studentId}/receipts`, payload);
+    return data?.data ?? data;
+  } catch (error: unknown) {
+    if (isAxiosError(error)) throw error.response?.data;
+    throw error;
+  }
+};
+
+/** One row of a student's invoices for a term. Used when a school has sent more than one. */
+export interface ParentInvoiceSummary {
+  invoiceId: number;
+  invoiceNumber: string;
+  /** Short label the school gave it, e.g. "Tuition" or "Uniform". Optional. */
+  title?: string | null;
+  issueDate?: string | null;
+  sentAt?: string | null;
+  dueDate?: string | null;
+  status: InvoiceStatus;
+  totalAmount?: number;
+  totalPaid: number;
+  totalBalance: number;
+}
+
+/** Total of an invoice, even if the backend only sent paid and balance. */
+export const getInvoiceTotal = (invoice: Pick<ParentInvoiceSummary, "totalAmount" | "totalPaid" | "totalBalance">) =>
+  invoice.totalAmount ?? invoice.totalPaid + invoice.totalBalance;
+
+export const getParentInvoices = async (studentId: number, termId?: number): Promise<ParentInvoiceSummary[]> => {
+  try {
+    const params = new URLSearchParams();
+    if (termId) params.append("termId", String(termId));
+    const qs = params.toString();
+    const { data } = await api.get(`/parent/portal/fees/${studentId}/invoices${qs ? `?${qs}` : ""}`);
+    const body = data?.data ?? data;
+    return Array.isArray(body) ? body : (body?.content ?? []);
+  } catch (error: unknown) {
+    if (isAxiosError(error)) throw error.response?.data;
+    throw error;
+  }
+};
+
+const SENT_FORMAT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+/**
+ * The date a parent sees for "when did the school send this?". Uses `sentAt`, and falls back to `issueDate` (labelled "Issued")
+ * until the backend returns `sentAt`, so the screen never shows a wrong "Sent" date.
+ */
+export const getInvoiceSentDate = (invoice: {
+  sentAt?: string | null;
+  issueDate?: string | null;
+}): { label: "Sent" | "Issued"; date: string } | null => {
+  const raw = invoice.sentAt || invoice.issueDate;
+  if (!raw) return null;
+  const parsed = new Date(raw);
+  if (isNaN(parsed.getTime())) return null;
+  return { label: invoice.sentAt ? "Sent" : "Issued", date: SENT_FORMAT.format(parsed) };
 };

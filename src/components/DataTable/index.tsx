@@ -25,6 +25,8 @@ interface DataTableProps<TData, TValue> {
   border?: boolean;
   headerBg?: boolean;
   meta?: TableMeta<TData>;
+  /** Rows this returns true for get a highlight and `data-highlighted`, so a page can scroll to them. */
+  isRowHighlighted?: (row: TData) => boolean;
   classNames?: {
     tableWrapper?: string;
     table?: string;
@@ -56,6 +58,7 @@ export const DataTable = <TData, TValue>({
   headerBg = false,
   classNames,
   meta,
+  isRowHighlighted,
 }: DataTableProps<TData, TValue>) => {
   const table = useReactTable({
     data,
@@ -131,8 +134,9 @@ export const DataTable = <TData, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
+                  data-highlighted={isRowHighlighted?.(row.original) ? "true" : undefined}
                   className={cn(
-                    "border-border-default data-[state=selected]:bg-bg-basic-gray-alpha-2 hover:bg-bg-basic-gray-alpha-2 border-y text-sm",
+                    "border-border-default data-[state=selected]:bg-bg-basic-gray-alpha-2 hover:bg-bg-basic-gray-alpha-2 data-[highlighted=true]:bg-bg-badge-orange border-y text-sm",
                     classNames?.tableRow,
                   )}
                 >

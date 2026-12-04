@@ -1,7 +1,8 @@
 "use client";
 
 import { getRetryErrorProps } from "@/lib/apiError";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { usePersistedLoad, usePersistValue } from "@/hooks/usePersistedState";
 import { BillFill, QuickReferenceAll } from "@digenty/icons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -30,11 +31,14 @@ const STORAGE_KEY = "invoices:pending-payments-view";
 // Wait for the saved view to be read before mounting, so the first fetch already uses the restored filters.
 export const PendingPayments = () => {
   const { loaded, value } = usePersistedLoad<SavedView>(STORAGE_KEY);
+  const highlightId = Number(useSearchParams().get("payment")) || undefined;
   if (!loaded) return <Skeleton className="bg-bg-input-soft! h-screen w-full" />;
-  return <PendingPaymentsView saved={value} />;
+  // Coming from a notification: ignore the saved filters so the payment isn't hidden by an old branch/term/search.
+  return <PendingPaymentsView saved={highlightId ? undefined : value} highlightId={highlightId} />;
 };
 
-const PendingPaymentsView = ({ saved }: { saved?: SavedView }) => {
+const PendingPaymentsView = ({ saved, highlightId }: { saved?: SavedView; highlightId?: number }) => {
+  const router = useRouter();
   const { schoolId, branchIds, isMain, isAdmin, adminBranchIds } = useLoggedInUser();
   const [page, setPage] = useState(saved?.page ?? 1);
   const [branchId, setBranchId] = useState<number | undefined>(saved?.branchId);
@@ -43,6 +47,8 @@ const PendingPaymentsView = ({ saved }: { saved?: SavedView }) => {
   const view = useMemo(() => ({ page, branchId, termId, searchQuery }), [page, branchId, termId, searchQuery]);
   usePersistValue(STORAGE_KEY, view);
   const debouncedSearch = useDebounce(searchQuery, 500);
+  // A bigger page when jumping to one payment, so it is not pushed onto page 2.
+  const pageSize = highlightId ? 50 : PAGE_SIZE;
 
   const [approving, setApproving] = useState<PendingPaymentEntry | null>(null);
   const [rejecting, setRejecting] = useState<PendingPaymentEntry | null>(null);
@@ -69,7 +75,7 @@ const PendingPaymentsView = ({ saved }: { saved?: SavedView }) => {
     termId,
     search: debouncedSearch || undefined,
     page: page - 1,
-    size: PAGE_SIZE,
+    size: pageSize,
   });
 
   const errorMessage = (errorObj as { message?: string } | null)?.message ?? "We couldn't load pending payments. Please try again.";
@@ -77,6 +83,12 @@ const PendingPaymentsView = ({ saved }: { saved?: SavedView }) => {
   const totalCount = data?.totalElements ?? payments.length;
 
   const columns = getPendingPaymentsColumns(setApproving, setRejecting);
+
+  const highlightFound = !!highlightId && payments.some(payment => payment.paymentId === highlightId);
+  useEffect(() => {
+    if (highlightFound) document.querySelector('[data-highlighted="true"]')?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [highlightFound, data]);
+  const clearHighlight = () => router.replace("/staff/invoices?tab=Pending%20Payments");
 
   return (
     <div className="space-y-4 md:space-y-6">
@@ -152,6 +164,19 @@ const PendingPaymentsView = ({ saved }: { saved?: SavedView }) => {
         )}
       </div>
 
+      {highlightId && !loading && !isError && (
+        <div className="bg-bg-basic-gray-subtle border-border-default flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-xs">
+          <span className="text-text-subtle">
+            {highlightFound
+              ? "Showing the payment from your notification (highlighted)."
+              : "That payment is no longer waiting for review. It may already have been approved or rejected."}
+          </span>
+          <button type="button" onClick={clearHighlight} className="text-text-informative shrink-0 font-medium underline">
+            {highlightFound ? "Clear" : "Show all"}
+          </button>
+        </div>
+      )}
+
       {loading && <Skeleton className="bg-bg-input-soft! h-96 w-full" />}
 
       {!loading && isError && (
@@ -169,7 +194,16 @@ const PendingPaymentsView = ({ saved }: { saved?: SavedView }) => {
       )}
 
       {!loading && !isError && payments.length > 0 && (
-        <DataTable columns={columns} data={payments} totalCount={totalCount} page={page} setCurrentPage={setPage} pageSize={PAGE_SIZE} border />
+        <DataTable
+          columns={columns}
+          data={payments}
+          totalCount={totalCount}
+          page={page}
+          setCurrentPage={setPage}
+          pageSize={pageSize}
+          border
+          isRowHighlighted={row => row.paymentId === highlightId}
+        />
       )}
 
       {approving && <ApprovePaymentModal payment={approving} open={!!approving} setOpen={open => !open && setApproving(null)} />}

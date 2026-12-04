@@ -216,6 +216,33 @@ export const getStudentReport = async ({ studentId, termId, armId }: { studentId
   }
 };
 
+export type StudentResultHistoryItem = {
+  sessionId: number;
+  sessionName: string;
+  termId: number;
+  term: string;
+  /** The arm the student was in during that term (not necessarily the current one). */
+  armId: number;
+  classArmName: string;
+  overallPercentage?: number | null;
+  position?: number | null;
+  published?: boolean;
+};
+
+/** Every term the student has results for, newest first, across all sessions. */
+export const getStudentResultHistory = async (studentId: number): Promise<StudentResultHistoryItem[]> => {
+  try {
+    const { data } = await api.get(`/report-card/student/${studentId}/history`);
+    const body = data?.data ?? data;
+    return Array.isArray(body) ? body : (body?.terms ?? []);
+  } catch (error: unknown) {
+    if (isAxiosError(error)) {
+      throw error.response?.data;
+    }
+    throw error;
+  }
+};
+
 export const addTeacherInput = async (payload: {
   studentId: number;
   armId: number;

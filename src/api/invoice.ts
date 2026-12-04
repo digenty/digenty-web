@@ -469,9 +469,19 @@ export type PendingPaymentEntry = {
   method: PaymentMethod;
   paidBy: { id: number; name: string; avatar: string | null };
   proofUrl: string;
+  /** Every receipt the parent attached. `proofUrl` is the first one, kept for backends that send only that. */
+  proofUrls?: string[];
+  reference?: string | null;
   note: string | null;
+  /** The parent sent a receipt without choosing fee items; the backend applies it on approval. */
+  receiptOnly?: boolean;
+  /** The parent replaced the receipt after an earlier rejection. */
+  resubmitted?: boolean;
   feeItems: PendingPaymentFeeItem[];
 };
+
+export const getPendingPaymentProofUrls = (payment: Pick<PendingPaymentEntry, "proofUrl" | "proofUrls">): string[] =>
+  Array.from(new Set(payment.proofUrls?.length ? payment.proofUrls : payment.proofUrl ? [payment.proofUrl] : []));
 
 export type PendingPaymentsResponse = {
   content: PendingPaymentEntry[];
