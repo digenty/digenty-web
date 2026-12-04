@@ -7,7 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 
 import { PaymentHistory } from "./PaymentHistory";
-import { useRouter } from "next/navigation";
+import { SendReceiptModal } from "./SendReceiptModal";
+import { useStudentFilterStore } from "@/store/parent";
 import { Calendar } from "@digenty/icons";
 import { FeesBreakdown } from "./FessBreakdown";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,7 +21,9 @@ export const ParentFees = () => {
   const user = useLoggedInUser();
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const [termSelected, setTermSelected] = useState<TermLookup | null>(null);
-  const router = useRouter();
+  const [sendingReceipt, setSendingReceipt] = useState(false);
+  const [receiptInvoiceId, setReceiptInvoiceId] = useState<number | undefined>();
+  const { selectedStudentId } = useStudentFilterStore();
 
   const { data: activeTerm, isLoading: loadingActiveTerm } = useGetActiveParentPortalTerm();
   const { data: terms, isLoading: loadingTerms } = useGetParentPortalTerms(activeTerm?.academicSessionId);
@@ -72,12 +75,17 @@ export const ParentFees = () => {
           </Select>
         )}
 
-        {/* <Button
-          onClick={() => router.push("/parents/parent-fees/fees-to-pay")}
-          className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default rounded-full"
-        >
-          Record Payment
-        </Button> */}
+        {selectedStudentId && (
+          <Button
+            onClick={() => {
+              setReceiptInvoiceId(undefined);
+              setSendingReceipt(true);
+            }}
+            className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default rounded-full"
+          >
+            Send a receipt
+          </Button>
+        )}
       </div>
 
       <div className="bg-bg-state-soft flex h-9 w-full rounded-md p-0.5 md:w-87">
@@ -94,8 +102,19 @@ export const ParentFees = () => {
         ))}
       </div>
 
-      {activeTab === "Fees Breakdown" && <FeesBreakdown termId={termSelected?.id} />}
+      {activeTab === "Fees Breakdown" && (
+        <FeesBreakdown
+          termId={termSelected?.id}
+          onSendReceipt={invoiceId => {
+            setReceiptInvoiceId(invoiceId);
+            setSendingReceipt(true);
+          }}
+        />
+      )}
       {activeTab === "Payment History" && <PaymentHistory termId={termSelected?.id} />}
+      {sendingReceipt && (
+        <SendReceiptModal open setOpen={open => !open && setSendingReceipt(false)} termId={termSelected?.id} invoiceId={receiptInvoiceId} />
+      )}
     </div>
   );
 };

@@ -12,7 +12,15 @@ export type NotificationApiError = {
   message: string;
 };
 
-export type NotificationType = "APPROVAL" | "EDIT_REQUEST" | "RESULT_APPROVED" | "RESULT_RETURNED" | "REMINDER" | "SYSTEM" | "DIRECT_MESSAGE";
+export type NotificationType =
+  | "APPROVAL"
+  | "EDIT_REQUEST"
+  | "RESULT_APPROVED"
+  | "RESULT_RETURNED"
+  | "REMINDER"
+  | "SYSTEM"
+  | "DIRECT_MESSAGE"
+  | "PAYMENT_REVIEW";
 
 export type Notification = {
   id: number;
@@ -21,6 +29,9 @@ export type Notification = {
   message: string;
   read: boolean;
   createdAt: string;
+  /** Set on PAYMENT_REVIEW: the payment a parent just submitted or re-submitted. */
+  paymentId?: number | null;
+  invoiceId?: number | null;
 };
 
 export type GetNotificationsParams = {

@@ -1,11 +1,12 @@
 "use client";
 
-import { Calendar, CheckboxCircleFill, Key, Notification2 } from "@digenty/icons";
+import { Bill, Calendar, CheckboxCircleFill, Key, Notification2 } from "@digenty/icons";
 import { NotificationType } from "@/api/notification";
 import { useGetNotifications, useMarkAllNotificationsRead, useMarkNotificationRead } from "@/hooks/queryHooks/useNotification";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { formatDistanceToNowStrict } from "date-fns";
 import { MobileDrawer } from "../MobileDrawer";
 import { Button } from "../ui/button";
@@ -48,6 +49,18 @@ const TYPE_CONFIG: Record<NotificationType, { icon: React.ElementType; bg: strin
     bg: "bg-bg-badge-blue",
     fill: "var(--color-bg-basic-blue-strong)",
   },
+  // A parent paid or sent a receipt: the admin has something to review.
+  PAYMENT_REVIEW: {
+    icon: Bill,
+    bg: "bg-bg-badge-orange",
+    fill: "var(--color-bg-basic-orange-strong)",
+  },
+};
+
+/** Where a notification leads when clicked. Types not listed here only get marked as read. */
+const NOTIFICATION_LINKS: Partial<Record<NotificationType, (notification: PanelNotification) => string>> = {
+  // `payment` makes the pending payments page highlight and scroll to that row.
+  PAYMENT_REVIEW: notification => `/staff/invoices?tab=Pending%20Payments${notification.paymentId ? `&payment=${notification.paymentId}` : ""}`,
 };
 
 export type PanelNotification = {
@@ -57,6 +70,8 @@ export type PanelNotification = {
   message: string;
   read: boolean;
   createdAt: string;
+  paymentId?: number | null;
+  invoiceId?: number | null;
 };
 
 const relativeTime = (iso: string) => {
@@ -67,14 +82,30 @@ const relativeTime = (iso: string) => {
   }
 };
 
-const NotificationItem = ({ notification, onMarkRead }: { notification: PanelNotification; onMarkRead: (id: number) => void }) => {
+const NotificationItem = ({
+  notification,
+  onMarkRead,
+  onNavigate,
+}: {
+  notification: PanelNotification;
+  onMarkRead: (id: number) => void;
+  onNavigate?: () => void;
+}) => {
   const config = TYPE_CONFIG[notification.type as NotificationType] ?? TYPE_CONFIG.SYSTEM;
   const { icon: Icon, bg, fill } = config;
+  const router = useRouter();
+  const link = NOTIFICATION_LINKS[notification.type as NotificationType]?.(notification);
 
   return (
     <div
       role="button"
-      onClick={() => !notification.read && onMarkRead(notification.id)}
+      onClick={() => {
+        if (!notification.read) onMarkRead(notification.id);
+        if (link) {
+          router.push(link);
+          onNavigate?.();
+        }
+      }}
       className={cn(
         "hover:bg-bg-state-ghost-hover flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors",
         !notification.read && "bg-bg-state-soft",
@@ -118,6 +149,7 @@ export const NotificationContent = ({
   isError,
   onMarkAllRead,
   onMarkRead,
+  onNavigate,
   isMarkingAll,
 }: {
   unreadCount: number;
@@ -126,6 +158,7 @@ export const NotificationContent = ({
   isError: boolean;
   onMarkAllRead: () => void;
   onMarkRead: (id: number) => void;
+  onNavigate?: () => void;
   isMarkingAll: boolean;
 }) => (
   <div className="flex flex-col">
@@ -170,7 +203,7 @@ export const NotificationContent = ({
       ) : (
         <div className="divide-border-default divide-y">
           {notifications.map(n => (
-            <NotificationItem key={n.id} notification={n} onMarkRead={onMarkRead} />
+            <NotificationItem key={n.id} notification={n} onMarkRead={onMarkRead} onNavigate={onNavigate} />
           ))}
         </div>
       )}
@@ -209,6 +242,7 @@ export const NotificationPanel = () => {
     isLoading,
     isError,
     onMarkRead: (id: number) => markRead(id),
+    onNavigate: () => setOpen(false),
     onMarkAllRead: () => markAllRead(),
     isMarkingAll,
   };

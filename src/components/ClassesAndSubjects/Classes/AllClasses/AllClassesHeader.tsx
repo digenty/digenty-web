@@ -12,6 +12,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGetTerms } from "@/hooks/queryHooks/useTerm";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
 import Image from "next/image";
+import Link from "next/link";
+import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
+import { canManageClassesAndSubjects } from "@/lib/permissions/classes-and-subjects";
 import { useEffect, useState } from "react";
 
 interface AllClassesHeaderProps {
@@ -44,6 +47,14 @@ export const AllClassesHeader = ({ termSelected, setTermSelected, activeSession,
         <h2 className="text-text-default text-lg font-semibold md:text-xl">All Classes</h2>
 
         <div className="flex items-center gap-2">
+          <PermissionCheck permissionUtility={canManageClassesAndSubjects}>
+            <Link
+              href="/staff/classes-and-subjects/teacher-workload"
+              className="border-border-darker text-text-default hidden h-8 items-center rounded-md border px-3 text-sm font-medium md:flex"
+            >
+              Teacher workload
+            </Link>
+          </PermissionCheck>
           <Toggle label={draft ? "Live" : "Not Live"} checked={draft} onChange={e => setDraft(e.target.checked)} />
 
           <div className="hidden gap-1 align-middle md:flex">

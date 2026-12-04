@@ -3,7 +3,8 @@ import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/ui/button";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canManageInvoices } from "@/lib/permissions/invoices";
-import { PendingPaymentEntry } from "@/api/invoice";
+import { getPendingPaymentProofUrls, PendingPaymentEntry } from "@/api/invoice";
+import { ProofGallery } from "@/components/PaymentProof/ProofGallery";
 import { getPaymentMethodIcon } from "@/components/Invoices/InvoiceId/InvoiceIdColumns";
 import { formatDate } from "@/lib/utils";
 
@@ -56,20 +57,13 @@ export const getPendingPaymentsColumns = (
   {
     accessorKey: "proofUrl",
     header: () => <div className="text-text-muted text-sm font-medium">Proof</div>,
-    cell: ({ row }) =>
-      row.original.proofUrl ? (
-        <a
-          href={row.original.proofUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={e => e.stopPropagation()}
-          className="text-text-informative text-sm font-medium underline"
-        >
-          View proof
-        </a>
-      ) : (
-        <span className="text-text-muted text-sm">—</span>
-      ),
+    cell: ({ row }) => (
+      <div className="flex flex-col gap-0.5">
+        <ProofGallery urls={getPendingPaymentProofUrls(row.original)} compact />
+        {row.original.receiptOnly && <span className="text-text-muted text-xs">Receipt only</span>}
+        {row.original.resubmitted && <span className="text-text-muted text-xs">Resubmitted</span>}
+      </div>
+    ),
   },
   {
     id: "actions",
