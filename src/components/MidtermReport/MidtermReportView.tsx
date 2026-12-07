@@ -215,7 +215,7 @@ export const MidtermReportView = ({ report }: { report: MidtermReport }) => {
       <ReportSignatures
         signers={[
           { label: "Class Teacher", name: report.classTeacherName, signature: report.classTeacherSignature },
-          { label: report.principalCommentTitle ?? "Principal", name: report.principalName, signature: report.principalSignature },
+          { label: "Principal", name: report.principalName, signature: report.principalSignature },
         ]}
       />
     </div>
