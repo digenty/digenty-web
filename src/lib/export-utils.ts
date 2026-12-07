@@ -54,6 +54,51 @@ const lightModeCaptureOptions = {
   },
 };
 
+const blobToDataUrl = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+
+const fetchImageAsDataUrl = async (src: string): Promise<string | null> => {
+  const attempts = [src];
+  if (/^https:\/\/[^/]+\.digitaloceanspaces\.com\//i.test(src)) attempts.push(`/api/image-proxy?url=${encodeURIComponent(src)}`);
+  for (const url of attempts) {
+    try {
+      const response = await fetch(url, { mode: "cors", cache: "no-store" });
+      if (response.ok) return await blobToDataUrl(await response.blob());
+    } catch {
+      // try the next route
+    }
+  }
+  console.warn("Could not inline image for export:", src);
+  return null;
+};
+
+/**
+ * html2canvas re-loads every image itself and silently drops any the browser will not let it read (no CORS headers,
+ * a poisoned cache entry...). So we fetch each remote image first and hand it over as inline data, which cannot fail that way.
+ */
+const inlineImages = async (element: HTMLElement) => {
+  const images = Array.from(element.querySelectorAll("img"));
+  const dataUrls = await Promise.all(
+    images.map(img => (/^https?:/i.test(img.currentSrc || img.src) ? fetchImageAsDataUrl(img.currentSrc || img.src) : null)),
+  );
+  return (clonedDoc: Document) => {
+    const root = clonedDoc.getElementById(element.id);
+    const cloned = root ? Array.from(root.querySelectorAll("img")) : [];
+    cloned.forEach((img, i) => {
+      const data = dataUrls[i];
+      if (!data) return;
+      img.removeAttribute("srcset");
+      img.removeAttribute("crossorigin");
+      img.src = data;
+    });
+  };
+};
+
 /**
  * Exports a DOM element to a PDF file.
  *
@@ -70,11 +115,16 @@ export const exportToPDF = async (elementId: string, filename: string, ignoreCla
   const { default: html2canvas } = await import("html2canvas");
   const { jsPDF } = await import("jspdf");
 
+  const inlineClone = await inlineImages(element);
   const canvas = await html2canvas(element, {
     scale: 2,
     useCORS: true,
     logging: false,
     ...lightModeCaptureOptions,
+    onclone: (clonedDoc: Document) => {
+      lightModeCaptureOptions.onclone(clonedDoc);
+      inlineClone(clonedDoc);
+    },
     ignoreElements: el => el.classList.contains(ignoreClass),
   });
 
@@ -109,11 +159,16 @@ export const exportToImage = async (elementId: string, filename: string, ignoreC
 
   const { default: html2canvas } = await import("html2canvas");
 
+  const inlineClone = await inlineImages(element);
   const canvas = await html2canvas(element, {
     scale: 2,
     useCORS: true,
     logging: false,
     ...lightModeCaptureOptions,
+    onclone: (clonedDoc: Document) => {
+      lightModeCaptureOptions.onclone(clonedDoc);
+      inlineClone(clonedDoc);
+    },
     ignoreElements: el => el.classList.contains(ignoreClass),
   });
 
