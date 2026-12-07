@@ -7,7 +7,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Pagination } from "@/components/DataTable/Pagination";
 import { useGetParentPaymentHistory } from "@/hooks/queryHooks/useParentFees";
 import { useStudentFilterStore } from "@/store/parent";
-import { PaymentHistoryMethod, PaymentHistoryStatus } from "@/api/parent-fees";
+import { getPaymentProofUrls, ParentPaymentHistoryEntry, PaymentHistoryMethod, PaymentHistoryStatus } from "@/api/parent-fees";
+import { Button } from "@/components/ui/button";
+import { ProofGallery } from "@/components/PaymentProof/ProofGallery";
+import { ResubmitProofModal } from "./ResubmitProofModal";
 import { formatDate } from "@/lib/utils";
 
 const PAGE_SIZE = 10;
@@ -40,6 +43,7 @@ const EmptyState = () => (
 export const PaymentHistory = ({ termId }: { termId?: number }) => {
   const { selectedStudentId } = useStudentFilterStore();
   const [page, setPage] = useState(1);
+  const [resubmitting, setResubmitting] = useState<ParentPaymentHistoryEntry | null>(null);
 
   const { data, isLoading, isError } = useGetParentPaymentHistory(selectedStudentId, termId, page - 1, PAGE_SIZE);
   const entries = data?.content ?? [];
@@ -79,14 +83,29 @@ export const PaymentHistory = ({ termId }: { termId?: number }) => {
                     <span>·</span>
                     <span>{entry.invoiceNumber}</span>
                   </div>
-                  <div className="text-text-muted text-xs">{entry.feeItems.map(item => item.name).join(", ")}</div>
+                  <div className="text-text-muted text-xs">
+                    {entry.feeItems.length > 0
+                      ? entry.feeItems.map(item => item.name).join(", ")
+                      : "Receipt only. The school will apply it to your fees."}
+                  </div>
                   {entry.status === "REJECTED" && entry.note && <div className="text-text-destructive text-xs">{entry.note}</div>}
+                  <ProofGallery urls={getPaymentProofUrls(entry)} />
+                  {entry.status === "REJECTED" && (
+                    <Button
+                      onClick={() => setResubmitting(entry)}
+                      className="bg-bg-state-primary hover:bg-bg-state-primary/90! text-text-white-default h-7! w-fit rounded-md px-2 py-1 text-xs"
+                    >
+                      Upload a new receipt
+                    </Button>
+                  )}
                 </div>
               );
             })}
           </div>
         )}
       </div>
+
+      {resubmitting && <ResubmitProofModal payment={resubmitting} open setOpen={open => !open && setResubmitting(null)} />}
 
       {!isLoading && !isError && entries.length > 0 && totalPages > 1 && (
         <div className="pt-4">

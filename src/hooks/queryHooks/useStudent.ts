@@ -9,6 +9,7 @@ import {
   getArmTeacherInput,
   getStudent,
   getStudentReport,
+  getStudentResultHistory,
   getStudents,
   getStudentsDistribution,
   getTeacherInputByStudentArm,
@@ -178,6 +179,15 @@ export const useGetStudentReport = ({ studentId, termId, armId }: { studentId?: 
     queryKey: [studentKeys.studentReport, studentId, termId, armId],
     queryFn: () => getStudentReport({ studentId, termId, armId }),
     enabled: typeof studentId === "number" && !Number.isNaN(studentId) && !!termId && !!armId,
+  });
+};
+
+export const useGetStudentResultHistory = (studentId?: number) => {
+  return useQuery({
+    queryKey: studentKeys.studentResultHistory(studentId),
+    queryFn: () => getStudentResultHistory(studentId!),
+    enabled: typeof studentId === "number" && !Number.isNaN(studentId),
+    retry: false,
   });
 };
 

@@ -279,7 +279,7 @@ export const StudentResult = ({
       <ReportSignatures
         signers={[
           { label: "Class Teacher", name: studentReport.classTeacherName, signature: studentReport.classTeacherSignature },
-          { label: studentReport.principalCommentTitle ?? "Principal", name: studentReport.principalName, signature: studentReport.principalSignature },
+          { label: "Principal", name: studentReport.principalName, signature: studentReport.principalSignature },
         ]}
       />
       <EditTeacherInputModal open={isEditModalOpen} setIsOpen={setIsEditModalOpen} studentId={studentReport?.studentId} armId={armId} />
