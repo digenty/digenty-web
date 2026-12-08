@@ -1,4 +1,5 @@
 import { canViewAdmissionManagement } from "./admission-management";
+import { canViewAnnouncement } from "./announcement";
 import { canViewAttendance } from "./attendance";
 import { canViewClassesAndSubjects } from "./classes-and-subjects";
 import { canViewCommunication } from "./communication";
@@ -21,6 +22,7 @@ const STAFF_ROUTES_BY_PRIORITY: { canView: (permissions: string[] | undefined) =
   { canView: canViewStock, url: "stock" },
   { canView: canViewFeeCollection, url: "fee-collection" },
   { canView: canViewCommunication, url: "communications" },
+  { canView: canViewAnnouncement, url: "announcements" },
   { canView: canViewDomain, url: "domain" },
   { canView: canViewWebsiteCustomization, url: "website-customization" },
 ];

@@ -23,6 +23,16 @@ import { Tags } from "./Tags";
 import { useGetAdmissionNumberDetails } from "@/hooks/queryHooks/useAdmisssion";
 import { formatToDynamicRegex } from "@/lib/utils";
 import { getApiErrorReason } from "@/lib/apiError";
+import {
+  getDuplicateMatches,
+  getExistingStudent,
+  isDuplicateAdmissionNumberError,
+  isPossibleDuplicateStudentError,
+  StudentMatch,
+  studentPath,
+} from "@/lib/studentDuplicates";
+import { AdmissionNumberClash } from "./AdmissionNumberField";
+import { DuplicateStudentDialog } from "./DuplicateStudentDialog";
 
 export const AddStudent = () => {
   const router = useRouter();
@@ -35,6 +45,10 @@ export const AddStudent = () => {
   // Tracks a backend-generated admission number so the client-side format check (which doesn't
   // know about school-specific tokens like a class-level segment) doesn't reject it.
   const [generatedAdmissionNumber, setGeneratedAdmissionNumber] = useState<string | null>(null);
+  // 409 DUPLICATE_ADMISSION_NUMBER: shown by the admission number field, with a link to who holds it.
+  const [admissionClash, setAdmissionClash] = useState<AdmissionNumberClash | null>(null);
+  // 409 POSSIBLE_DUPLICATE_STUDENT: asks the user to confirm before the same body is resent with allowDuplicate.
+  const [duplicateDialog, setDuplicateDialog] = useState<{ message?: string; matches: StudentMatch[] } | null>(null);
 
   useBreadcrumb([
     { label: "Student & Parent Record", url: "/staff/student-and-parent-record" },
@@ -106,10 +120,13 @@ export const AddStudent = () => {
   });
 
   // Sent without client-side validation gating, so the API decides what is missing and its message is toasted.
-  const sendRequest = (values: StudentInputValues) => {
+  const sendRequest = (values: StudentInputValues, allowDuplicate = false) => {
+    // A second submit while one is in flight would race the first on the admission number constraint.
+    if (isPending) return;
     mutate(
       {
         ...values,
+        ...(allowDuplicate && { allowDuplicate: true }),
         dateOfBirth: values.dateOfBirth ? format(new Date(values.dateOfBirth), "yyyy-MM-dd") : values.dateOfBirth,
         tags,
         linkedParents: selectedParents.map(parent => parent.id),
@@ -117,6 +134,7 @@ export const AddStudent = () => {
       },
       {
         onSuccess: data => {
+          setDuplicateDialog(null);
           toast({
             title: `Successfully added ${data.data.firstName} ${data.data.lastName}`,
             description: data.message,
@@ -125,6 +143,21 @@ export const AddStudent = () => {
           router.back();
         },
         onError: error => {
+          if (isPossibleDuplicateStudentError(error)) {
+            setDuplicateDialog({ message: getApiErrorReason(error), matches: getDuplicateMatches(error) });
+            return;
+          }
+          setDuplicateDialog(null);
+          if (isDuplicateAdmissionNumberError(error)) {
+            // Don't fetch a replacement number: the user's earlier save may have worked, so point at the record that holds it.
+            setAdmissionClash({
+              admissionNumber: values.admissionNumber.trim(),
+              message: getApiErrorReason(error) ?? "This admission number is already in use.",
+              existingStudent: getExistingStudent(error),
+            });
+            formik.setFieldTouched("admissionNumber", true, false);
+            return;
+          }
           applyConflictFieldError(error, formik.setFieldError);
           toast({
             title: "Could not add student",
@@ -155,6 +188,16 @@ export const AddStudent = () => {
   return (
     <div className="flex h-screen flex-col">
       {open && <LinkParents open={open} setOpen={setOpen} selectedParents={selectedParents} setSelectedParents={setSelectedParents} />}
+
+      <DuplicateStudentDialog
+        open={!!duplicateDialog}
+        setOpen={open => !open && setDuplicateDialog(null)}
+        message={duplicateDialog?.message}
+        matches={duplicateDialog?.matches ?? []}
+        creating={isPending}
+        onSameChild={match => router.replace(studentPath(match.studentId))}
+        onCreateAnyway={() => sendRequest(formik.values, true)}
+      />
 
       <div className="px-4 pt-3 md:hidden">
         <BackLink href="/staff/student-and-parent-record?tab=Students" />
@@ -187,7 +230,9 @@ export const AddStudent = () => {
 
           {step === 2 && <ContactInformation formik={formik} />}
 
-          {step === 3 && <AcademicInformation formik={formik} onAdmissionNumberGenerated={setGeneratedAdmissionNumber} />}
+          {step === 3 && (
+            <AcademicInformation formik={formik} onAdmissionNumberGenerated={setGeneratedAdmissionNumber} admissionClash={admissionClash} />
+          )}
 
           {/* Tags */}
           {step === 3 && <Tags tags={tags} setTags={setTags} />}
@@ -200,7 +245,7 @@ export const AddStudent = () => {
           <ProfilePicture setAvatar={setAvatar} />
           <PersonalInformation date={date} setDate={setDate} formik={formik} />
           <ContactInformation formik={formik} />
-          <AcademicInformation formik={formik} onAdmissionNumberGenerated={setGeneratedAdmissionNumber} />
+          <AcademicInformation formik={formik} onAdmissionNumberGenerated={setGeneratedAdmissionNumber} admissionClash={admissionClash} />
           <Tags tags={tags} setTags={setTags} />
           <LinkedParents setOpen={setOpen} setSelectedParents={setSelectedParents} selectedParents={selectedParents} />
         </div>

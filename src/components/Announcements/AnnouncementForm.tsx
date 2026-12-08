@@ -1,0 +1,429 @@
+"use client";
+import { AnnouncementAudience, AnnouncementRequest, AudiencePreview } from "@/api/announcement";
+import { Arm, BranchWithClassLevels, ClassType } from "@/api/types";
+import { BackLink } from "@/components/BackLink";
+import { toast } from "@/components/Toast";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  useCreateAnnouncement,
+  useGetAnnouncement,
+  usePreviewAnnouncementAudience,
+  usePublishAnnouncement,
+  useScheduleAnnouncement,
+  useUpdateAnnouncement,
+} from "@/hooks/queryHooks/useAnnouncement";
+import { useGetArmsByClass } from "@/hooks/queryHooks/useArm";
+import { useGetBranches } from "@/hooks/queryHooks/useBranch";
+import { useGetClasses } from "@/hooks/queryHooks/useClass";
+import { useBreadcrumb } from "@/hooks/useBreadcrumb";
+import { useLoggedInUser } from "@/hooks/useLoggedInUser";
+import { getApiErrorReason } from "@/lib/apiError";
+import { canSendAnnouncement } from "@/lib/permissions/announcement";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { FormikErrors, useFormik } from "formik";
+import { ANNOUNCEMENT_BODY_MAX, announcementSchema } from "@/schema/announcement";
+import { AUDIENCE_LABEL, toApiLocalDateTime, toInputLocalDateTime } from "./utils";
+
+const ALL_BRANCHES = "all";
+
+interface AnnouncementFormValues {
+  title: string;
+  body: string;
+  audience: AnnouncementAudience;
+  branchId: number | null;
+  classIds: number[];
+  armIds: number[];
+  scheduledAt: string;
+}
+
+// Arms of one selected class. A class on its own means every arm in it; ticking arms narrows it.
+const ClassArms = ({ cls, armIds, onToggle }: { cls: ClassType; armIds: number[]; onToggle: (armId: number, checked: boolean) => void }) => {
+  const { data: arms } = useGetArmsByClass(cls.id);
+  const list: Arm[] = arms?.data ?? [];
+  if (list.length === 0) return null;
+  return (
+    <div className="ml-6 flex flex-wrap gap-x-4 gap-y-1 pb-1">
+      {list.map(arm => (
+        <label key={arm.id} className="text-text-subtle flex items-center gap-1.5 text-xs">
+          <Checkbox checked={armIds.includes(arm.id)} onCheckedChange={(c: boolean) => onToggle(arm.id, c)} />
+          {arm.name}
+        </label>
+      ))}
+    </div>
+  );
+};
+
+export const AnnouncementForm = ({ announcementId }: { announcementId?: number }) => {
+  const router = useRouter();
+  const editing = !!announcementId;
+  useBreadcrumb([
+    { label: "Announcements", url: "/staff/announcements" },
+    { label: editing ? "Edit announcement" : "New announcement", url: "" },
+  ]);
+
+  const { permissions, branchIds, isMain, isAdmin, adminBranchIds } = useLoggedInUser();
+  const canSend = canSendAnnouncement(permissions);
+  const isBranchLimited = !(isMain || isAdmin || (adminBranchIds?.length ?? 0) > 0) && (branchIds?.length ?? 0) > 0;
+
+  const { data: existing, isPending: loadingExisting } = useGetAnnouncement(announcementId);
+  const { data: branches } = useGetBranches();
+
+  const [preview, setPreview] = useState<AudiencePreview | null>(null);
+
+  const formik = useFormik<AnnouncementFormValues>({
+    initialValues: { title: "", body: "", audience: "ALL_PARENTS", branchId: null, classIds: [], armIds: [], scheduledAt: "" },
+    validationSchema: announcementSchema,
+    validate: values => {
+      const errors: FormikErrors<AnnouncementFormValues> = {};
+      if (values.audience === "CLASS_PARENTS" && values.classIds.length === 0 && values.armIds.length === 0) {
+        errors.classIds = "Pick at least one class or arm";
+      }
+      if (isBranchLimited && values.branchId === null) errors.branchId = "Branch is required!";
+      return errors;
+    },
+    // Submit is the primary action: Send now when allowed, otherwise save as a draft.
+    onSubmit: () => (canSend ? handleSend() : handleSave()),
+  });
+  const { values, errors, touched, handleChange, handleBlur, setFieldValue } = formik;
+  const { title, body, audience, branchId, classIds, armIds, scheduledAt } = values;
+
+  const { data: classes } = useGetClasses(branchId ?? undefined);
+  const classList: ClassType[] = classes?.data?.content ?? [];
+
+  const create = useCreateAnnouncement();
+  const update = useUpdateAnnouncement();
+  const publish = usePublishAnnouncement();
+  const schedule = useScheduleAnnouncement();
+  const previewMutation = usePreviewAnnouncementAudience();
+  const saving = create.isPending || update.isPending || publish.isPending || schedule.isPending;
+
+  useEffect(() => {
+    if (!existing) return;
+    formik.setValues({
+      title: existing.title,
+      body: existing.body,
+      audience: existing.audience,
+      branchId: existing.branchId,
+      classIds: existing.classIds ?? [],
+      armIds: existing.armIds ?? [],
+      scheduledAt: toInputLocalDateTime(existing.scheduledAt),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [existing]);
+
+  // A branch-limited sender must pick one of their branches: a school-wide send is a 403.
+  useEffect(() => {
+    if (isBranchLimited && branchId === null && !editing && branches?.data) {
+      const first = branches.data.find((b: BranchWithClassLevels) => branchIds?.includes(b.branch.id));
+      if (first) setFieldValue("branchId", first.branch.id);
+    }
+  }, [isBranchLimited, branchId, editing, branches, branchIds]);
+
+  const visibleBranches: BranchWithClassLevels[] = (branches?.data ?? []).filter(
+    (b: BranchWithClassLevels) => !isBranchLimited || branchIds?.includes(b.branch.id),
+  );
+
+  const usesClasses = audience === "CLASS_PARENTS";
+  const request = (extra: Partial<AnnouncementRequest> = {}): AnnouncementRequest => ({
+    title: title.trim(),
+    body,
+    audience,
+    branchId,
+    // Class and arm ids only apply to CLASS_PARENTS; the server ignores them otherwise.
+    ...(usesClasses && { classIds, armIds }),
+    ...extra,
+  });
+
+  const problem = Object.keys(formik.errors).length > 0 || !title.trim() || !body.trim();
+
+  // Any change to who it goes to makes the earlier count stale.
+  useEffect(() => setPreview(null), [audience, branchId, classIds, armIds]);
+
+  const toggle = (field: "classIds" | "armIds", id: number, checked: boolean) =>
+    setFieldValue(field, checked ? [...new Set([...values[field], id])] : values[field].filter(x => x !== id));
+
+  const fail = (err: unknown, titleText: string) => toast({ title: titleText, description: getApiErrorReason(err), type: "error" });
+
+  const handlePreview = () =>
+    previewMutation.mutate(request(), { onSuccess: setPreview, onError: err => fail(err, "Could not preview the audience") });
+
+  const done = (message: string) => {
+    toast({ title: message, type: "success" });
+    router.push("/staff/announcements");
+  };
+
+  const handleSave = async () => {
+    try {
+      if (editing) await update.mutateAsync({ id: announcementId!, ...request() });
+      else await create.mutateAsync(request());
+      done(editing ? "Announcement updated" : "Draft saved");
+    } catch (err) {
+      fail(err, "Could not save announcement");
+    }
+  };
+
+  const handleSend = async () => {
+    try {
+      if (editing) {
+        await update.mutateAsync({ id: announcementId!, ...request() });
+        await publish.mutateAsync(announcementId!);
+      } else {
+        await create.mutateAsync(request({ sendNow: true }));
+      }
+      done("Announcement sent");
+    } catch (err) {
+      fail(err, "Could not send announcement");
+    }
+  };
+
+  const handleSchedule = async () => {
+    try {
+      const at = toApiLocalDateTime(scheduledAt);
+      if (editing) {
+        await update.mutateAsync({ id: announcementId!, ...request() });
+        await schedule.mutateAsync({ id: announcementId!, scheduledAt: at });
+      } else {
+        await create.mutateAsync(request({ scheduledAt: at }));
+      }
+      done("Announcement scheduled");
+    } catch (err) {
+      fail(err, "Could not schedule announcement");
+    }
+  };
+
+  if (editing && loadingExisting) {
+    return (
+      <div className="p-4 md:p-8">
+        <Skeleton className="bg-bg-input-soft h-96 w-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-screen flex-col">
+      <div className="px-4 pt-3 md:hidden">
+        <BackLink href="/staff/announcements" />
+      </div>
+
+      <div className="border-border-default bg-bg-card-subtle flex justify-between border-b px-4 py-3 md:px-30 xl:px-70">
+        <h1 className="text-text-default text-base font-semibold">{editing ? "Edit Announcement" : "New Announcement"}</h1>
+      </div>
+
+      <form
+        noValidate
+        onSubmit={e => {
+          e.preventDefault();
+          formik.handleSubmit();
+        }}
+        className="text-text-default flex-1 overflow-y-auto px-4 pt-4 md:px-30 md:pt-8 xl:px-70"
+      >
+        <div className="border-border-default space-y-6 border-b pb-6">
+          <h2 className="text-lg font-semibold">Announcement</h2>
+
+          <div className="space-y-2">
+            <Label htmlFor="title" className="text-text-default text-sm font-medium">
+              Title<small className="text-text-destructive text-xs">*</small>
+            </Label>
+            <Input
+              id="title"
+              name="title"
+              value={title}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              placeholder="Add title"
+              className="bg-bg-input-soft! text-text-muted placeholder:text-text-hint border-none text-sm font-normal"
+            />
+            {touched.title && errors.title && <p className="text-text-destructive text-xs font-light">{errors.title}</p>}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="body" className="text-text-default text-sm font-medium">
+              Message<small className="text-text-destructive text-xs">*</small>
+            </Label>
+            <Textarea
+              id="body"
+              name="body"
+              value={body}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              placeholder="Add message"
+              className="bg-bg-input-soft! focus-visible:border-ring focus-visible:ring-border-highlight text-text-muted flex h-32 w-full resize-none items-start rounded-md p-2 text-sm font-normal focus-visible:border-none! focus-visible:ring-2 focus-visible:ring-offset-2"
+            />
+            <div className="flex justify-between">
+              {touched.body && errors.body ? <p className="text-text-destructive text-xs font-light">{errors.body}</p> : <span />}
+              <span className="text-text-muted text-xs">
+                {body.length.toLocaleString()} / {ANNOUNCEMENT_BODY_MAX.toLocaleString()}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-border-default space-y-6 border-b py-6">
+          <h2 className="text-lg font-semibold">Audience</h2>
+
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-5">
+            <div className="space-y-2">
+              <Label className="text-text-default text-sm font-medium">
+                Send to<small className="text-text-destructive text-xs">*</small>
+              </Label>
+              <Select value={audience} onValueChange={v => setFieldValue("audience", v as AnnouncementAudience)}>
+                <SelectTrigger className="text-text-muted bg-bg-input-soft! w-full border-none text-sm font-normal">
+                  <SelectValue placeholder="Audience" />
+                </SelectTrigger>
+                <SelectContent className="bg-bg-card border-none">
+                  {(Object.keys(AUDIENCE_LABEL) as AnnouncementAudience[]).map(a => (
+                    <SelectItem key={a} className="text-text-default" value={a}>
+                      {AUDIENCE_LABEL[a]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-text-default text-sm font-medium">
+                Branch{isBranchLimited && <small className="text-text-destructive text-xs">*</small>}
+              </Label>
+              <Select
+                value={branchId === null ? ALL_BRANCHES : String(branchId)}
+                onValueChange={v => {
+                  setFieldValue("branchId", v === ALL_BRANCHES ? null : Number(v));
+                  setFieldValue("classIds", []);
+                  setFieldValue("armIds", []);
+                }}
+              >
+                <SelectTrigger className="text-text-muted bg-bg-input-soft! w-full border-none text-sm font-normal">
+                  <SelectValue placeholder="Branch" />
+                </SelectTrigger>
+                <SelectContent className="bg-bg-card border-none">
+                  {!isBranchLimited && (
+                    <SelectItem className="text-text-default" value={ALL_BRANCHES}>
+                      All branches
+                    </SelectItem>
+                  )}
+                  {visibleBranches.map(b => (
+                    <SelectItem key={b.branch.id} className="text-text-default" value={String(b.branch.id)}>
+                      {b.branch.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.branchId && <p className="text-text-destructive text-xs font-light">{errors.branchId}</p>}
+            </div>
+          </div>
+
+          {usesClasses && (
+            <div className="space-y-2">
+              <Label className="text-text-default text-sm font-medium">
+                Classes<small className="text-text-destructive text-xs">*</small>
+                <span className="text-text-default ml-1 text-xs font-light">(a class reaches every arm in it, tick arms to narrow it)</span>
+              </Label>
+              <div className="bg-bg-input-soft max-h-72 space-y-1 overflow-y-auto rounded-md p-3">
+                {classList.length === 0 && <p className="text-text-muted text-sm">No classes found.</p>}
+                {classList.map(cls => (
+                  <div key={cls.id}>
+                    <label className="text-text-default flex items-center gap-2 text-sm">
+                      <Checkbox checked={classIds.includes(cls.id)} onCheckedChange={(c: boolean) => toggle("classIds", cls.id, c)} />
+                      {cls.name}
+                    </label>
+                    <ClassArms cls={cls} armIds={armIds} onToggle={(armId, c) => toggle("armIds", armId, c)} />
+                  </div>
+                ))}
+              </div>
+              {errors.classIds && <p className="text-text-destructive text-xs font-light">{errors.classIds as string}</p>}
+            </div>
+          )}
+
+          <div className="bg-bg-state-soft flex flex-wrap items-center justify-between gap-3 rounded-md p-3">
+            <p className="text-text-default text-sm">
+              {preview ? (
+                <>
+                  This will reach <strong>{preview.parents}</strong> parent{preview.parents !== 1 && "s"} and <strong>{preview.staff}</strong> staff.
+                </>
+              ) : (
+                "Check who this will reach before sending."
+              )}
+            </p>
+            <Button
+              type="button"
+              disabled={problem || previewMutation.isPending}
+              onClick={handlePreview}
+              className="bg-bg-state-secondary border-border-darker text-text-default h-7 border px-2.5 text-sm font-medium"
+            >
+              {previewMutation.isPending && <Spinner />}
+              Preview audience
+            </Button>
+          </div>
+        </div>
+
+        {canSend && (
+          <div className="space-y-2 py-6">
+            <Label htmlFor="scheduledAt" className="text-text-default text-sm font-medium">
+              Schedule for later <span className="text-text-default text-xs font-light">(school time, optional)</span>
+            </Label>
+            <Input
+              id="scheduledAt"
+              name="scheduledAt"
+              type="datetime-local"
+              value={scheduledAt}
+              onChange={handleChange}
+              className="bg-bg-input-soft! text-text-muted w-full border-none text-sm font-normal sm:w-64"
+            />
+          </div>
+        )}
+
+        <div className="border-border-default bg-bg-default sticky bottom-0 w-full border-t py-3">
+          <div className="flex items-center justify-between gap-2">
+            <Button
+              type="button"
+              onClick={() => router.push("/staff/announcements")}
+              className="bg-bg-state-soft text-text-subtle hover:bg-bg-state-soft-hover! h-7! text-sm"
+            >
+              Cancel
+            </Button>
+
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                disabled={problem || saving}
+                onClick={handleSave}
+                className="bg-bg-state-secondary border-border-darker text-text-default h-7! border text-sm font-medium"
+              >
+                {saving && <Spinner />}
+                {editing ? "Save Changes" : "Save Draft"}
+              </Button>
+              {canSend && (
+                <>
+                  <Button
+                    type="button"
+                    disabled={problem || saving || !scheduledAt}
+                    onClick={handleSchedule}
+                    className="bg-bg-state-secondary border-border-darker text-text-default h-7! border text-sm font-medium"
+                  >
+                    Schedule
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={problem || saving}
+                    className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-7! text-sm"
+                  >
+                    {saving && <Spinner className="text-text-white-default" />}
+                    Send Now
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+};

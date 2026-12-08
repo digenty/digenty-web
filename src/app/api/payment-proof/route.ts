@@ -71,6 +71,8 @@ export async function GET(req: Request) {
   } catch (error) {
     const name = error instanceof Error ? error.name : "";
     if (name === "NoSuchKey" || name === "NotFound") return NextResponse.json({ error: "Not found" }, { status: 404 });
-    return NextResponse.json({ error: "Could not load file" }, { status: 500 });
+    // Log the real cause (bad credentials, access denied, wrong bucket/endpoint...) instead of hiding it behind a generic message.
+    console.error("payment-proof GET failed", { key, name, error });
+    return NextResponse.json({ error: "Could not load file", reason: name || undefined }, { status: 500 });
   }
 }

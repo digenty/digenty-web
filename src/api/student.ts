@@ -1,9 +1,11 @@
 import { StudentInputType, StudentsStatus } from "@/components/StudentAndParent/types";
+import { PossibleDuplicateGroup } from "@/lib/studentDuplicates";
 import { CommitUploadResponse, ValidateUploadResponse } from "@/components/StudentAndParent/BulkUpload/types";
 import api from "@/lib/axios/axios-auth";
 import { isAxiosError } from "axios";
 
-export const addStudent = async (payload: StudentInputType) => {
+// allowDuplicate: true = the user confirmed this is a different child, so the probable-duplicate check is skipped.
+export const addStudent = async (payload: StudentInputType & { allowDuplicate?: boolean }) => {
   try {
     const { data } = await api.post("/students", payload);
     return data;
@@ -157,6 +159,19 @@ export const deleteStudents = async (studentIds: number[]) => {
   try {
     const { data } = await api.delete(`/students/${studentIds.join(",")}`);
     return data;
+  } catch (error: unknown) {
+    if (isAxiosError(error)) {
+      throw error.response?.data;
+    }
+    throw error;
+  }
+};
+
+export const getPossibleDuplicates = async (branchId?: number): Promise<PossibleDuplicateGroup[]> => {
+  try {
+    const { data } = await api.get("/students/possible-duplicates", { params: branchId ? { branchId } : undefined });
+    const body = data?.data ?? data;
+    return Array.isArray(body) ? body : [];
   } catch (error: unknown) {
     if (isAxiosError(error)) {
       throw error.response?.data;

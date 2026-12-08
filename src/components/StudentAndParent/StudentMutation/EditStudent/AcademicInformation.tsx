@@ -14,16 +14,18 @@ import { FormikProps } from "formik";
 import { useEffect, useMemo, useState } from "react";
 import { AdmissionStatusValues, BoardingStatusValues } from "../../constants";
 import { StudentInputValues } from "../../types";
-import { AdmissionNumberField } from "../AdmissionNumberField";
+import { AdmissionNumberClash, AdmissionNumberField } from "../AdmissionNumberField";
 
 export const AcademicInformation = ({
   formik,
   data,
   onAdmissionNumberGenerated,
+  admissionClash,
 }: {
   formik: FormikProps<StudentInputValues>;
   data: { data: Student } | undefined;
   onAdmissionNumberGenerated?: (number: string) => void;
+  admissionClash?: AdmissionNumberClash | null;
 }) => {
   const [classId, setClassId] = useState<number | null>(null);
 
@@ -136,7 +138,7 @@ export const AcademicInformation = ({
           </Select>
         </div>
 
-        <AdmissionNumberField formik={formik} onGenerated={onAdmissionNumberGenerated} />
+        <AdmissionNumberField formik={formik} onGenerated={onAdmissionNumberGenerated} clash={admissionClash} />
 
         <div className="space-y-2">
           <Label htmlFor="branch" className="text-text-default text-sm font-medium">

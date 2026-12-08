@@ -7,6 +7,7 @@ import {
   editStudent,
   exportStudents,
   getArmTeacherInput,
+  getPossibleDuplicates,
   getStudent,
   getStudentReport,
   getStudentResultHistory,
@@ -160,9 +161,23 @@ export const useDeleteStudents = (studentIds: number[]) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: studentKeys.deleteStudents,
-    mutationFn: () => deleteStudents(studentIds),
+    // ids passed to mutate() win, so a screen that picks rows right before deleting does not depend on state having re-rendered.
+    mutationFn: (ids?: number[]) => deleteStudents(ids ?? studentIds),
     // Deleting ends the student's class placement, so arm rosters and dashboard counts change too.
-    onSuccess: () => invalidateAcademicStructure(queryClient),
+    onSuccess: () => {
+      invalidateAcademicStructure(queryClient);
+      queryClient.invalidateQueries({ queryKey: [studentKeys.all] });
+      queryClient.invalidateQueries({ queryKey: [studentKeys.studentsDistributionByBranch] });
+      queryClient.invalidateQueries({ queryKey: ["possibleDuplicates"] });
+    },
+  });
+};
+
+export const useGetPossibleDuplicates = (branchId?: number) => {
+  return useQuery({
+    queryKey: studentKeys.possibleDuplicates(branchId),
+    queryFn: () => getPossibleDuplicates(branchId),
+    retry: false,
   });
 };
 

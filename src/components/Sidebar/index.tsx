@@ -18,6 +18,7 @@ import {
   Logout,
   Macbook,
   Megaphone,
+  Notification2,
   Settings4,
   Store3,
   User,
@@ -51,6 +52,7 @@ import { canViewInvoices } from "@/lib/permissions/invoices";
 import { canViewStock } from "@/lib/permissions/stock";
 import { canViewSettings } from "@/lib/permissions/settings";
 import { canViewCommunication } from "@/lib/permissions/communication";
+import { canViewAnnouncement } from "@/lib/permissions/announcement";
 import { canViewWebsiteCustomization } from "@/lib/permissions/website-customization";
 import { canViewDomain } from "@/lib/permissions/domain";
 import { useQueryClient } from "@tanstack/react-query";
@@ -216,7 +218,10 @@ export const Sidebar = () => {
         ]
       : []),
 
-    ...(canViewCommunication(user?.permissions) || canViewWebsiteCustomization(user?.permissions) || canViewDomain(user?.permissions)
+    ...(canViewCommunication(user?.permissions) ||
+    canViewAnnouncement(user?.permissions) ||
+    canViewWebsiteCustomization(user?.permissions) ||
+    canViewDomain(user?.permissions)
       ? [
           {
             title: "Communication & Portal",
@@ -227,6 +232,16 @@ export const Sidebar = () => {
                       title: "Communications",
                       url: "communications",
                       icon: Megaphone,
+                    },
+                  ]
+                : []),
+
+              ...(canViewAnnouncement(user?.permissions)
+                ? [
+                    {
+                      title: "Announcements",
+                      url: "announcements",
+                      icon: Notification2,
                     },
                   ]
                 : []),

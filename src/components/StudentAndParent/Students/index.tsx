@@ -27,6 +27,7 @@ import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import useDebounce from "@/hooks/useDebounce";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
+import { POSSIBLE_DUPLICATES_PATH } from "@/lib/studentDuplicates";
 import { canManageStudentParentRecords } from "@/lib/permissions/students-and-parents";
 import { useStudentStore } from "@/store/student";
 import { MoreHorizontal, PlusIcon } from "lucide-react";
@@ -188,10 +189,13 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
   const handleDeletion = () => {
     deleteStudents(undefined, {
       onSuccess: data => {
+        // { requested, deleted, failed: [{ studentId, reason }], message } - possibly inside the usual envelope.
+        const result = (data?.data ?? data) as { message?: string; failed?: { studentId: number; reason: string }[] };
+        const failed = result?.failed ?? [];
         toast({
-          title: "Successfully deleted students",
-          description: data.data.message,
-          type: "success",
+          title: failed.length ? "Some students could not be deleted" : "Successfully deleted students",
+          description: [result?.message, ...failed.map(f => `Student ${f.studentId}: ${f.reason}`)].filter(Boolean).join(" "),
+          type: failed.length ? "warning" : "success",
         });
         setOpenDelete(false);
         setStudentIdsToDelete([]);
@@ -397,6 +401,11 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             <p>The student will be removed from every list and their class. Their scores, report cards and invoices are kept in your records.</p>
           </div>
 
+          <p className="text-text-subtle text-xs font-normal">
+            Delete is for students added by mistake, such as duplicates. To keep the student in your lists with the status Withdrawn, use Withdraw
+            instead.
+          </p>
+
           <div className="flex items-center gap-3">
             <Checkbox id="terms" checked={isChecked} onCheckedChange={(checked: boolean) => setIsChecked(checked)} />
             <label htmlFor="terms" className="text-text-subtle text-sm font-normal">
@@ -499,7 +508,7 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             }}
           />
 
-          <div className="flex items-center justify-between gap-1">
+          <div className="flex w-full items-center justify-between gap-1 md:w-auto">
             <PermissionCheck permissionUtility={canManageStudentParentRecords}>
               <Button
                 onClick={() => setOpenExportFilter(true)}
@@ -507,6 +516,16 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
               >
                 <ShareBox fill="var(--color-icon-default-muted)" className="size-[15px]" />
                 <span className="text-text-default font-medium">Export</span>
+              </Button>
+            </PermissionCheck>
+
+            {/* Cleanup, not creation: available on every screen size and without an active subscription. */}
+            <PermissionCheck permissionUtility={canManageStudentParentRecords}>
+              <Button
+                onClick={() => router.push(POSSIBLE_DUPLICATES_PATH)}
+                className="bg-bg-state-secondary border-border-darker shadow-light order-first mr-auto h-8 gap-2 rounded-md border px-2.5! md:order-none md:mr-0"
+              >
+                <span className="text-text-default font-medium">Possible duplicates</span>
               </Button>
             </PermissionCheck>
 
