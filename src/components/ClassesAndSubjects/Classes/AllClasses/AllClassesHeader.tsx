@@ -50,7 +50,7 @@ export const AllClassesHeader = ({ termSelected, setTermSelected, activeSession,
           <PermissionCheck permissionUtility={canManageClassesAndSubjects}>
             <Link
               href="/staff/classes-and-subjects/teacher-workload"
-              className="border-border-darker text-text-default hidden h-8 items-center rounded-md border px-3 text-sm font-medium md:flex"
+              className="border-border-darker text-text-default flex h-7 items-center rounded-md border px-2 text-xs font-medium whitespace-nowrap md:h-8 md:px-3 md:text-sm"
             >
               Teacher workload
             </Link>

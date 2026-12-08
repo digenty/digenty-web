@@ -20,7 +20,8 @@ export type NotificationType =
   | "REMINDER"
   | "SYSTEM"
   | "DIRECT_MESSAGE"
-  | "PAYMENT_REVIEW";
+  | "PAYMENT_REVIEW"
+  | "ANNOUNCEMENT";
 
 export type Notification = {
   id: number;

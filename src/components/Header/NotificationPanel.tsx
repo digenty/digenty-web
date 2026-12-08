@@ -1,6 +1,6 @@
 "use client";
 
-import { Bill, Calendar, CheckboxCircleFill, Key, Notification2 } from "@digenty/icons";
+import { Bill, Calendar, CheckboxCircleFill, Key, Megaphone, Notification2 } from "@digenty/icons";
 import { NotificationType } from "@/api/notification";
 import { useGetNotifications, useMarkAllNotificationsRead, useMarkNotificationRead } from "@/hooks/queryHooks/useNotification";
 import { cn } from "@/lib/utils";
@@ -46,6 +46,12 @@ const TYPE_CONFIG: Record<NotificationType, { icon: React.ElementType; bg: strin
   },
   DIRECT_MESSAGE: {
     icon: Notification2,
+    bg: "bg-bg-badge-blue",
+    fill: "var(--color-bg-basic-blue-strong)",
+  },
+  // A free in-app announcement from the school; its body can be long, so a click expands it in place.
+  ANNOUNCEMENT: {
+    icon: Megaphone,
     bg: "bg-bg-badge-blue",
     fill: "var(--color-bg-basic-blue-strong)",
   },
@@ -95,12 +101,15 @@ const NotificationItem = ({
   const { icon: Icon, bg, fill } = config;
   const router = useRouter();
   const link = NOTIFICATION_LINKS[notification.type as NotificationType]?.(notification);
+  const isAnnouncement = notification.type === "ANNOUNCEMENT";
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <div
       role="button"
       onClick={() => {
         if (!notification.read) onMarkRead(notification.id);
+        if (isAnnouncement) setExpanded(open => !open);
         if (link) {
           router.push(link);
           onNavigate?.();
@@ -125,7 +134,15 @@ const NotificationItem = ({
           </div>
           <span className="text-text-hint mt-0.5 shrink-0 text-xs">{relativeTime(notification.createdAt)}</span>
         </div>
-        <p className="text-text-muted mt-1 line-clamp-2 text-xs leading-relaxed">{notification.message}</p>
+        <p
+          className={cn(
+            "text-text-muted mt-1 text-xs leading-relaxed",
+            isAnnouncement ? "whitespace-pre-line" : "",
+            !(isAnnouncement && expanded) && "line-clamp-2",
+          )}
+        >
+          {notification.message}
+        </p>
       </div>
     </div>
   );

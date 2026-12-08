@@ -11,6 +11,7 @@ export const studentKeys = {
   exportStudents: ["exportStudents"] as const,
   withdrawStudents: ["withdrawStudents"] as const,
   deleteStudents: ["deleteStudents"] as const,
+  possibleDuplicates: (branchId?: number) => ["possibleDuplicates", branchId] as const,
   studentReport: ["studentReport"] as const,
   studentResultHistory: (studentId?: number) => ["studentResultHistory", studentId] as const,
   teacherInput: ["teacherInput"] as const,

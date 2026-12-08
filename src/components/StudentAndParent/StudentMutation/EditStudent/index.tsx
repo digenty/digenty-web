@@ -24,6 +24,8 @@ import { Tags } from "./Tags";
 import { useGetAdmissionNumberDetails } from "@/hooks/queryHooks/useAdmisssion";
 import { formatToDynamicRegex } from "@/lib/utils";
 import { getApiErrorReason } from "@/lib/apiError";
+import { getExistingStudent, isDuplicateAdmissionNumberError } from "@/lib/studentDuplicates";
+import { AdmissionNumberClash } from "../AdmissionNumberField";
 
 export const EditStudent = () => {
   const router = useRouter();
@@ -40,6 +42,7 @@ export const EditStudent = () => {
   // Tracks a backend-generated admission number so the client-side format check (which doesn't
   // know about school-specific tokens like a class-level segment) doesn't reject it.
   const [generatedAdmissionNumber, setGeneratedAdmissionNumber] = useState<string | null>(null);
+  const [admissionClash, setAdmissionClash] = useState<AdmissionNumberClash | null>(null);
 
   useBreadcrumb([
     { label: "Student & Parent Record", url: "/staff/student-and-parent-record" },
@@ -114,6 +117,7 @@ export const EditStudent = () => {
 
   // Sent without client-side validation gating, so the API decides what is missing and its message is toasted.
   const sendRequest = (values: StudentInputValues) => {
+    if (isPending) return;
     mutate(
       {
         ...values,
@@ -134,6 +138,15 @@ export const EditStudent = () => {
           router.back();
         },
         onError: error => {
+          if (isDuplicateAdmissionNumberError(error)) {
+            setAdmissionClash({
+              admissionNumber: values.admissionNumber.trim(),
+              message: getApiErrorReason(error) ?? "This admission number is already in use.",
+              existingStudent: getExistingStudent(error),
+            });
+            formik.setFieldTouched("admissionNumber", true, false);
+            return;
+          }
           applyConflictFieldError(error, formik.setFieldError);
           toast({
             title: "Could not edit student details",
@@ -194,8 +207,6 @@ export const EditStudent = () => {
     }
   };
 
-  console.log(formik.errors);
-
   if (loadingStudent || !data) {
     return (
       <div className="flex h-screen flex-col p-4 md:p-8">
@@ -240,7 +251,14 @@ export const EditStudent = () => {
 
           {step === 2 && <ContactInformation formik={formik} />}
 
-          {step === 3 && <AcademicInformation formik={formik} data={data} onAdmissionNumberGenerated={setGeneratedAdmissionNumber} />}
+          {step === 3 && (
+            <AcademicInformation
+              formik={formik}
+              data={data}
+              onAdmissionNumberGenerated={setGeneratedAdmissionNumber}
+              admissionClash={admissionClash}
+            />
+          )}
 
           {/* Tags */}
           {step === 3 && <Tags tags={tags} setTags={setTags} />}
@@ -253,7 +271,7 @@ export const EditStudent = () => {
           <ProfilePicture setAvatar={setAvatar} defaultImageUrl={data.data.image} />
           <PersonalInformation date={date} setDate={setDate} formik={formik} data={data} />
           <ContactInformation formik={formik} />
-          <AcademicInformation formik={formik} data={data} onAdmissionNumberGenerated={setGeneratedAdmissionNumber} />
+          <AcademicInformation formik={formik} data={data} onAdmissionNumberGenerated={setGeneratedAdmissionNumber} admissionClash={admissionClash} />
           <Tags tags={tags} setTags={setTags} />
           <LinkedParents setOpen={setOpen} setSelectedParents={setSelectedParents} selectedParents={selectedParents} />
         </div>

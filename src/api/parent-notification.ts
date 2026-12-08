@@ -1,7 +1,14 @@
 import api from "@/lib/axios/axios-auth";
 import { isAxiosError } from "axios";
 
-export type ParentNotificationType = "FEE_INVOICE" | "PAYMENT_RECEIVED" | "PAYMENT_REMINDER" | "DIARY_REPORT" | "RESULT_PUBLISHED" | "SYSTEM";
+export type ParentNotificationType =
+  | "FEE_INVOICE"
+  | "PAYMENT_RECEIVED"
+  | "PAYMENT_REMINDER"
+  | "DIARY_REPORT"
+  | "RESULT_PUBLISHED"
+  | "SYSTEM"
+  | "ANNOUNCEMENT";
 
 export type ParentNotification = {
   id: number;
