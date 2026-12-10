@@ -1,7 +1,7 @@
 import api from "@/lib/axios/axios-auth";
 import { isAxiosError } from "axios";
 
-export type AnnouncementAudience = "ALL_PARENTS" | "CLASS_PARENTS" | "ALL_STAFF" | "EVERYONE";
+export type AnnouncementAudience = "ALL_PARENTS" | "CLASS_PARENTS" | "ALL_STAFF" | "EVERYONE" | "SELECTED_USERS";
 export type AnnouncementStatus = "DRAFT" | "SCHEDULED" | "PUBLISHED" | "WITHDRAWN";
 
 export interface AnnouncementRequest {
@@ -11,6 +11,9 @@ export interface AnnouncementRequest {
   branchId?: number | null;
   classIds?: number[];
   armIds?: number[];
+  /** SELECTED_USERS only. Up to 1,000 each. */
+  parentUserIds?: number[];
+  staffUserIds?: number[];
   sendNow?: boolean;
   /** School-local ISO time without a zone, e.g. 2026-12-09T09:00:00. Must be in the future. */
   scheduledAt?: string | null;
@@ -24,6 +27,8 @@ export interface Announcement {
   branchId: number | null;
   classIds: number[] | null;
   armIds: number[] | null;
+  parentUserIds: number[] | null;
+  staffUserIds: number[] | null;
   status: AnnouncementStatus;
   scheduledAt: string | null;
   publishedAt: string | null;

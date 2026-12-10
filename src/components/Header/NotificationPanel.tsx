@@ -1,6 +1,6 @@
 "use client";
 
-import { Bill, Calendar, CheckboxCircleFill, Key, Megaphone, Notification2 } from "@digenty/icons";
+import { Bill, Calendar, CheckboxCircleFill, Key, Mail, Notification2 } from "@digenty/icons";
 import { NotificationType } from "@/api/notification";
 import { useGetNotifications, useMarkAllNotificationsRead, useMarkNotificationRead } from "@/hooks/queryHooks/useNotification";
 import { cn } from "@/lib/utils";
@@ -51,7 +51,7 @@ const TYPE_CONFIG: Record<NotificationType, { icon: React.ElementType; bg: strin
   },
   // A free in-app announcement from the school; its body can be long, so a click expands it in place.
   ANNOUNCEMENT: {
-    icon: Megaphone,
+    icon: Mail,
     bg: "bg-bg-badge-blue",
     fill: "var(--color-bg-basic-blue-strong)",
   },

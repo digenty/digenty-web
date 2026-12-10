@@ -1,10 +1,9 @@
 "use client";
 import { AnnouncementAudience, AnnouncementRequest, AudiencePreview } from "@/api/announcement";
-import { Arm, BranchWithClassLevels, ClassType } from "@/api/types";
+import { BranchWithClassLevels, ClassType } from "@/api/types";
 import { BackLink } from "@/components/BackLink";
 import { toast } from "@/components/Toast";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -19,7 +18,6 @@ import {
   useScheduleAnnouncement,
   useUpdateAnnouncement,
 } from "@/hooks/queryHooks/useAnnouncement";
-import { useGetArmsByClass } from "@/hooks/queryHooks/useArm";
 import { useGetBranches } from "@/hooks/queryHooks/useBranch";
 import { useGetClasses } from "@/hooks/queryHooks/useClass";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
@@ -30,7 +28,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FormikErrors, useFormik } from "formik";
 import { ANNOUNCEMENT_BODY_MAX, announcementSchema } from "@/schema/announcement";
-import { AUDIENCE_LABEL, toApiLocalDateTime, toInputLocalDateTime } from "./utils";
+import { ClassPicker } from "./ClassPicker";
+import { RecipientOption, RecipientPicker } from "./RecipientPicker";
+import { useGetParents } from "@/hooks/queryHooks/useParent";
+import { useGetStaffs } from "@/hooks/queryHooks/useStaff";
+import useDebounce from "@/hooks/useDebounce";
+import { AUDIENCE_HINT, AUDIENCE_LABEL, toApiLocalDateTime, toInputLocalDateTime } from "./utils";
 
 const ALL_BRANCHES = "all";
 
@@ -41,25 +44,10 @@ interface AnnouncementFormValues {
   branchId: number | null;
   classIds: number[];
   armIds: number[];
+  parentUserIds: number[];
+  staffUserIds: number[];
   scheduledAt: string;
 }
-
-// Arms of one selected class. A class on its own means every arm in it; ticking arms narrows it.
-const ClassArms = ({ cls, armIds, onToggle }: { cls: ClassType; armIds: number[]; onToggle: (armId: number, checked: boolean) => void }) => {
-  const { data: arms } = useGetArmsByClass(cls.id);
-  const list: Arm[] = arms?.data ?? [];
-  if (list.length === 0) return null;
-  return (
-    <div className="ml-6 flex flex-wrap gap-x-4 gap-y-1 pb-1">
-      {list.map(arm => (
-        <label key={arm.id} className="text-text-subtle flex items-center gap-1.5 text-xs">
-          <Checkbox checked={armIds.includes(arm.id)} onCheckedChange={(c: boolean) => onToggle(arm.id, c)} />
-          {arm.name}
-        </label>
-      ))}
-    </div>
-  );
-};
 
 export const AnnouncementForm = ({ announcementId }: { announcementId?: number }) => {
   const router = useRouter();
@@ -79,12 +67,25 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
   const [preview, setPreview] = useState<AudiencePreview | null>(null);
 
   const formik = useFormik<AnnouncementFormValues>({
-    initialValues: { title: "", body: "", audience: "ALL_PARENTS", branchId: null, classIds: [], armIds: [], scheduledAt: "" },
+    initialValues: {
+      title: "",
+      body: "",
+      audience: "ALL_PARENTS",
+      branchId: null,
+      classIds: [],
+      armIds: [],
+      parentUserIds: [],
+      staffUserIds: [],
+      scheduledAt: "",
+    },
     validationSchema: announcementSchema,
     validate: values => {
       const errors: FormikErrors<AnnouncementFormValues> = {};
       if (values.audience === "CLASS_PARENTS" && values.classIds.length === 0 && values.armIds.length === 0) {
         errors.classIds = "Pick at least one class or arm";
+      }
+      if (values.audience === "SELECTED_USERS" && values.parentUserIds.length + values.staffUserIds.length === 0) {
+        errors.parentUserIds = "Pick at least one parent or staff member";
       }
       if (isBranchLimited && values.branchId === null) errors.branchId = "Branch is required!";
       return errors;
@@ -93,7 +94,7 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
     onSubmit: () => (canSend ? handleSend() : handleSave()),
   });
   const { values, errors, touched, handleChange, handleBlur, setFieldValue } = formik;
-  const { title, body, audience, branchId, classIds, armIds, scheduledAt } = values;
+  const { title, body, audience, branchId, classIds, armIds, parentUserIds, staffUserIds, scheduledAt } = values;
 
   const { data: classes } = useGetClasses(branchId ?? undefined);
   const classList: ClassType[] = classes?.data?.content ?? [];
@@ -114,6 +115,8 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
       branchId: existing.branchId,
       classIds: existing.classIds ?? [],
       armIds: existing.armIds ?? [],
+      parentUserIds: existing.parentUserIds ?? [],
+      staffUserIds: existing.staffUserIds ?? [],
       scheduledAt: toInputLocalDateTime(existing.scheduledAt),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -132,6 +135,42 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
   );
 
   const usesClasses = audience === "CLASS_PARENTS";
+  const usesSelected = audience === "SELECTED_USERS";
+
+  // People pickers. Names of ticked people are remembered here so their chips stay when a new search replaces the list.
+  const [parentSearch, setParentSearch] = useState("");
+  const [staffSearch, setStaffSearch] = useState("");
+  const debouncedParentSearch = useDebounce(parentSearch, 400);
+  const debouncedStaffSearch = useDebounce(staffSearch, 400);
+  const [names, setNames] = useState<Record<string, string>>({});
+
+  const { data: parentsData, isPending: loadingParents } = useGetParents({
+    limit: 50,
+    branchId: branchId ?? undefined,
+    search: debouncedParentSearch,
+    enabled: usesSelected,
+  });
+  const { data: staffData, isPending: loadingStaff } = useGetStaffs({ limit: 50, branchId: branchId ?? undefined, search: debouncedStaffSearch });
+  const parentOptions: RecipientOption[] = (parentsData?.pages[0]?.content ?? []).map(
+    (p: { id: number; firstName: string; middleName?: string; lastName: string; email?: string }) => ({
+      id: p.id,
+      name: [p.firstName, p.lastName].filter(Boolean).join(" "),
+      detail: p.email,
+    }),
+  );
+  const staffOptions: RecipientOption[] = (staffData?.pages[0]?.content ?? []).map((s: { staffId: number; fullName: string; roleName?: string }) => ({
+    id: s.staffId,
+    name: s.fullName,
+    detail: s.roleName,
+  }));
+
+  const toggleRecipient = (kind: "parent" | "staff", option: RecipientOption, checked: boolean) => {
+    const field = kind === "parent" ? "parentUserIds" : "staffUserIds";
+    setNames(prev => ({ ...prev, [`${kind}-${option.id}`]: option.name }));
+    setFieldValue(field, checked ? [...new Set([...values[field], option.id])] : values[field].filter(x => x !== option.id));
+  };
+  const selectedOf = (kind: "parent" | "staff", ids: number[]): RecipientOption[] =>
+    ids.map(id => ({ id, name: names[`${kind}-${id}`] ?? `${kind === "parent" ? "Parent" : "Staff"} #${id}` }));
   const request = (extra: Partial<AnnouncementRequest> = {}): AnnouncementRequest => ({
     title: title.trim(),
     body,
@@ -139,16 +178,14 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
     branchId,
     // Class and arm ids only apply to CLASS_PARENTS; the server ignores them otherwise.
     ...(usesClasses && { classIds, armIds }),
+    ...(usesSelected && { parentUserIds, staffUserIds }),
     ...extra,
   });
 
   const problem = Object.keys(formik.errors).length > 0 || !title.trim() || !body.trim();
 
   // Any change to who it goes to makes the earlier count stale.
-  useEffect(() => setPreview(null), [audience, branchId, classIds, armIds]);
-
-  const toggle = (field: "classIds" | "armIds", id: number, checked: boolean) =>
-    setFieldValue(field, checked ? [...new Set([...values[field], id])] : values[field].filter(x => x !== id));
+  useEffect(() => setPreview(null), [audience, branchId, classIds, armIds, parentUserIds, staffUserIds]);
 
   const fail = (err: unknown, titleText: string) => toast({ title: titleText, description: getApiErrorReason(err), type: "error" });
 
@@ -286,6 +323,7 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
                   ))}
                 </SelectContent>
               </Select>
+              <p className="text-text-muted text-xs">{AUDIENCE_HINT[audience]}</p>
             </div>
 
             <div className="space-y-2">
@@ -321,24 +359,44 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
           </div>
 
           {usesClasses && (
-            <div className="space-y-2">
-              <Label className="text-text-default text-sm font-medium">
-                Classes<small className="text-text-destructive text-xs">*</small>
-                <span className="text-text-default ml-1 text-xs font-light">(a class reaches every arm in it, tick arms to narrow it)</span>
-              </Label>
-              <div className="bg-bg-input-soft max-h-72 space-y-1 overflow-y-auto rounded-md p-3">
-                {classList.length === 0 && <p className="text-text-muted text-sm">No classes found.</p>}
-                {classList.map(cls => (
-                  <div key={cls.id}>
-                    <label className="text-text-default flex items-center gap-2 text-sm">
-                      <Checkbox checked={classIds.includes(cls.id)} onCheckedChange={(c: boolean) => toggle("classIds", cls.id, c)} />
-                      {cls.name}
-                    </label>
-                    <ClassArms cls={cls} armIds={armIds} onToggle={(armId, c) => toggle("armIds", armId, c)} />
-                  </div>
-                ))}
-              </div>
-              {errors.classIds && <p className="text-text-destructive text-xs font-light">{errors.classIds as string}</p>}
+            <ClassPicker
+              classes={classList}
+              classIds={classIds}
+              armIds={armIds}
+              onChange={(c, a) => {
+                setFieldValue("classIds", c);
+                setFieldValue("armIds", a);
+              }}
+              error={errors.classIds as string | undefined}
+            />
+          )}
+
+          {usesSelected && (
+            <div className="space-y-6">
+              <p className="text-text-muted text-xs">Pick the exact people who should get this. You can choose parents, staff, or both.</p>
+              <RecipientPicker
+                title="Parents"
+                noun="parents"
+                options={parentOptions}
+                loading={loadingParents}
+                search={parentSearch}
+                onSearch={setParentSearch}
+                selected={selectedOf("parent", parentUserIds)}
+                onToggle={(o, c) => toggleRecipient("parent", o, c)}
+                onClear={() => setFieldValue("parentUserIds", [])}
+              />
+              <RecipientPicker
+                title="Staff"
+                noun="staff"
+                options={staffOptions}
+                loading={loadingStaff}
+                search={staffSearch}
+                onSearch={setStaffSearch}
+                selected={selectedOf("staff", staffUserIds)}
+                onToggle={(o, c) => toggleRecipient("staff", o, c)}
+                onClear={() => setFieldValue("staffUserIds", [])}
+              />
+              {errors.parentUserIds && <p className="text-text-destructive text-xs font-light">{errors.parentUserIds as string}</p>}
             </div>
           )}
 

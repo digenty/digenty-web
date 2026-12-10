@@ -3,9 +3,19 @@ import { format, formatDistanceToNow } from "date-fns";
 
 export const AUDIENCE_LABEL: Record<AnnouncementAudience, string> = {
   ALL_PARENTS: "All parents",
-  CLASS_PARENTS: "Parents of selected classes",
+  CLASS_PARENTS: "All parents in chosen classes",
   ALL_STAFF: "All staff",
   EVERYONE: "Everyone",
+  SELECTED_USERS: "Specific parents or staff (pick by name)",
+};
+
+// One line under the audience dropdown, so it is clear which option gives a list of people and which gives a list of classes.
+export const AUDIENCE_HINT: Record<AnnouncementAudience, string> = {
+  ALL_PARENTS: "Every parent in the school (or the chosen branch).",
+  CLASS_PARENTS: "Pick classes below. This shows classes, not individual people.",
+  ALL_STAFF: "Every staff member (or those in the chosen branch).",
+  EVERYONE: "All parents and all staff.",
+  SELECTED_USERS: "Search and tick the exact parents and staff below.",
 };
 
 export const STATUS_LABEL: Record<AnnouncementStatus, string> = {
