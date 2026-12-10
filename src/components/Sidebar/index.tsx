@@ -17,8 +17,8 @@ import {
   ListCheck3,
   Logout,
   Macbook,
+  Mail,
   Megaphone,
-  Notification2,
   Settings4,
   Store3,
   User,
@@ -241,7 +241,7 @@ export const Sidebar = () => {
                     {
                       title: "Announcements",
                       url: "announcements",
-                      icon: Notification2,
+                      icon: Mail,
                     },
                   ]
                 : []),
