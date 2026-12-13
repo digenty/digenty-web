@@ -36,6 +36,61 @@ export interface AboutDto {
   keyStats?: KeyStatDto[];
 }
 
+export interface TeamMemberDto {
+  name?: string;
+  role?: string;
+  bio?: string;
+  photoUrl?: string;
+}
+
+export interface TeamDto {
+  visible?: boolean;
+  title?: string;
+  subtitle?: string;
+  members?: TeamMemberDto[];
+}
+
+export interface TestimonialDto {
+  quote?: string;
+  author?: string;
+  role?: string;
+  photoUrl?: string;
+}
+
+export interface TestimonialsDto {
+  visible?: boolean;
+  title?: string;
+  subtitle?: string;
+  items?: TestimonialDto[];
+}
+
+export interface EventDto {
+  title?: string;
+  date?: string;
+  time?: string;
+  location?: string;
+  description?: string;
+}
+
+export interface EventsDto {
+  visible?: boolean;
+  title?: string;
+  subtitle?: string;
+  items?: EventDto[];
+}
+
+export interface FaqItemDto {
+  question?: string;
+  answer?: string;
+}
+
+export interface FaqDto {
+  visible?: boolean;
+  title?: string;
+  subtitle?: string;
+  items?: FaqItemDto[];
+}
+
 export interface GalleryImageDto {
   imageUrl?: string;
   title?: string;
@@ -99,13 +154,20 @@ export interface WebsiteConfigDto {
   // Raw-HTML override. Non-empty -> render this verbatim instead of the structured sections below.
   // null/undefined for every school built purely with the visual editor. Sending "" clears it.
   customHtml?: string | null;
+  // Which template (design) the site uses, e.g. "classic". Missing on sites saved before templates
+  // existed, which the frontend treats as "classic".
+  templateId?: string;
   identity?: IdentityDto;
   theme?: ThemeDto;
   hero?: HeroDto;
   about?: AboutDto;
+  team?: TeamDto;
+  testimonials?: TestimonialsDto;
   gallery?: GalleryDto;
   news?: NewsDto;
+  events?: EventsDto;
   admissions?: AdmissionsDto;
+  faq?: FaqDto;
   contact?: ContactDto;
   footer?: FooterDto;
 }

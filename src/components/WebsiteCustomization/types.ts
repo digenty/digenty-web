@@ -39,6 +39,8 @@ export interface SchoolIdentityConfig {
 }
 
 export interface ThemeConfig {
+  /** Which design the site uses. The content below stays the same when this changes. */
+  templateId: string;
   primaryColor: string;
 }
 
@@ -92,6 +94,67 @@ export interface ContactConfig {
   officeHours: ContactLine[];
 }
 
+export interface TeamMember {
+  id: string;
+  name: string;
+  role: string;
+  bio: string;
+  photoUrl: string;
+}
+
+export interface TeamConfig {
+  visible: boolean;
+  title: string;
+  subtitle: string;
+  members: TeamMember[];
+}
+
+export interface Testimonial {
+  id: string;
+  quote: string;
+  author: string;
+  role: string;
+  photoUrl: string;
+}
+
+export interface TestimonialsConfig {
+  visible: boolean;
+  title: string;
+  subtitle: string;
+  items: Testimonial[];
+}
+
+export interface EventItem {
+  id: string;
+  title: string;
+  /** ISO date (YYYY-MM-DD), or empty. */
+  date: string;
+  /** Free text, e.g. "10:00 AM". */
+  time: string;
+  location: string;
+  description: string;
+}
+
+export interface EventsConfig {
+  visible: boolean;
+  title: string;
+  subtitle: string;
+  items: EventItem[];
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface FaqConfig {
+  visible: boolean;
+  title: string;
+  subtitle: string;
+  items: FaqItem[];
+}
+
 export interface FooterConfig {
   visible: boolean;
   text: string;
@@ -102,9 +165,13 @@ export interface WebsiteConfig {
   theme: ThemeConfig;
   hero: HeroConfig;
   about: AboutConfig;
+  team: TeamConfig;
   gallery: GalleryConfig;
+  testimonials: TestimonialsConfig;
   news: NewsConfig;
+  events: EventsConfig;
   admissions: AdmissionsConfig;
+  faq: FaqConfig;
   contact: ContactConfig;
   footer: FooterConfig;
 }
@@ -115,5 +182,7 @@ export const ROUTING_OPTIONS = [
   { label: "About Us", value: "#about" },
   { label: "Gallery", value: "#gallery" },
   { label: "News & Updates", value: "#news" },
+  { label: "Events", value: "#events" },
+  { label: "FAQ", value: "#faq" },
   { label: "Contact Us", value: "#contact" },
 ] as const;

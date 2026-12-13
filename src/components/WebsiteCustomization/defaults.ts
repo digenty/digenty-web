@@ -1,3 +1,4 @@
+import { DEFAULT_TEMPLATE_ID } from "./templates/types";
 import { WebsiteConfig } from "./types";
 
 let counter = 0;
@@ -11,6 +12,7 @@ export const defaultConfig: WebsiteConfig = {
     motto: "",
   },
   theme: {
+    templateId: DEFAULT_TEMPLATE_ID,
     primaryColor: "#437dfc",
   },
   hero: {
@@ -33,6 +35,12 @@ export const defaultConfig: WebsiteConfig = {
       { id: "stat-4", value: "40+", label: "Programs" },
     ],
   },
+  team: {
+    visible: false,
+    title: "Meet Our Team",
+    subtitle: "The people who make our school what it is",
+    members: [],
+  },
   gallery: {
     visible: true,
     title: "Gallery",
@@ -44,6 +52,12 @@ export const defaultConfig: WebsiteConfig = {
       { id: "img-4", url: "", title: "" },
     ],
   },
+  testimonials: {
+    visible: false,
+    title: "What Parents Say",
+    subtitle: "Kind words from our school community",
+    items: [],
+  },
   news: {
     visible: true,
     title: "Latest News & Updates",
@@ -54,6 +68,12 @@ export const defaultConfig: WebsiteConfig = {
       { id: "news-3", title: "Annual Science Fair", date: "", body: "", imageUrl: "" },
     ],
   },
+  events: {
+    visible: false,
+    title: "Upcoming Events",
+    subtitle: "Mark your calendar",
+    items: [],
+  },
   admissions: {
     visible: true,
     title: "Admissions",
@@ -62,6 +82,12 @@ export const defaultConfig: WebsiteConfig = {
     classes: [{ id: "class-1", name: "", ageRange: "", spots: "" }],
     buttonText: "Apply for Admission",
     buttonLink: "#contact",
+  },
+  faq: {
+    visible: false,
+    title: "Frequently Asked Questions",
+    subtitle: "",
+    items: [],
   },
   contact: {
     visible: true,

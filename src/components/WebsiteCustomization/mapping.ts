@@ -23,6 +23,7 @@ export const dtoToConfig = (dto: WebsiteConfigDto | undefined): WebsiteConfig =>
       motto: dto.identity?.motto ?? "",
     },
     theme: {
+      templateId: dto.templateId || d.theme.templateId,
       primaryColor: dto.theme?.primaryColor ?? d.theme.primaryColor,
     },
     hero: {
@@ -39,6 +40,31 @@ export const dtoToConfig = (dto: WebsiteConfigDto | undefined): WebsiteConfig =>
       title: dto.about?.title ?? "",
       text: dto.about?.text ?? "",
       stats: (dto.about?.keyStats ?? []).map(stat => ({ id: uid("stat"), value: stat.value ?? "", label: stat.label ?? "" })),
+    },
+    // Sites saved before these sections existed have none, so they start hidden and empty.
+    team: {
+      visible: dto.team?.visible ?? false,
+      title: dto.team?.title ?? d.team.title,
+      subtitle: dto.team?.subtitle ?? "",
+      members: (dto.team?.members ?? []).map(member => ({
+        id: uid("member"),
+        name: member.name ?? "",
+        role: member.role ?? "",
+        bio: member.bio ?? "",
+        photoUrl: member.photoUrl ?? "",
+      })),
+    },
+    testimonials: {
+      visible: dto.testimonials?.visible ?? false,
+      title: dto.testimonials?.title ?? d.testimonials.title,
+      subtitle: dto.testimonials?.subtitle ?? "",
+      items: (dto.testimonials?.items ?? []).map(item => ({
+        id: uid("quote"),
+        quote: item.quote ?? "",
+        author: item.author ?? "",
+        role: item.role ?? "",
+        photoUrl: item.photoUrl ?? "",
+      })),
     },
     gallery: {
       visible: dto.gallery?.visible ?? true,
@@ -58,6 +84,19 @@ export const dtoToConfig = (dto: WebsiteConfigDto | undefined): WebsiteConfig =>
         imageUrl: item.imageUrl ?? "",
       })),
     },
+    events: {
+      visible: dto.events?.visible ?? false,
+      title: dto.events?.title ?? d.events.title,
+      subtitle: dto.events?.subtitle ?? "",
+      items: (dto.events?.items ?? []).map(item => ({
+        id: uid("event"),
+        title: item.title ?? "",
+        date: item.date ?? "",
+        time: item.time ?? "",
+        location: item.location ?? "",
+        description: item.description ?? "",
+      })),
+    },
     admissions: {
       visible: dto.admissions?.visible ?? true,
       title: dto.admissions?.title ?? "",
@@ -71,6 +110,12 @@ export const dtoToConfig = (dto: WebsiteConfigDto | undefined): WebsiteConfig =>
       })),
       buttonText: dto.admissions?.buttonText ?? "",
       buttonLink: dto.admissions?.buttonLink ?? "",
+    },
+    faq: {
+      visible: dto.faq?.visible ?? false,
+      title: dto.faq?.title ?? d.faq.title,
+      subtitle: dto.faq?.subtitle ?? "",
+      items: (dto.faq?.items ?? []).map(item => ({ id: uid("faq"), question: item.question ?? "", answer: item.answer ?? "" })),
     },
     contact: {
       visible: dto.contact?.visible ?? true,
@@ -91,6 +136,7 @@ export const dtoToConfig = (dto: WebsiteConfigDto | undefined): WebsiteConfig =>
 export const configToDto = (config: WebsiteConfig, meta: WebsiteMeta = {}): WebsiteConfigDto => ({
   ...(meta.id != null ? { id: meta.id } : {}),
   ...(meta.live != null ? { live: meta.live } : {}),
+  templateId: config.theme.templateId,
   identity: {
     schoolName: config.schoolIdentity.name,
     logoUrl: config.schoolIdentity.logoUrl,
@@ -114,6 +160,22 @@ export const configToDto = (config: WebsiteConfig, meta: WebsiteMeta = {}): Webs
     text: config.about.text,
     keyStats: config.about.stats.map(stat => ({ value: stat.value, label: stat.label })),
   },
+  team: {
+    visible: config.team.visible,
+    title: config.team.title,
+    subtitle: config.team.subtitle,
+    members: config.team.members
+      .filter(member => member.name || member.role || member.bio || member.photoUrl)
+      .map(member => ({ name: member.name, role: member.role, bio: member.bio, photoUrl: member.photoUrl })),
+  },
+  testimonials: {
+    visible: config.testimonials.visible,
+    title: config.testimonials.title,
+    subtitle: config.testimonials.subtitle,
+    items: config.testimonials.items
+      .filter(item => item.quote)
+      .map(item => ({ quote: item.quote, author: item.author, role: item.role, photoUrl: item.photoUrl })),
+  },
   gallery: {
     visible: config.gallery.visible,
     title: config.gallery.title,
@@ -125,6 +187,14 @@ export const configToDto = (config: WebsiteConfig, meta: WebsiteMeta = {}): Webs
     title: config.news.title,
     subtitle: config.news.subtitle,
     items: config.news.items.map(item => ({ name: item.title, title: item.title, date: item.date, summary: item.body, imageUrl: item.imageUrl })),
+  },
+  events: {
+    visible: config.events.visible,
+    title: config.events.title,
+    subtitle: config.events.subtitle,
+    items: config.events.items
+      .filter(item => item.title)
+      .map(item => ({ title: item.title, date: item.date, time: item.time, location: item.location, description: item.description })),
   },
   admissions: {
     visible: config.admissions.visible,
@@ -143,6 +213,12 @@ export const configToDto = (config: WebsiteConfig, meta: WebsiteMeta = {}): Webs
       })),
     buttonText: config.admissions.buttonText,
     buttonLink: config.admissions.buttonLink,
+  },
+  faq: {
+    visible: config.faq.visible,
+    title: config.faq.title,
+    subtitle: config.faq.subtitle,
+    items: config.faq.items.filter(item => item.question).map(item => ({ question: item.question, answer: item.answer })),
   },
   contact: {
     visible: config.contact.visible,
