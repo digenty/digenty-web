@@ -46,7 +46,7 @@ export const AttendanceCards = ({ levels }: { levels: AttendanceLevel[] }) => {
       <AttendanceLevelTabs levels={visibleLevels} activeLevelId={activeLevel.levelId} setActiveLevelId={setActiveLevelId} />
 
       <div className="space-y-4 md:space-y-5">
-        <div className="text-text-muted flex items-center gap-3 text-xs font-medium">
+        <div className="text-text-muted flex items-center gap-3 text-sm">
           <span>
             {activeLevel.classArms.length} class{activeLevel.classArms.length !== 1 && "es"}
           </span>
@@ -55,7 +55,7 @@ export const AttendanceCards = ({ levels }: { levels: AttendanceLevel[] }) => {
           </span>
         </div>
 
-        <ul className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {activeLevel.classArms.map(arm => (
             <Card
               key={arm.armId}

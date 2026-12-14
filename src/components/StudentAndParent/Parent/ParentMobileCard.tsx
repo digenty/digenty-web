@@ -1,3 +1,4 @@
+import { formatPersonName } from "@/lib/utils";
 import { DeleteBin, Edit } from "@digenty/icons";
 import { Parent } from "@/api/types";
 import { Avatar } from "@/components/Avatar";
@@ -22,9 +23,7 @@ export const ParentsMobileCard = ({ parent }: { parent: Parent }) => {
       <div className="border-border-default flex h-9.5 items-center justify-between border-b px-3">
         <div className="flex gap-2">
           <Avatar className="size-5" url="" />
-          <p className="text-text-default">
-            {parent.firstName} {parent.lastName}
-          </p>
+          <p className="text-text-default">{formatPersonName(`${parent.firstName} ${parent.lastName}`)}</p>
         </div>
 
         <Button variant="ghost" onClick={() => setIsOptionsOpen(true)}>
@@ -51,7 +50,7 @@ export const ParentsMobileCard = ({ parent }: { parent: Parent }) => {
                   <span>Edit Parent Profile</span>
                 </Button>
 
-                {/* <Button
+                <Button
                   onClick={() => {
                     setOpenDelete(true);
                     setParentIds([parent.id]);
@@ -60,7 +59,7 @@ export const ParentsMobileCard = ({ parent }: { parent: Parent }) => {
                 >
                   <DeleteBin fill="var(--color-icon-destructive)" className="size-4" />
                   <span className="text-icon-destructive">Delete Parent Profile</span>
-                </Button> */}
+                </Button>
               </PermissionCheck>
             </div>
           </MobileDrawer>

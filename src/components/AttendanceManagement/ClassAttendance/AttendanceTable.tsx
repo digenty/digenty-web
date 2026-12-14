@@ -12,7 +12,7 @@ export const AttendanceTable = ({ roster, slots }: { roster: StudentAttendance[]
   const pageSize = 10;
 
   return (
-    <div className="">
+    <div className="border-border-default bg-bg-default shadow-light overflow-hidden rounded-2xl border p-3 md:p-4">
       <DataTable
         columns={columns}
         data={roster}
@@ -22,6 +22,8 @@ export const AttendanceTable = ({ roster, slots }: { roster: StudentAttendance[]
         pageSize={pageSize}
         showPagination={false}
         fullBorder
+        headerBg
+        classNames={{ tableWrapper: "rounded-xl" }}
       />
     </div>
   );

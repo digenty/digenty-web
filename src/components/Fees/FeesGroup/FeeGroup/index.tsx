@@ -56,7 +56,7 @@ export const FeeGroup = () => {
         <Skeleton className="bg-bg-input-soft mb-6 h-8 w-56" />
         <div className="flex flex-col gap-4">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="bg-bg-input-soft h-16 w-full rounded-md" />
+            <Skeleton key={i} className="bg-bg-input-soft h-16 w-full rounded-2xl" />
           ))}
         </div>
       </div>
@@ -80,13 +80,14 @@ export const FeeGroup = () => {
 
   return (
     <div className="mx-auto flex items-center justify-center">
-      <div className="w-full px-4 py-3 md:px-30 lg:px-60">
+      <div className="mx-auto w-full max-w-4xl px-4 py-6 md:px-8">
         <div className="pb-3 md:hidden">
           <BackLink href="/staff/fees?tab=Fee Groups" />
         </div>
         <div className="mb-4 flex flex-col justify-between gap-3 md:mb-9 md:flex-row">
           <div>
-            <div className="text-text-default text-xl font-semibold">{group.name}</div>
+            <p className="text-text-muted text-xs">Fees / Fee Groups / {group.name}</p>
+            <div className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">{group.name}</div>
             {group.description && <div className="text-text-muted mt-1 text-sm">{group.description}</div>}
             {group.branchName && <div className="text-text-subtle mt-1 text-sm">{group.branchName}</div>}
           </div>
@@ -94,7 +95,7 @@ export const FeeGroup = () => {
             <PermissionCheck permissionUtility={canManageFees}>
               <Button
                 onClick={() => router.push(`/staff/fees/fee-group/${id}/edit`)}
-                className="bg-bg-state-secondary! border-border-darker hover:bg-bg-state-secondary-hover! text-text-default h-8! border shadow-sm!"
+                className="bg-bg-default! border-border-default hover:bg-bg-state-secondary-hover! text-text-default h-10! rounded-xl border px-4"
               >
                 <Edit fill="var(--color-icon-default)" className="size-4" />
                 Edit
@@ -113,12 +114,15 @@ export const FeeGroup = () => {
         </div>
 
         <div>
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3">
             {items.length === 0 ? (
               <div className="text-text-muted text-sm">This fee group has no items.</div>
             ) : (
               items.map(itm => (
-                <div className="border-border-default flex items-center justify-between rounded-md border px-6 py-4" key={itm.id}>
+                <div
+                  className="border-border-default bg-bg-default shadow-light flex items-center justify-between rounded-2xl border px-6 py-4"
+                  key={itm.id}
+                >
                   <div className="flex flex-col gap-2">
                     <div className="flex gap-2">
                       <div className="text-text-default font-medium">{itm.itemName}</div>
@@ -141,13 +145,13 @@ export const FeeGroup = () => {
               ))
             )}
           </div>
-          <div className="border-border-default mt-6 flex items-center justify-between rounded-md border px-6 py-4">
-            <div className="text-text-muted text-md font-semibold">Total</div>
-            <div className="text-text-default text-sm font-medium">₦{(group.totalAmount ?? 0).toLocaleString()}</div>
+          <div className="mt-3 flex items-center justify-between rounded-2xl bg-[#FFD166] px-6 py-4 text-[#1c1b29]">
+            <div className="font-semibold text-[#1c1b29]/70">Total</div>
+            <div className="text-xl font-bold">₦{(group.totalAmount ?? 0).toLocaleString()}</div>
           </div>
 
           {group.allowPartPayment && (
-            <div className="border-border-default mt-4 rounded-md border px-6 py-4">
+            <div className="border-border-default bg-bg-default shadow-light mt-3 rounded-2xl border px-6 py-4">
               <div className="flex items-center justify-between">
                 <div className="flex flex-col gap-1">
                   <span className="text-text-default text-sm font-medium">Part Payment Enabled</span>

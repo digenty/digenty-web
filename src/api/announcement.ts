@@ -54,10 +54,13 @@ export interface AudiencePreview {
   total: number;
 }
 
+/** Every endpoint answers `{ success, code, message, data, timestamp }`; the payload is in `data`. */
+const unwrap = <T>(body: { data?: T } | T): T => ((body as { data?: T })?.data ?? body) as T;
+
 export const getAnnouncements = async ({ status, page = 1, pageSize = 20 }: { status?: AnnouncementStatus; page?: number; pageSize?: number }) => {
   try {
     const { data } = await api.get("/announcements", { params: { status, page, pageSize } });
-    return data as AnnouncementPage;
+    return unwrap<AnnouncementPage>(data);
   } catch (error: unknown) {
     if (isAxiosError(error)) {
       throw error.response?.data;
@@ -69,7 +72,7 @@ export const getAnnouncements = async ({ status, page = 1, pageSize = 20 }: { st
 export const getAnnouncement = async (id: number) => {
   try {
     const { data } = await api.get(`/announcements/${id}`);
-    return data as Announcement;
+    return unwrap<Announcement>(data);
   } catch (error: unknown) {
     if (isAxiosError(error)) {
       throw error.response?.data;
@@ -81,7 +84,7 @@ export const getAnnouncement = async (id: number) => {
 export const previewAnnouncementAudience = async (payload: AnnouncementRequest) => {
   try {
     const { data } = await api.post("/announcements/preview-audience", payload);
-    return data as AudiencePreview;
+    return unwrap<AudiencePreview>(data);
   } catch (error: unknown) {
     if (isAxiosError(error)) {
       throw error.response?.data;
@@ -93,7 +96,7 @@ export const previewAnnouncementAudience = async (payload: AnnouncementRequest) 
 export const createAnnouncement = async (payload: AnnouncementRequest) => {
   try {
     const { data } = await api.post("/announcements", payload);
-    return data as Announcement;
+    return unwrap<Announcement>(data);
   } catch (error: unknown) {
     if (isAxiosError(error)) {
       throw error.response?.data;
@@ -105,7 +108,7 @@ export const createAnnouncement = async (payload: AnnouncementRequest) => {
 export const updateAnnouncement = async ({ id, ...payload }: AnnouncementRequest & { id: number }) => {
   try {
     const { data } = await api.put(`/announcements/${id}`, payload);
-    return data as Announcement;
+    return unwrap<Announcement>(data);
   } catch (error: unknown) {
     if (isAxiosError(error)) {
       throw error.response?.data;
@@ -117,7 +120,7 @@ export const updateAnnouncement = async ({ id, ...payload }: AnnouncementRequest
 export const publishAnnouncement = async (id: number) => {
   try {
     const { data } = await api.post(`/announcements/${id}/publish`);
-    return data as Announcement;
+    return unwrap<Announcement>(data);
   } catch (error: unknown) {
     if (isAxiosError(error)) {
       throw error.response?.data;
@@ -129,7 +132,7 @@ export const publishAnnouncement = async (id: number) => {
 export const scheduleAnnouncement = async ({ id, scheduledAt }: { id: number; scheduledAt: string }) => {
   try {
     const { data } = await api.post(`/announcements/${id}/schedule`, { scheduledAt });
-    return data as Announcement;
+    return unwrap<Announcement>(data);
   } catch (error: unknown) {
     if (isAxiosError(error)) {
       throw error.response?.data;
@@ -141,7 +144,7 @@ export const scheduleAnnouncement = async ({ id, scheduledAt }: { id: number; sc
 export const cancelAnnouncementSchedule = async (id: number) => {
   try {
     const { data } = await api.post(`/announcements/${id}/cancel-schedule`);
-    return data as Announcement;
+    return unwrap<Announcement>(data);
   } catch (error: unknown) {
     if (isAxiosError(error)) {
       throw error.response?.data;
@@ -153,7 +156,7 @@ export const cancelAnnouncementSchedule = async (id: number) => {
 export const withdrawAnnouncement = async (id: number) => {
   try {
     const { data } = await api.post(`/announcements/${id}/withdraw`);
-    return data as Announcement;
+    return unwrap<Announcement>(data);
   } catch (error: unknown) {
     if (isAxiosError(error)) {
       throw error.response?.data;

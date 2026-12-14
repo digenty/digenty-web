@@ -1,6 +1,6 @@
 "use client";
-import { AlertFill, CashFill, IndeterminateCircleFill, UserFill } from "@digenty/icons";
 import { Branch, Term } from "@/api/types";
+import { CircleAlert, Users, Wallet } from "lucide-react";
 import { useGetDashboard } from "@/hooks/queryHooks/useDashboard";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
 import { getFirstAccessibleStaffRoute } from "@/lib/permissions/navigation";
@@ -11,7 +11,9 @@ import { Alerts } from "../Alert";
 
 import { Skeleton } from "../ui/skeleton";
 import { Chart } from "./Chart";
-import { StatCard } from "../StatCard";
+import { PastelCard } from "../PastelCard";
+import { FeesBreakdown } from "./FeesBreakdown";
+import { RecentStudents } from "./RecentStudents";
 import DashboardHeader from "./DashboardHeader";
 import { QuickActions } from "./QuickActions";
 
@@ -38,8 +40,10 @@ export default function Dashboard() {
     return <Skeleton className="bg-bg-basic-gray-subtle2 h-200 w-full rounded-none" />;
   }
 
+  const money = (v?: number) => `₦${v?.toLocaleString() || 0}`;
+
   return (
-    <div className="mx-auto w-full max-w-350 space-y-6 px-4 py-6 md:space-y-8 md:px-8">
+    <div className="mx-auto w-full max-w-350 space-y-6 px-4 py-6 md:px-8">
       <DashboardHeader
         userName={user.name}
         branchSelected={branchSelected}
@@ -48,54 +52,62 @@ export default function Dashboard() {
         setTermSelected={setTermSelected}
       />
 
-      <div className="grid w-full grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        <StatCard
-          title="Fees collected"
-          icon={<CashFill fill="var(--color-icon-default)" className="size-3.5" />}
-          iconClassName="bg-bg-basic-teal-subtle border-bg-basic-teal-accent"
-          loading={isLoading}
-          isEmpty={!dashboardInfo?.totalFeesCollected}
-          value={`₦${dashboardInfo?.totalFeesCollected?.toLocaleString() || 0}`}
-        />
-        <StatCard
-          title="Outstanding fees"
-          icon={<AlertFill fill="var(--color-icon-default)" className="size-3.5" />}
-          iconClassName="bg-bg-basic-yellow-subtle border-bg-basic-yellow-accent"
-          loading={isLoading}
-          isEmpty={!dashboardInfo?.outstandingFees}
-          value={`₦${dashboardInfo?.outstandingFees?.toLocaleString() || 0}`}
-        />
-        <StatCard
-          title="Students"
-          icon={<UserFill fill="var(--color-icon-default)" className="size-3.5" />}
-          iconClassName="bg-bg-basic-sky-subtle border-bg-basic-sky-accent"
-          loading={isLoading}
-          isEmpty={!dashboardInfo?.totalStudents}
-          value={dashboardInfo?.totalStudents?.toLocaleString() || 0}
-        />
-        <StatCard
-          title="Expenses"
-          icon={<IndeterminateCircleFill fill="var(--color-icon-default)" className="size-3.5" />}
-          iconClassName="bg-bg-basic-pink-subtle border-bg-basic-pink-accent"
-          loading={isLoading}
-          isEmpty={!dashboardInfo?.totalExpenses}
-          value={`₦${dashboardInfo?.totalExpenses?.toLocaleString() || 0}`}
-        />
-      </div>
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <div className="min-w-0 space-y-4 max-lg:contents">
+          <div className="order-1 grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-4">
+            <PastelCard
+              title="Fees collected"
+              icon={<Wallet />}
+              value={money(dashboardInfo?.totalFeesCollected)}
+              footer="This term"
+              loading={isLoading}
+              tone="pink"
+            />
+            <PastelCard
+              title="Outstanding fees"
+              icon={<CircleAlert />}
+              value={money(dashboardInfo?.outstandingFees)}
+              footer="This term"
+              loading={isLoading}
+              tone="yellow"
+            />
+            <PastelCard
+              title="Students"
+              icon={<Users />}
+              value={dashboardInfo?.totalStudents?.toLocaleString() || 0}
+              footer="Enrolled"
+              loading={isLoading}
+              tone="blue"
+            />
+          </div>
 
-      <QuickActions />
-
-      <div className="base:flex-row flex flex-col items-stretch gap-4">
-        <div className="border-border-default bg-bg-default shadow-light base:w-[65%] w-full min-w-0 flex-col rounded-xl border text-sm">
-          <div className="h-full min-w-0 flex-1">
+          <div className="border-border-default bg-bg-default shadow-light order-3 min-w-0 rounded-2xl border text-sm lg:order-none">
             <Chart branchSelected={branchSelected} />
           </div>
-        </div>
-        <div className="border-border-default bg-bg-default shadow-light base:w-[35%] w-full min-w-0 flex-col overflow-hidden rounded-xl border text-sm">
-          <div className="h-full min-w-0 flex-1">
-            <Alerts termId={termSelected?.termId ?? null} branchId={branchSelected?.id ?? null} />
+
+          <div className="order-4 hidden md:block lg:order-none">
+            <RecentStudents branchId={branchSelected?.id ?? null} />
           </div>
         </div>
+
+        <aside className="min-w-0 space-y-4 max-lg:contents">
+          <div className="order-2 lg:order-none">
+            <QuickActions />
+          </div>
+
+          <div className="border-border-default bg-bg-default shadow-light order-5 max-h-120 min-w-0 overflow-hidden rounded-2xl border text-sm lg:order-none">
+            <Alerts termId={termSelected?.termId ?? null} branchId={branchSelected?.id ?? null} />
+          </div>
+
+          <div className="order-6 lg:order-none">
+            <FeesBreakdown
+              loading={isLoading}
+              collected={dashboardInfo?.totalFeesCollected ?? 0}
+              outstanding={dashboardInfo?.outstandingFees ?? 0}
+              expenses={dashboardInfo?.totalExpenses ?? 0}
+            />
+          </div>
+        </aside>
       </div>
     </div>
   );

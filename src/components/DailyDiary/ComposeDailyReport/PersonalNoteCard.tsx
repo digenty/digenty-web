@@ -28,7 +28,7 @@ export const PersonalNoteCard = ({ studentName, note, onChange, disabled }: Prop
           placeholder={`Add a private note for ${firstName}'s parent…`}
           aria-label={`Private note for ${studentName}`}
           rows={3}
-          className="border-border-default text-[13px]"
+          className="border-border-default rounded-xl text-[13px]"
         />
       </div>
     </DiaryCard>

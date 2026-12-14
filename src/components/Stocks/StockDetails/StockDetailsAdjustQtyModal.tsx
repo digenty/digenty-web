@@ -1,6 +1,6 @@
 "use client";
 
-import { AddFill, ArrowDownS, ArrowUpS, Information, Subtract, UserFill } from "@digenty/icons";
+import { AddFill, Information, Subtract, UserFill } from "@digenty/icons";
 import { useFormik } from "formik";
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -173,9 +173,9 @@ export const StockDetailsAdjustQtyModal = ({
 
   const body = (
     <div className="flex w-full flex-col gap-4 px-3 py-4">
-      <div className="border-border-default flex items-center justify-between gap-3 rounded-md border p-3 md:p-4">
+      <div className="border-border-default flex items-center justify-between gap-3 rounded-2xl border p-3 md:p-4">
         <div className="flex items-center gap-2">
-          <Image src={stockImg} alt="stock" width={32} height={32} className="rounded-md object-cover" />
+          <Image src={stockImg} alt="stock" width={40} height={40} className="size-10 rounded-xl object-cover" />
           <div className="flex flex-col gap-1">
             <div className="text-text-default text-sm font-semibold">{stockName ?? "Stock"}</div>
             <div className="text-text-subtle flex items-center gap-1 text-xs">
@@ -190,9 +190,47 @@ export const StockDetailsAdjustQtyModal = ({
         {branchName && <Badge className="border-border-darker bg-bg-state-secondary! text-text-default h-7! rounded-md border">{branchName}</Badge>}
       </div>
 
+      <div className="flex flex-col gap-3">
+        <Label className="text-text-default text-sm font-medium">What do you want to do?</Label>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setDirection("increase")}
+            aria-pressed={isIncrease}
+            className={`flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border text-sm font-medium transition-colors ${
+              isIncrease
+                ? "border-[#9be3b5] bg-[#E3F8EA] text-[#0f5c2e]"
+                : "border-border-default bg-bg-default text-text-default hover:bg-bg-state-secondary-hover"
+            }`}
+          >
+            <AddFill fill={isIncrease ? "#0f5c2e" : "var(--color-icon-default-muted)"} className="size-4" /> Add stock
+          </button>
+          <button
+            type="button"
+            onClick={() => setDirection("decrease")}
+            aria-pressed={isDecrease}
+            className={`flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border text-sm font-medium transition-colors ${
+              isDecrease
+                ? "border-[#f5b3b3] bg-[#FDE7E7] text-[#9b1c1c]"
+                : "border-border-default bg-bg-default text-text-default hover:bg-bg-state-secondary-hover"
+            }`}
+          >
+            <Subtract fill={isDecrease ? "#9b1c1c" : "var(--color-icon-default-muted)"} className="size-4" /> Remove stock
+          </button>
+        </div>
+      </div>
+
       <div className="flex flex-col gap-2">
-        <Label className="text-text-default text-sm font-medium">Quantity Adjustment</Label>
-        <div className="bg-bg-input-soft flex h-9 items-center rounded-md">
+        <Label className="text-text-default text-sm font-medium">Quantity</Label>
+        <div className="bg-bg-input-soft flex h-12 items-center gap-2 rounded-xl p-1">
+          <button
+            type="button"
+            aria-label="Reduce quantity"
+            onClick={() => handleAmountChange(String(Math.max(0, formik.values.amount - 1)))}
+            className="border-border-default bg-bg-default text-text-default hover:bg-bg-state-secondary-hover flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border"
+          >
+            <Subtract fill="var(--color-icon-default)" className="size-4" />
+          </button>
           <Input
             type="number"
             min={0}
@@ -200,19 +238,19 @@ export const StockDetailsAdjustQtyModal = ({
             onChange={evt => handleAmountChange(evt.target.value)}
             onBlur={formik.handleBlur}
             name="amount"
-            className="bg-bg-none! text-text-default h-7! w-full border-none"
+            className="bg-bg-none! text-text-default h-10! w-full [appearance:textfield] border-none text-center text-lg font-semibold shadow-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             placeholder="0"
           />
-          <div className="border-border-default flex h-9 w-7 flex-col items-center gap-1 border-l p-1">
-            <ArrowUpS
-              fill="var(--color-icon-default-muted)"
-              className="border-border-default cursor-pointer border-b"
-              onClick={() => setDirection("increase")}
-            />
-            <ArrowDownS fill="var(--color-icon-default-muted)" className="cursor-pointer" onClick={() => setDirection("decrease")} />
-          </div>
+          <button
+            type="button"
+            aria-label="Increase quantity"
+            onClick={() => handleAmountChange(String(formik.values.amount + 1))}
+            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#FFB8E8] hover:bg-[#ffa6e2]"
+          >
+            <AddFill fill="#1c1b29" className="size-4" />
+          </button>
         </div>
-        <div className="text-text-muted text-xs">Use + for increases (e.g., +10) or - for decreases (e.g., -5)</div>
+        <div className="text-text-muted text-xs">Choose add or remove above, then set how many {unitName ?? "pieces"}.</div>
         {formik.touched.amount && formik.errors.amount && <p className="text-text-destructive text-xs font-light">{formik.errors.amount}</p>}
       </div>
 
@@ -254,7 +292,7 @@ export const StockDetailsAdjustQtyModal = ({
                 }
               }}
             >
-              <SelectTrigger className="bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal">
+              <SelectTrigger className="bg-bg-input-soft! text-text-default h-10 w-full rounded-xl border-none px-3 py-2 text-left text-sm font-normal">
                 <SelectValue placeholder={isIncrease ? "Select reason for increase" : "Select reason for decrease"}>
                   {selectedReasonLabel ? <span className="text-text-default text-sm">{selectedReasonLabel}</span> : null}
                 </SelectValue>
@@ -276,7 +314,7 @@ export const StockDetailsAdjustQtyModal = ({
                 <UserFill fill="var(--color-icon-default-muted)" className="size-4" /> Sold to
               </Label>
               <div className="relative">
-                <div className="bg-bg-input-soft flex h-9 items-center gap-2 rounded-md px-3">
+                <div className="bg-bg-input-soft flex h-10 items-center gap-2 rounded-xl px-3">
                   <UserFill fill="var(--color-icon-default-muted)" className="size-4 shrink-0" />
                   <input
                     className="text-text-default placeholder:text-text-muted h-full w-full bg-transparent text-sm outline-none"
@@ -319,7 +357,7 @@ export const StockDetailsAdjustQtyModal = ({
           )}
 
           {formik.values.amount > 0 && formik.values.reason && (
-            <div className="bg-bg-badge-blue border-border-default flex items-start gap-2 rounded-md border px-3 py-2">
+            <div className="bg-bg-badge-blue border-border-default flex items-start gap-2 rounded-xl border px-3 py-2">
               <Information fill="var(--color-bg-basic-blue-accent)" />
               <div className="flex flex-col gap-1">
                 <div className="text-text-default text-sm font-medium">Adjustment Summary</div>
@@ -337,7 +375,7 @@ export const StockDetailsAdjustQtyModal = ({
       type="button"
       onClick={() => formik.handleSubmit()}
       disabled={isPending}
-      className="text-text-white-default bg-bg-state-primary hover:bg-bg-state-primary/90! h-7! rounded-md px-2 py-1 text-sm"
+      className="h-9! rounded-xl bg-[#FFB8E8] px-4 text-sm text-[#1c1b29] hover:bg-[#ffa6e2]!"
     >
       {isPending ? <Spinner /> : "Adjust Quantity"}
     </Button>
@@ -349,7 +387,7 @@ export const StockDetailsAdjustQtyModal = ({
       <DrawerFooter className="border-border-default border-t">
         <div className="flex justify-between">
           <DrawerClose asChild>
-            <Button className="bg-bg-state-soft text-text-subtle h-7! rounded-md! px-2 py-1 text-sm font-medium">Cancel</Button>
+            <Button className="bg-bg-default border-border-default text-text-default h-9! rounded-xl! border px-4 text-sm font-medium">Cancel</Button>
           </DrawerClose>
           {submitButton}
         </div>

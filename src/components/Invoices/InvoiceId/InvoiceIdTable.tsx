@@ -28,10 +28,15 @@ export const InvoiceIdBreakDownTable = ({ items, loading }: BreakdownTableProps)
   const pageSize = 10;
 
   return (
-    <div className="w-full lg:w-3/4">
+    <div className="w-full lg:w-2/3">
       {/* Desktop */}
-      <div className="border-border-default hidden h-full w-full border p-6 md:block">
-        <div className="text-text-default text-md mb-6 font-semibold">Invoice Breakdown</div>
+      <div className="border-border-default bg-bg-default shadow-light hidden h-full w-full rounded-2xl border p-6 md:block">
+        <div className="text-text-default mb-5 flex items-center justify-between text-lg font-semibold">
+          Invoice Breakdown
+          <span className="text-text-muted text-sm font-normal">
+            {items.length} item{items.length === 1 ? "" : "s"}
+          </span>
+        </div>
 
         {loading ? (
           <Skeleton className="bg-bg-input-soft h-48 w-full" />
@@ -48,6 +53,8 @@ export const InvoiceIdBreakDownTable = ({ items, loading }: BreakdownTableProps)
             setRowSelection={setRowSelection}
             onSelectRows={() => {}}
             clickHandler={() => {}}
+            headerBg
+            classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3" }}
           />
         )}
       </div>
@@ -128,8 +135,11 @@ export const InvoiceIdPaymentHistoryTable = ({ invoiceId }: { invoiceId?: string
   return (
     <div>
       {/* Desktop */}
-      <div className="md:border-border-default hidden md:block md:rounded-sm md:border md:p-6">
-        <div className="text-text-default text-md mb-6 font-semibold">Payment History</div>
+      <div className="md:border-border-default md:bg-bg-default md:shadow-light hidden md:block md:rounded-2xl md:border md:p-6">
+        <div className="text-text-default mb-5 flex items-center justify-between text-lg font-semibold">
+          Payment History
+          <span className="text-text-muted text-sm font-normal">{historyData?.totalElements ?? paymentHistoryData.length} payments</span>
+        </div>
 
         <DataTable
           columns={paymentHistoryColumns}
@@ -144,6 +154,8 @@ export const InvoiceIdPaymentHistoryTable = ({ invoiceId }: { invoiceId?: string
           setRowSelection={setRowSelection}
           onSelectRows={() => {}}
           clickHandler={() => {}}
+          headerBg
+          classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3" }}
         />
       </div>
 

@@ -26,3 +26,6 @@ export const BoardingStatusValues = [
   { label: "Day", value: "DAY" },
   { label: "Boarding", value: "BOARDING" },
 ];
+
+/** DOM id of the page-level slot where the Students tab portals its branch / class filters. */
+export const RECORD_FILTERS_SLOT_ID = "record-filters-slot";

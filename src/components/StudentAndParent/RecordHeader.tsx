@@ -18,6 +18,144 @@ import { Skeleton } from "../ui/skeleton";
 import { studentsStatus } from "./constants";
 import { StudentsStatus } from "./types";
 import { ListFilter } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+/** Branches and classes the logged-in user may filter by: everything for admins, only their assigned branches otherwise. */
+const useVisibleRecordOptions = (branches?: { data: BranchWithClassLevels[] }, classes?: { data: { content: ClassType[] } }) => {
+  const { branchIds: assignedBranchIds, isMain, isAdmin, adminBranchIds } = useLoggedInUser();
+  const hasFullAccess = isMain || isAdmin || (adminBranchIds?.length ?? 0) > 0;
+  const userBranchIds = useMemo(() => assignedBranchIds ?? [], [assignedBranchIds]);
+  const restrictToAssignedBranches = !hasFullAccess && userBranchIds.length > 0;
+
+  const visibleBranches = useMemo(() => {
+    if (!branches || !restrictToAssignedBranches) return branches;
+    return { data: branches.data.filter((branch: BranchWithClassLevels) => userBranchIds.includes(branch.branch.id)) };
+  }, [branches, restrictToAssignedBranches, userBranchIds]);
+
+  const visibleClasses = useMemo(() => {
+    if (!classes || !restrictToAssignedBranches) return classes;
+    return { data: { content: classes.data.content.filter((cls: ClassType) => userBranchIds.includes(cls.branchId)) } };
+  }, [classes, restrictToAssignedBranches, userBranchIds]);
+
+  return { visibleBranches, visibleClasses };
+};
+
+type RecordFilterValue = Branch | ClassType | Arm | { value: StudentsStatus; label: string } | undefined;
+
+/** The desktop branch / class / status dropdowns. Rendered by RecordHeader by default, or on their own inside a table card. */
+export const RecordFilters = ({
+  tab,
+  filter,
+  onFilterChange,
+  branches,
+  loadingBranches,
+  classes,
+  loadingClasses,
+  showStatus = true,
+  className,
+}: {
+  tab: string;
+  filter: {
+    branchSelected?: Branch;
+    classSelected?: ClassType;
+    armSelected?: Arm;
+    statusSelected?: { value: StudentsStatus; label: string };
+  };
+  onFilterChange: (filter: string, value: RecordFilterValue) => void;
+  branches?: { data: BranchWithClassLevels[] };
+  loadingBranches?: boolean;
+  classes?: { data: { content: ClassType[] } };
+  loadingClasses?: boolean;
+  /** Hide the status dropdown when status is picked elsewhere (e.g. tabs). */
+  showStatus?: boolean;
+  className?: string;
+}) => {
+  const { visibleBranches, visibleClasses } = useVisibleRecordOptions(branches, classes);
+
+  return (
+    <div className={cn("hidden items-center gap-2 md:flex", className)}>
+      {!visibleBranches || loadingBranches ? (
+        <Skeleton className="bg-bg-input-soft h-8 w-32" />
+      ) : (
+        <Select
+          onValueChange={value => {
+            const branch = visibleBranches.data?.find((branch: BranchWithClassLevels) => branch.branch.uuid === value);
+            onFilterChange("branchSelected", branch?.branch);
+          }}
+        >
+          <SelectTrigger className="border-border-darker h-8! w-auto border">
+            <Image src="/icons/school.svg" alt="branch" width={14} height={14} />
+            <span className="text-text-default text-sm font-medium">{filter.branchSelected ? filter.branchSelected?.name : "All Branches"}</span>
+          </SelectTrigger>
+          <SelectContent className="bg-bg-card border-border-default">
+            <SelectItem value="none" className="text-text-default text-sm font-medium">
+              All Branches
+            </SelectItem>
+            {visibleBranches.data.map((branch: BranchWithClassLevels) => (
+              <SelectItem key={branch.branch.id} value={branch.branch.uuid} className="text-text-default text-sm font-medium">
+                {branch.branch.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+
+      {(tab === "Students" || tab === "Parents") && (
+        <>
+          {!visibleClasses || loadingClasses ? (
+            <Skeleton className="bg-bg-input-soft h-8 w-32" />
+          ) : (
+            <Select
+              onValueChange={value => {
+                const cls = visibleClasses.data.content?.find((cls: ClassType) => cls.uuid === value);
+                onFilterChange("classSelected", cls);
+              }}
+            >
+              <SelectTrigger className="border-border-darker h-8! w-auto border">
+                <Image src="/icons/school.svg" alt="branch" width={14} height={14} />
+                <span className="text-text-default text-sm font-medium">{filter.classSelected ? filter.classSelected?.name : "All Classes"}</span>
+              </SelectTrigger>
+              <SelectContent className="bg-bg-card border-border-default">
+                <SelectItem value="none" className="text-text-default text-sm font-medium">
+                  All Classes
+                </SelectItem>
+                {visibleClasses.data.content.map((cls: ClassType) => (
+                  <SelectItem key={cls.id} value={cls.uuid} className="text-text-default text-sm font-medium">
+                    {cls.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </>
+      )}
+
+      {tab === "Students" && showStatus && (
+        <Select
+          onValueChange={value => {
+            const status = studentsStatus.find((status: { value: StudentsStatus; label: string }) => status.value === value);
+            onFilterChange("statusSelected", status);
+          }}
+        >
+          <SelectTrigger className="border-border-darker h-8! w-auto border">
+            <Group fill="var(--color-icon-black-muted )" className="size-4" />
+            <span className="text-text-default text-sm font-medium">{filter.statusSelected ? filter.statusSelected.label : "All Students"}</span>
+          </SelectTrigger>
+          <SelectContent className="bg-bg-card border-border-default">
+            <SelectItem value="none" className="text-text-default text-sm font-medium">
+              All Students
+            </SelectItem>
+            {studentsStatus.map(status => (
+              <SelectItem key={status.value} value={status.value} className="text-text-default text-sm font-medium">
+                {status.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+    </div>
+  );
+};
 
 export const RecordHeader = ({
   tab,
@@ -30,8 +168,17 @@ export const RecordHeader = ({
   arms,
   loadingArms,
   totalParents,
+  showDesktopFilters = true,
+  title,
+  breadcrumb,
 }: {
   tab: string;
+  /** Render the branch / class / status dropdowns in the header. Turn off when they live in a table card instead. */
+  showDesktopFilters?: boolean;
+  /** Overrides the default "Students" / "Parents" heading. */
+  title?: string;
+  /** Small trail above the heading, e.g. "Records / Students". */
+  breadcrumb?: string;
   totalParents?: number;
   filter: {
     branchSelected?: Branch;
@@ -51,7 +198,7 @@ export const RecordHeader = ({
   // Counted from what is actually applied, so it follows selections being cleared or reset.
   const filterCount = [filter.branchSelected, filter.classSelected, filter.armSelected, filter.statusSelected].filter(Boolean).length;
 
-  const { branchIds: assignedBranchIds, isMain, isAdmin, adminBranchIds, permissions } = useLoggedInUser();
+  const { permissions } = useLoggedInUser();
   const canManage = canManageStudentParentRecords(permissions);
   const subtitle =
     tab === "Parents"
@@ -61,26 +208,17 @@ export const RecordHeader = ({
       : canManage
         ? "Browse, filter and manage student records."
         : "Browse and filter student records.";
-  const hasFullAccess = isMain || isAdmin || (adminBranchIds?.length ?? 0) > 0;
-  const userBranchIds = useMemo(() => assignedBranchIds ?? [], [assignedBranchIds]);
-  const restrictToAssignedBranches = !hasFullAccess && userBranchIds.length > 0;
-
-  const visibleBranches = useMemo(() => {
-    if (!branches || !restrictToAssignedBranches) return branches;
-    return { data: branches.data.filter((branch: BranchWithClassLevels) => userBranchIds.includes(branch.branch.id)) };
-  }, [branches, restrictToAssignedBranches, userBranchIds]);
-
-  const visibleClasses = useMemo(() => {
-    if (!classes || !restrictToAssignedBranches) return classes;
-    return { data: { content: classes.data.content.filter((cls: ClassType) => userBranchIds.includes(cls.branchId)) } };
-  }, [classes, restrictToAssignedBranches, userBranchIds]);
+  const { visibleBranches, visibleClasses } = useVisibleRecordOptions(branches, classes);
 
   return (
     <div>
       <div className="flex w-full items-center justify-between gap-4">
         <div className="min-w-0 space-y-1">
+          {breadcrumb && <p className="text-text-muted text-xs">{breadcrumb}</p>}
           <div className="flex items-center gap-2">
-            <h2 className="text-text-default text-xl font-semibold tracking-tight md:text-2xl">{tab === "Parents" ? "Parents" : "Students"}</h2>
+            <h2 className="text-text-default text-xl font-semibold tracking-tight md:text-2xl">
+              {title ?? (tab === "Parents" ? "Parents" : "Students")}
+            </h2>
             {tab === "Parents" && (
               <div className="bg-bg-badge-cyan border-border-default text-bg-basic-cyan-strong flex h-5 min-w-7 items-center justify-center rounded-full border px-2 text-xs font-medium">
                 {totalParents}
@@ -90,87 +228,17 @@ export const RecordHeader = ({
           <p className="text-text-muted text-xs md:text-sm">{subtitle}</p>
         </div>
 
-        <div className="hidden items-center gap-2 md:flex">
-          {!visibleBranches || loadingBranches ? (
-            <Skeleton className="bg-bg-input-soft h-8 w-32" />
-          ) : (
-            <Select
-              onValueChange={value => {
-                const branch = visibleBranches.data?.find((branch: BranchWithClassLevels) => branch.branch.uuid === value);
-                onFilterChange("branchSelected", branch?.branch);
-              }}
-            >
-              <SelectTrigger className="border-border-darker h-8! w-auto border">
-                <Image src="/icons/school.svg" alt="branch" width={14} height={14} />
-                <span className="text-text-default text-sm font-medium">{filter.branchSelected ? filter.branchSelected?.name : "All Branches"}</span>
-              </SelectTrigger>
-              <SelectContent className="bg-bg-card border-border-default">
-                <SelectItem value="none" className="text-text-default text-sm font-medium">
-                  All Branches
-                </SelectItem>
-                {visibleBranches.data.map((branch: BranchWithClassLevels) => (
-                  <SelectItem key={branch.branch.id} value={branch.branch.uuid} className="text-text-default text-sm font-medium">
-                    {branch.branch.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-
-          {(tab === "Students" || tab === "Parents") && (
-            <>
-              {!visibleClasses || loadingClasses ? (
-                <Skeleton className="bg-bg-input-soft h-8 w-32" />
-              ) : (
-                <Select
-                  onValueChange={value => {
-                    const cls = visibleClasses.data.content?.find((cls: ClassType) => cls.uuid === value);
-                    onFilterChange("classSelected", cls);
-                  }}
-                >
-                  <SelectTrigger className="border-border-darker h-8! w-auto border">
-                    <Image src="/icons/school.svg" alt="branch" width={14} height={14} />
-                    <span className="text-text-default text-sm font-medium">{filter.classSelected ? filter.classSelected?.name : "All Classes"}</span>
-                  </SelectTrigger>
-                  <SelectContent className="bg-bg-card border-border-default">
-                    <SelectItem value="none" className="text-text-default text-sm font-medium">
-                      All Classes
-                    </SelectItem>
-                    {visibleClasses.data.content.map((cls: ClassType) => (
-                      <SelectItem key={cls.id} value={cls.uuid} className="text-text-default text-sm font-medium">
-                        {cls.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </>
-          )}
-
-          {tab === "Students" && (
-            <Select
-              onValueChange={value => {
-                const status = studentsStatus.find((status: { value: StudentsStatus; label: string }) => status.value === value);
-                onFilterChange("statusSelected", status);
-              }}
-            >
-              <SelectTrigger className="border-border-darker h-8! w-auto border">
-                <Group fill="var(--color-icon-black-muted )" className="size-4" />
-                <span className="text-text-default text-sm font-medium">{filter.statusSelected ? filter.statusSelected.label : "All Students"}</span>
-              </SelectTrigger>
-              <SelectContent className="bg-bg-card border-border-default">
-                <SelectItem value="none" className="text-text-default text-sm font-medium">
-                  All Students
-                </SelectItem>
-                {studentsStatus.map(status => (
-                  <SelectItem key={status.value} value={status.value} className="text-text-default text-sm font-medium">
-                    {status.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        </div>
+        {showDesktopFilters && (
+          <RecordFilters
+            tab={tab}
+            filter={filter}
+            onFilterChange={onFilterChange}
+            branches={branches}
+            loadingBranches={loadingBranches}
+            classes={classes}
+            loadingClasses={loadingClasses}
+          />
+        )}
 
         <Button className="bg-bg-state-soft flex size-7 items-center justify-center rounded-md p-1.5 md:hidden" onClick={() => setIsFilterOpen(true)}>
           {/* <Image src="/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} /> */}

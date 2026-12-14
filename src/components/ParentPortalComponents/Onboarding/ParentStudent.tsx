@@ -30,6 +30,7 @@ import { useGetMyParentProfile } from "@/hooks/queryHooks/useParent";
 import { SearchableSelect } from "@/components/StudentAndParent/SearchableSelect";
 import { PlusIcon } from "lucide-react";
 import { getApiErrorReason } from "@/lib/apiError";
+import { isExactDuplicateStudentError } from "@/lib/studentDuplicates";
 
 const StudentForm = ({
   index,
@@ -117,7 +118,13 @@ const StudentForm = ({
               onSaveSuccess(studentId);
             },
             onError: error => {
-              toast({ title: "Could not update student", description: getApiErrorReason(error), type: "error" });
+              toast({
+                title: "Could not update student",
+                description: isExactDuplicateStudentError(error)
+                  ? "This child is already registered at the school. Please contact the school if you can't see them on your account."
+                  : getApiErrorReason(error),
+                type: "error",
+              });
             },
           },
         );
@@ -138,7 +145,13 @@ const StudentForm = ({
               onSaveSuccess(data.data.id);
             },
             onError: error => {
-              toast({ title: "Could not add student", description: getApiErrorReason(error), type: "error" });
+              toast({
+                title: "Could not add student",
+                description: isExactDuplicateStudentError(error)
+                  ? "This child is already registered at the school. Please contact the school if you can't see them on your account."
+                  : getApiErrorReason(error),
+                type: "error",
+              });
             },
           },
         );

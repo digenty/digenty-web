@@ -16,7 +16,7 @@ export const ClassOverviewCard = ({ subject, classId }: { subject: Subject; clas
   const pathname = usePathname();
 
   return (
-    <div className="border-border-darker bg-bg-subtle w-full rounded-md border text-sm">
+    <div className="border-border-darker bg-bg-default shadow-light w-full overflow-hidden rounded-2xl border text-sm">
       <div className="border-border-darker flex items-center justify-between border-b px-3 py-[8.5px]">
         <p className="text-text-muted font-medium">Subject</p>
         <p className="text-text-default font-medium">{subject.subjectName}</p>

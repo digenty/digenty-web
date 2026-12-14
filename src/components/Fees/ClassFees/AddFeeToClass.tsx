@@ -139,15 +139,16 @@ const AddFeeToClass = () => {
             <div className="px-4 pt-3 md:hidden">
               <BackLink href="/staff/fees" />
             </div>
-            <div className="bg-bg-card-subtle border-border-default flex w-full items-center justify-center border-b p-3">
-              <div className="mx-auto w-full font-semibold md:max-w-150">
-                <div className="text-text-default text-md">{title}</div>
+            <div className="flex w-full items-center justify-center p-3 md:pt-6">
+              <div className="mx-auto w-full md:max-w-150">
+                <p className="text-text-muted text-xs">Fees / Class Fees / Add fee</p>
+                <div className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">{title}</div>
               </div>
             </div>
 
             <div className="flex items-center justify-center pb-20">
               <div className="px-4 py-4 md:px-8">
-                <div className="border-border-default mx-auto flex flex-col gap-6 md:w-150">
+                <div className="border-border-default bg-bg-default shadow-light mx-auto flex flex-col gap-6 rounded-2xl border p-5 md:w-150 md:p-6">
                   {/* Select from Stock */}
                   {stockItems.length > 0 && (
                     <Select
@@ -159,7 +160,7 @@ const AddFeeToClass = () => {
                         }
                       }}
                     >
-                      <SelectTrigger className="bg-bg-input-soft! h-8! w-fit min-w-40 rounded-md border-none">
+                      <SelectTrigger className="bg-bg-input-soft! h-10! w-fit min-w-40 rounded-xl border-none">
                         <SelectValue placeholder="Select from Stock" />
                       </SelectTrigger>
                       <SelectContent className="bg-bg-card border-border-default max-h-72">
@@ -180,7 +181,7 @@ const AddFeeToClass = () => {
                       value={values.name}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
+                      className="bg-bg-input-soft! text-text-default h-10 rounded-xl border-none text-sm"
                       placeholder="Input Fee Name"
                     />
                     {touched.name && errors.name && <span className="text-text-destructive text-xs">{errors.name}</span>}
@@ -203,7 +204,7 @@ const AddFeeToClass = () => {
                     <div className="w-full">
                       <Select value={sessionId ? String(sessionId) : ""} onValueChange={value => setFieldValue("sessionId", Number(value))}>
                         <Label className="text-text-default mb-2 text-sm font-medium">Session</Label>
-                        <SelectTrigger className="bg-bg-input-soft! h-8! w-full rounded-md border-none">
+                        <SelectTrigger className="bg-bg-input-soft! h-10! w-full rounded-xl border-none">
                           <SelectValue placeholder="Select Session">
                             <span className="text-text-muted text-sm font-normal">{sessionName || "Select Session"}</span>
                           </SelectValue>
@@ -221,7 +222,7 @@ const AddFeeToClass = () => {
                     <div className="w-full">
                       <Select value={values.term} onValueChange={value => setFieldValue("term", value as FeeTermType)}>
                         <Label className="text-text-default mb-2 text-sm font-medium">Term</Label>
-                        <SelectTrigger className="bg-bg-input-soft! h-8! w-full rounded-md border-none">
+                        <SelectTrigger className="bg-bg-input-soft! h-10! w-full rounded-xl border-none">
                           <SelectValue placeholder="Select Term">
                             <span className="text-text-muted text-sm font-normal capitalize">
                               {values.term ? values.term.toLowerCase() : "Select Term"}
@@ -261,7 +262,7 @@ const AddFeeToClass = () => {
                       {loadingArms ? (
                         <div className="flex flex-col gap-2">
                           {Array.from({ length: 3 }).map((_, i) => (
-                            <Skeleton key={i} className="bg-bg-input-soft h-10 w-full rounded-md" />
+                            <Skeleton key={i} className="bg-bg-input-soft h-10 w-full rounded-xl" />
                           ))}
                         </div>
                       ) : (
@@ -306,7 +307,7 @@ const AddFeeToClass = () => {
                         value={values.amount}
                         onChange={handleChange}
                         onBlur={handleBlur}
-                        className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
+                        className="bg-bg-input-soft! text-text-default h-10 rounded-xl border-none text-sm"
                         placeholder="₦ 0.00"
                       />
                       {touched.amount && errors.amount && <span className="text-text-destructive text-xs">{errors.amount}</span>}
@@ -322,12 +323,12 @@ const AddFeeToClass = () => {
                   />
                 </div>
 
-                <div className="border-border-default bg-bg-default fixed bottom-0 w-full max-w-150 border-t py-3 pr-8 pl-4 md:px-0">
+                <div className="border-border-default bg-bg-default fixed bottom-0 w-full max-w-150 rounded-t-2xl border-t px-4 py-3">
                   <div className="flex w-full justify-between">
                     <Button
                       type="button"
                       onClick={() => router.push("/staff/fees")}
-                      className="bg-bg-state-soft! text-text-subtle! hover:bg-bg-state-soft-hover! h-8! text-sm"
+                      className="bg-bg-default! border-border-default text-text-default! hover:bg-bg-state-secondary-hover! h-10! rounded-xl border px-4 text-sm"
                     >
                       Cancel
                     </Button>
@@ -339,19 +340,19 @@ const AddFeeToClass = () => {
                           addAnotherRef.current = true;
                           submitForm();
                         }}
-                        className="bg-bg-state-soft! text-text-subtle! hover:bg-bg-state-soft-hover! hidden h-8! text-sm md:flex"
+                        className="bg-bg-default! border-border-default text-text-default! hover:bg-bg-state-secondary-hover! hidden h-10! rounded-xl border px-4 text-sm md:flex"
                       >
                         Save & Add Another
                       </Button>
                       <Button
                         type="submit"
                         disabled={isPending || loadingArms}
-                        className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default h-8!"
+                        className="h-10! rounded-xl bg-[#FFB8E8] px-5 text-[#1c1b29] hover:bg-[#ffa6e2]!"
                       >
                         {isPending ? (
                           <>
                             {" "}
-                            <Spinner className="text-text-white-default h-4 w-4" /> <span>Adding Fee...</span>{" "}
+                            <Spinner className="h-4 w-4 text-[#1c1b29]" /> <span>Adding Fee...</span>{" "}
                           </>
                         ) : (
                           "Add Fee"

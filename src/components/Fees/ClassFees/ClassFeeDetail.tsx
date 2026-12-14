@@ -60,18 +60,21 @@ export const ClassFeeDetail = () => {
   };
 
   return (
-    <div className="flex items-center justify-center px-4 md:px-30 lg:px-70.5">
-      <div className="w-full py-4">
+    <div className="mx-auto flex w-full max-w-350 justify-center px-4 md:px-8">
+      <div className="w-full max-w-4xl py-6">
         <div className="pb-3 md:hidden">
           <BackLink href="/staff/fees" />
         </div>
         <div className="mb-4 flex flex-col justify-between gap-4 md:mb-9 md:flex-row">
-          <div className="text-text-default text-xl font-semibold">{className}</div>
+          <div>
+            <p className="text-text-muted text-xs">Fees / Class Fees / {className}</p>
+            <div className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">{className}</div>
+          </div>
           <div className="flex flex-wrap gap-2">
             <PermissionCheck permissionUtility={canManageFees}>
               <Button
                 onClick={() => router.push(`/staff/fees/add-fee-to-class?classId=${classId}&className=${encodeURIComponent(className)}`)}
-                className="bg-bg-state-secondary! border-border-darker text-text-default hover:bg-bg-state-secondary-hover! h-8! border font-medium shadow-sm!"
+                className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-secondary-hover! h-10! rounded-xl border px-4 font-medium"
               >
                 <AddFill fill="var(--color-icon-default-muted)" />
                 Add Fee To This Class
@@ -101,7 +104,7 @@ export const ClassFeeDetail = () => {
         {isPending ? (
           <div className="flex flex-col gap-4">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="bg-bg-input-soft h-16 w-full rounded-md" />
+              <Skeleton key={i} className="bg-bg-input-soft h-16 w-full rounded-2xl" />
             ))}
           </div>
         ) : isError ? (
@@ -111,9 +114,12 @@ export const ClassFeeDetail = () => {
         ) : items.length === 0 ? (
           <div className="text-text-muted flex items-center justify-center py-20 text-sm">No fees attached to this class yet.</div>
         ) : (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3">
             {items.map(itm => (
-              <div className="border-border-default flex items-center justify-between rounded-md border px-6 py-4" key={itm.feeItemId}>
+              <div
+                className="border-border-default bg-bg-default shadow-light flex items-center justify-between rounded-2xl border px-6 py-4"
+                key={itm.feeItemId}
+              >
                 <div className="flex flex-col gap-2">
                   <div className="flex gap-2">
                     <div className="text-text-default text-base font-medium">{itm.feeName}</div>
@@ -134,9 +140,9 @@ export const ClassFeeDetail = () => {
               </div>
             ))}
 
-            <div className="border-border-default flex items-center justify-between rounded-md border px-6 py-4">
-              <div className="text-text-muted text-base font-semibold">Total</div>
-              <div className="text-text-default text-base font-bold"> ₦{subtotal.toLocaleString()}</div>
+            <div className="flex items-center justify-between rounded-2xl bg-[#FFD166] px-6 py-4 text-[#1c1b29]">
+              <div className="text-base font-semibold text-[#1c1b29]/70">Total</div>
+              <div className="text-xl font-bold"> ₦{subtotal.toLocaleString()}</div>
             </div>
           </div>
         )}

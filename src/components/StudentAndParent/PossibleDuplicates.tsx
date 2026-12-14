@@ -14,6 +14,7 @@ import { getApiErrorReason, getErrorStateProps } from "@/lib/apiError";
 import {
   createdAgo,
   DELETE_BATCH_LIMIT,
+  hasHistory,
   DeleteStudentsResult,
   PossibleDuplicateGroup,
   StudentMatch,
@@ -63,11 +64,15 @@ export const PossibleDuplicates = () => {
     { label: "Possible duplicates", url: "" },
   ]);
 
-  const { data: groups, isPending, isError, error, refetch, isFetching } = useGetPossibleDuplicates();
+  const { data: allGroups, isPending, isError, error, refetch, isFetching } = useGetPossibleDuplicates();
+  const groupKey = (g: PossibleDuplicateGroup) => `${g.name}|${g.students.map(s => s.studentId).join(",")}`;
+  const groups = useMemo(() => allGroups?.filter(g => !dismissed.has(groupKey(g))), [allGroups, dismissed]);
   const { mutateAsync: deleteStudents, isPending: deleting } = useDeleteStudents([]);
 
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // "These are different children": hidden for this visit only, there is no backend call for it.
+  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const [failures, setFailures] = useState<{ student: StudentMatch | undefined; studentId: number; reason: string }[]>([]);
 
   // Every (re)load starts from the suggestion again; rows that were deleted drop out of the list on their own.
@@ -80,6 +85,7 @@ export const PossibleDuplicates = () => {
   // Deleting every member of a group would remove the child altogether, so at least one must stay.
   const emptiedGroups = (groups ?? []).filter(g => g.students.every(s => selected.has(s.studentId)));
   const selectedIds = [...selected].filter(id => byId.has(id));
+  const withHistory = selectedIds.map(id => byId.get(id)!).filter(hasHistory);
 
   const toggle = (id: number, checked: boolean) =>
     setSelected(prev => {
@@ -139,6 +145,22 @@ export const PossibleDuplicates = () => {
           <DialogDescription className="text-text-subtle text-sm font-normal">
             Delete hides these students from every list and search, ends their class placement and frees their admission numbers.
           </DialogDescription>
+          {withHistory.length > 0 && (
+            <div className="bg-bg-basic-orange-subtle border-border-default text-text-subtle rounded-sm border px-2.5 py-2.5 text-sm font-normal">
+              <p className="text-text-default font-medium">
+                {withHistory.length === 1 ? "This copy has" : "These copies have"} records that will be hidden, not moved to the copy you keep:
+              </p>
+              <ul className="mt-1 list-disc pl-5">
+                {withHistory.map(s => (
+                  <li key={s.studentId}>
+                    {studentFullName(s)} ({s.admissionNumber ?? "no admission number"}):{" "}
+                    {[s.hasPayments && "payments", s.hasInvoices && "invoices", s.hasScores && "scores"].filter(Boolean).join(", ")}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1">Usually the right answer is to keep that copy instead.</p>
+            </div>
+          )}
           <div className="bg-bg-basic-orange-subtle border-border-default text-text-subtle rounded-sm border px-2.5 py-2.5 text-sm font-normal">
             Their scores, invoices, payments and parent links stay on the deleted record. They are <strong>not</strong> moved to the copy you keep.
             Withdraw is different: it keeps the student in lists with the status Withdrawn.
@@ -150,8 +172,8 @@ export const PossibleDuplicates = () => {
         <BackLink href="/staff/student-and-parent-record?tab=Students" />
         <h1 className="text-text-default text-lg font-semibold">Possible duplicates</h1>
         <p className="text-text-subtle text-sm">
-          Students who share a first and last name. The copy to keep is not selected: we suggest the one with scores, invoices or payments, otherwise
-          the oldest.
+          Students who share a first and last name. The copy to keep is not selected: we suggest the one with payments, then invoices, then scores,
+          then the most parents, otherwise the oldest. Twins or children with a common name can appear here too; the decision is yours.
         </p>
       </div>
 
@@ -176,7 +198,7 @@ export const PossibleDuplicates = () => {
         </div>
       ) : isError ? (
         <ErrorComponent title="Could not get possible duplicates" {...getErrorStateProps(error)} />
-      ) : groups.length === 0 ? (
+      ) : !groups || groups.length === 0 ? (
         <div className="py-16 text-center">
           <p className="text-text-default text-base font-medium">Nothing to clean up</p>
           <p className="text-text-muted text-sm">No students share the same name.</p>
@@ -190,7 +212,16 @@ export const PossibleDuplicates = () => {
                 <section key={`${group.name}-${group.students[0]?.studentId}`} className="border-border-default bg-bg-card rounded-lg border">
                   <header className="border-border-default bg-bg-card-subtle flex items-center justify-between rounded-t-lg border-b px-4 py-2.5">
                     <h2 className="text-text-default text-sm font-semibold">{group.name}</h2>
-                    <span className="text-text-muted text-xs">{group.students.length} students</span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-text-muted text-xs">{group.students.length} students</span>
+                      <Button
+                        type="button"
+                        onClick={() => setDismissed(prev => new Set(prev).add(groupKey(group)))}
+                        className="bg-bg-state-soft text-text-subtle hover:bg-bg-state-soft-hover! h-6 px-2 text-xs font-medium"
+                      >
+                        These are different children
+                      </Button>
+                    </div>
                   </header>
                   <ul className="divide-border-default divide-y">
                     {group.students.map(student => {

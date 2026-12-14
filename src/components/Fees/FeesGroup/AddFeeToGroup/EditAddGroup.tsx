@@ -48,24 +48,24 @@ export const EditAddGroup = () => {
     <div className="flex items-center justify-center p-3">
       <div className="">
         <div className="">
-          <div className="text-text-default text-normal mb-4 text-lg font-semibold">Edit Fee Group</div>
+          <div className="text-text-default mb-5 text-2xl font-semibold tracking-tight md:text-3xl">Edit Fee Group</div>
 
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label className="text-text-default text-sm font-medium">Fee Name</Label>
-              <Input className="bg-bg-input-soft! text-text-muted rounded-md border-none p-2" placeholder="Input Fee Name" />
+              <Input className="bg-bg-input-soft! text-text-muted h-10 rounded-xl border-none p-2" placeholder="Input Fee Name" />
             </div>
             <div className="">
               <div className="flex flex-col gap-2">
                 <Label className="text-text-default text-sm font-medium">Description</Label>
-                <Input className="bg-bg-input-soft! text-text-muted rounded-md border-none p-2" placeholder="Input Description" />
+                <Input className="bg-bg-input-soft! text-text-muted h-10 rounded-xl border-none p-2" placeholder="Input Description" />
               </div>
             </div>
             <div className="mb-6">
               <div className="flex flex-col gap-2">
                 <Label className="text-text-default text-sm font-medium">Branch</Label>
                 <Select value={branchSelected} onValueChange={setBranchSelected}>
-                  <SelectTrigger className="bg-bg-input-soft! h-8! w-auto border border-none">
+                  <SelectTrigger className="bg-bg-input-soft! h-10! w-auto rounded-xl border border-none">
                     <SelectValue>
                       <Image src="/staff/icons/school.svg" alt="branch" width={14} height={14} />
                       <span className="text-text-default text-sm font-medium">{branchSelected}</span>
@@ -115,7 +115,7 @@ export const EditAddGroup = () => {
             </div>
           </div>
 
-          <div className="border-border-darker mb-8 hidden w-full overflow-hidden rounded-md border md:block">
+          <div className="border-border-default mb-8 hidden w-full overflow-hidden rounded-xl border md:block">
             <Table className="w-full rounded-md">
               <TableHeader className="bg-bg-input-soft text-text-muted text-xs font-medium">
                 <TableRow className="border-border-default flex h-10 w-full flex-row gap-2 border-b py-3">
@@ -215,9 +215,11 @@ export const EditAddGroup = () => {
 
         <div className="bg-bg-default border-border-default fixed bottom-0 left-1/2 w-full -translate-x-1/2 border-t md:max-w-250">
           <div className="bg-bg-default flex items-center justify-between px-4 py-3">
-            <Button className="bg-bg-state-soft! hover:bg-bg-state-soft-hover! text-text-subtle h-7! rounded-md">Cancel</Button>
+            <Button className="bg-bg-default! border-border-default text-text-default! hover:bg-bg-state-secondary-hover! h-10! rounded-xl border px-4 text-sm">
+              Cancel
+            </Button>
 
-            <Button className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-7! rounded-md">Save</Button>
+            <Button className="h-10! rounded-xl bg-[#FFB8E8] px-5 text-[#1c1b29] hover:bg-[#ffa6e2]!">Save</Button>
           </div>
         </div>
       </div>

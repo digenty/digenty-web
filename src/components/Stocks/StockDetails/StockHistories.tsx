@@ -66,8 +66,8 @@ export const StockHistories = ({ stockId, stock }: Props) => {
         />
       )}
 
-      <div className="border-border-default flex flex-col gap-4 rounded-sm border p-4">
-        <div className="text-text-default text-sm font-semibold">Stock History</div>
+      <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-4 rounded-2xl border p-5">
+        <div className="text-text-default text-lg font-semibold">Stock History</div>
 
         {isLoading ? (
           <div className="flex h-32 items-center justify-center">
@@ -88,8 +88,9 @@ export const StockHistories = ({ stockId, stock }: Props) => {
                 onSelectRows={setSelectedRows}
                 clickHandler={row => setSelectedTransaction(row.original)}
                 showPagination={true}
+                headerBg
+                classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3" }}
                 border={false}
-                headerBg={false}
               />
             </div>
 
@@ -98,7 +99,7 @@ export const StockHistories = ({ stockId, stock }: Props) => {
               {transactions.map(tx => {
                 const change = tx.change ?? tx.quantityAdjustment ?? 0;
                 return (
-                  <div key={tx.id} className="border-border-default bg-bg-subtle rounded-md border">
+                  <div key={tx.id} className="border-border-default bg-bg-default shadow-light rounded-2xl border">
                     <div className="border-border-default flex justify-between border-b px-3 py-1">
                       <div className="text-text-muted text-sm font-medium">Date</div>
                       <div className="text-text-default text-sm font-medium">{formatDate(tx.date ?? tx.createdAt)}</div>

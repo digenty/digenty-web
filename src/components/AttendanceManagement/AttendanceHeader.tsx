@@ -49,8 +49,11 @@ export const AttendanceHeader = ({
   }, [setActiveSession, setTermSelected, terms]);
 
   return (
-    <div className="border-border-default flex w-full items-center justify-between border-b px-4 py-2 align-middle md:px-8 md:py-3">
-      <h2 className="text-text-default text-lg font-semibold md:text-xl">Attendance Management</h2>
+    <div className="flex w-full items-center justify-between gap-3 px-4 pt-6 md:px-8">
+      <div className="min-w-0">
+        <p className="text-text-muted text-xs">Academics / Attendance</p>
+        <h2 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">Attendance Management</h2>
+      </div>
 
       {isAdmin && (
         <div className="hidden gap-2 align-middle lg:flex">
@@ -71,7 +74,7 @@ export const AttendanceHeader = ({
                 setBranchSelected(branch?.branch);
               }}
             >
-              <SelectTrigger className="border-border-darker h-8! w-fit border focus-visible:ring-0">
+              <SelectTrigger className="border-border-default bg-bg-default h-10! w-fit rounded-xl border px-3 focus-visible:ring-0">
                 <School fill="var(--color-icon-default-muted)" className="size-3" />
                 <span className="text-text-default text-sm font-medium">{branchSelected ? branchSelected?.name : "All Branches"}</span>
               </SelectTrigger>
@@ -97,7 +100,7 @@ export const AttendanceHeader = ({
                 setTermSelected(term);
               }}
             >
-              <SelectTrigger className="border-border-darker h-8! w-fit border focus-visible:ring-0">
+              <SelectTrigger className="border-border-default bg-bg-default h-10! w-fit rounded-xl border px-3 focus-visible:ring-0">
                 <Calendar fill="var(--color-icon-default-muted )" className="size-4" />
                 <span className="text-text-default text-sm font-medium capitalize">
                   {activeSession} {termSelected?.term.toLowerCase()}
@@ -116,7 +119,7 @@ export const AttendanceHeader = ({
       )}
 
       {isAdmin && (
-        <Button className="bg-bg-state-soft block size-7 rounded-md p-1.5 lg:hidden" onClick={() => setIsFilterOpen(true)}>
+        <Button className="bg-bg-state-soft block size-9 rounded-xl p-2 lg:hidden" onClick={() => setIsFilterOpen(true)}>
           <Image src="/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} />
         </Button>
       )}

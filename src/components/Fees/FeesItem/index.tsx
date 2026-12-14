@@ -162,9 +162,9 @@ const FeesItemView = ({ saved }: { saved?: SavedView }) => {
               <PermissionCheck permissionUtility={canManageFees}>
                 <Button
                   onClick={() => setBulkMode("publish")}
-                  className="bg-bg-state-primary text-text-white-default hover:bg-bg-state-primary-hover! h-7 rounded-md text-sm md:h-8"
+                  className="h-10 rounded-xl bg-[#FFB8E8] px-4 text-sm text-[#1c1b29] hover:bg-[#ffa6e2]!"
                 >
-                  <SendPlaneFill fill="var(--color-icon-white-default)" />
+                  <SendPlaneFill fill="#1c1b29" />
                   Publish ({selectedRows.length})
                 </Button>
               </PermissionCheck>
@@ -194,7 +194,7 @@ const FeesItemView = ({ saved }: { saved?: SavedView }) => {
       {isPending && (
         <div className="flex flex-col gap-3">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="bg-bg-input-soft h-12 w-full rounded-md" />
+            <Skeleton key={i} className="bg-bg-input-soft h-12 w-full rounded-xl" />
           ))}
         </div>
       )}
@@ -212,7 +212,7 @@ const FeesItemView = ({ saved }: { saved?: SavedView }) => {
 
       {!isPending && !isError && feesItems.length > 0 && (
         <>
-          <div className="hidden md:block">
+          <div className="border-border-default bg-bg-default shadow-light hidden rounded-2xl border p-3 md:block md:p-4">
             <DataTable
               columns={FeeItemsColumns}
               data={feesItems}
@@ -227,15 +227,14 @@ const FeesItemView = ({ saved }: { saved?: SavedView }) => {
               setRowSelection={setRowSelection}
               onSelectRows={setSelectedRows}
               showPagination={false}
-              classNames={{
-                tableRow: "cursor-pointer",
-              }}
+              headerBg
+              classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3", tableRow: "cursor-pointer" }}
             />
           </div>
           <div className="flex flex-col gap-4 md:hidden">
             {feesItems.slice(0, visibleCount).map(item => {
               return (
-                <div key={item.feeItemId} className="border-border-default bg-bg-subtle rounded-md border">
+                <div key={item.feeItemId} className="border-border-default bg-bg-default shadow-light rounded-2xl border">
                   <div className="flex h-[38px] items-center justify-between px-3 py-1.5">
                     <span className="text-text-default text-sm font-medium">{item.feeName}</span>
                     <Button onClick={() => setActiveItemId(item.feeItemId)} className="text-text-muted cursor-pointer p-0! focus-visible:ring-0!">

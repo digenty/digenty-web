@@ -160,7 +160,7 @@ export const AddStock = () => {
 
   const inputCls = (field: keyof FormValues) =>
     cn(
-      "bg-bg-input-soft! text-text-default rounded-md border-none text-sm p-2",
+      "bg-bg-input-soft! text-text-default h-10 rounded-xl border-none text-sm px-3",
       formik.touched[field] && formik.errors[field] && "border-border-destructive border",
     );
 
@@ -183,15 +183,16 @@ export const AddStock = () => {
         <BackButton />
       </div>
 
-      <div className="bg-bg-card-subtle border-border-default mb-6 w-full border-b">
-        <div className="justify-left mx-auto flex w-full items-center p-4 md:max-w-150">
-          <div className="text-text-default text-md font-semibold">{isEdit ? "Edit Stock" : "Add Stock"}</div>
+      <div className="mb-4 w-full md:pt-4">
+        <div className="mx-auto flex w-full flex-col p-4 md:max-w-150">
+          <p className="text-text-muted text-xs">Inventory / Stock / {isEdit ? "Edit" : "Add"}</p>
+          <div className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">{isEdit ? "Edit Stock" : "Add Stock"}</div>
         </div>
       </div>
 
       <div className="mx-auto flex w-full items-center justify-center md:max-w-150">
-        <div className="flex w-full flex-col gap-6 p-4">
-          <div className="text-text-default text-xl font-semibold">Basic Info</div>
+        <div className="border-border-default bg-bg-default shadow-light mx-4 mb-10 flex w-full flex-col gap-6 rounded-2xl border p-5 md:mx-0 md:p-6">
+          <div className="text-text-default text-lg font-semibold">Basic Info</div>
 
           <div className="flex flex-col gap-2">
             <Label className="text-text-default text-sm font-medium">
@@ -235,7 +236,7 @@ export const AddStock = () => {
             >
               <SelectTrigger
                 className={cn(
-                  "bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal!",
+                  "bg-bg-input-soft! text-text-default h-10 w-full rounded-xl border-none px-3 py-2 text-left text-sm font-normal!",
                   formik.touched.categoryId && formik.errors.categoryId && "border-border-destructive border",
                 )}
               >
@@ -269,7 +270,7 @@ export const AddStock = () => {
             <div className="text-text-default text-sm font-medium">
               Stock Image <span className="text-text-muted text-xs font-normal">(optional)</span>
             </div>
-            <label className="border-border-default flex cursor-pointer items-center justify-center rounded-sm border border-dashed px-6 py-8">
+            <label className="border-border-default flex cursor-pointer items-center justify-center rounded-2xl border border-dashed px-6 py-8">
               <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={handleImageChange} />
               <div className="flex flex-col items-center gap-3">
                 {uploading ? (
@@ -301,7 +302,7 @@ export const AddStock = () => {
               >
                 <SelectTrigger
                   className={cn(
-                    "bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal",
+                    "bg-bg-input-soft! text-text-default h-10 w-full rounded-xl border-none px-3 py-2 text-left text-sm font-normal",
                     formik.touched.branchId && formik.errors.branchId && "border-border-destructive border",
                   )}
                 >
@@ -332,7 +333,7 @@ export const AddStock = () => {
               >
                 <SelectTrigger
                   className={cn(
-                    "bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal",
+                    "bg-bg-input-soft! text-text-default h-10 w-full rounded-xl border-none px-3 py-2 text-left text-sm font-normal",
                     formik.touched.stockUnitId && formik.errors.stockUnitId && "border-border-destructive border",
                   )}
                 >
@@ -365,8 +366,13 @@ export const AddStock = () => {
               <Label className="text-text-default text-sm font-medium">
                 Quantity <span className="text-text-destructive">*</span>
               </Label>
-              <div className="bg-bg-input-soft flex h-9 items-center justify-between rounded-md p-2">
-                <button type="button" onClick={() => adjustQuantity(-1)} className="text-text-muted">
+              <div className="bg-bg-input-soft flex h-11 items-center justify-between gap-2 rounded-xl p-1">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  onClick={() => adjustQuantity(-1)}
+                  className="border-border-default bg-bg-default text-text-default hover:bg-bg-state-secondary-hover flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border"
+                >
                   <Minus className="size-4" />
                 </button>
                 <input
@@ -377,10 +383,15 @@ export const AddStock = () => {
                   value={formik.values.quantity}
                   onChange={e => formik.setFieldValue("quantity", e.target.value === "" ? 0 : Math.max(0, Number(e.target.value)))}
                   onBlur={formik.handleBlur}
-                  className="text-text-default w-full [appearance:textfield] bg-transparent text-center text-sm outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  className="text-text-default w-full [appearance:textfield] bg-transparent text-center text-base font-semibold outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />
-                <button type="button" onClick={() => adjustQuantity(1)}>
-                  <AddFill fill="var(--color-icon-default-muted)" />
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  onClick={() => adjustQuantity(1)}
+                  className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#FFB8E8] hover:bg-[#ffa6e2]"
+                >
+                  <AddFill fill="#1c1b29" className="size-4" />
                 </button>
               </div>
               {fieldError("quantity")}
@@ -427,20 +438,29 @@ export const AddStock = () => {
           </div>
 
           <div className="border-border-default flex w-full items-center justify-between border-t py-4">
-            <Button type="button" onClick={() => router.back()} className="bg-bg-state-soft! text-text-subtle h-8!">
+            <Button
+              type="button"
+              onClick={() => router.back()}
+              className="bg-bg-default! border-border-default text-text-default h-10! rounded-xl border px-4"
+            >
               Cancel
             </Button>
 
             <div className="flex items-center gap-2">
               {!isEdit && (
-                <Button type="button" onClick={handleSaveAndAddAnother} disabled={isPending} className="bg-bg-state-soft! text-text-subtle h-8!">
+                <Button
+                  type="button"
+                  onClick={handleSaveAndAddAnother}
+                  disabled={isPending}
+                  className="bg-bg-default! border-border-default text-text-default h-10! rounded-xl border px-4"
+                >
                   {isPending ? <Spinner /> : "Save and Add Another"}
                 </Button>
               )}
               <Button
                 type="submit"
                 disabled={isPending || uploading}
-                className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default h-8!"
+                className="h-10! rounded-xl bg-[#FFB8E8] px-5 text-[#1c1b29] hover:bg-[#ffa6e2]!"
               >
                 {isPending ? <Spinner /> : isEdit ? "Save Changes" : "Done"}
               </Button>

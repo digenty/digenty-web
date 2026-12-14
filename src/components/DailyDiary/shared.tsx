@@ -1,7 +1,8 @@
 "use client";
 
 import { DiaryEntry, DiaryEntryType } from "@/api/diary";
-import { StatCard as SharedStatCard } from "@/components/StatCard";
+import { PastelCard, PastelCardTone } from "@/components/PastelCard";
+import { CircleCheck, Clock, MessageSquare, Users } from "lucide-react";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { cn } from "@/lib/utils";
 import { DIARY_ENTRY_TYPE_CONFIG } from "@/queries/diary";
@@ -85,20 +86,41 @@ export const sortEntries = <T extends Pick<DiaryEntry, "position">>(entries: T[]
 
 export type StatSwatch = "blue" | "green" | "amber" | "pink";
 
-const ICON_SWATCH: Record<StatSwatch, string> = {
-  blue: "bg-bg-basic-blue-subtle border-bg-basic-blue-accent",
-  green: "bg-bg-basic-green-subtle border-bg-basic-green-accent",
-  amber: "bg-bg-basic-amber-subtle border-bg-basic-amber-accent",
-  pink: "bg-bg-basic-pink-subtle border-bg-basic-pink-accent",
+const SWATCH_TONE: Record<StatSwatch, PastelCardTone> = { blue: "blue", green: "yellow", amber: "lilac", pink: "pink" };
+
+const SWATCH_ICON: Record<StatSwatch, React.ReactNode> = {
+  blue: <Users />,
+  green: <CircleCheck />,
+  amber: <Clock />,
+  pink: <MessageSquare />,
 };
 
-export const StatCard = ({ label, value, swatch, Icon }: { label: string; value: string; swatch: StatSwatch; Icon?: () => React.ReactNode }) => (
-  <SharedStatCard
+export const StatCard = ({
+  label,
+  value,
+  swatch,
+  Icon,
+  progress,
+}: {
+  label: string;
+  value: string;
+  swatch: StatSwatch;
+  Icon?: () => React.ReactNode;
+  progress?: { value: number; total: number };
+}) => (
+  <PastelCard
     className="flex-1"
+    tone={SWATCH_TONE[swatch]}
     title={label}
     value={value}
-    iconClassName={ICON_SWATCH[swatch]}
-    icon={<span className="flex size-3.5 items-center justify-center [&>svg]:size-full">{Icon ? <Icon /> : null}</span>}
+    icon={Icon ? <Icon /> : SWATCH_ICON[swatch]}
+    footer={
+      progress ? (
+        <div className="w-full [&>div]:bg-white/60">
+          <ProgressBar value={progress.value} total={progress.total} tone="bg-[#1c1b29]" />
+        </div>
+      ) : undefined
+    }
   />
 );
 
@@ -118,7 +140,7 @@ export const ProgressBar = ({ value, total, tone = "bg-bg-basic-green-accent" }:
 };
 
 export const DiaryCard = ({ className, children }: { className?: string; children: React.ReactNode }) => (
-  <div className={cn("border-border-default bg-bg-card w-full overflow-hidden rounded-lg border", className)}>{children}</div>
+  <div className={cn("border-border-default bg-bg-default shadow-light w-full overflow-hidden rounded-2xl border", className)}>{children}</div>
 );
 
 export const DiaryCardHeader = ({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) => (

@@ -65,10 +65,13 @@ export const DiaryFilters = ({ branchId, onBranchChange, termId, onTermChange }:
     <>
       <div className="hidden items-center gap-2 md:flex">
         {loadingBranches ? (
-          <Skeleton className="bg-bg-input-soft h-8 w-32 rounded-md" />
+          <Skeleton className="bg-bg-input-soft h-10 w-32 rounded-xl" />
         ) : branches.length === 0 ? null : (
           <Select value={branchId ? String(branchId) : undefined} onValueChange={value => onBranchChange(Number(value))}>
-            <SelectTrigger className="border-border-darker h-8! w-auto border focus-visible:ring-0" aria-label="Filter by branch">
+            <SelectTrigger
+              className="border-border-default bg-bg-default h-10! w-auto rounded-xl border px-3 focus-visible:ring-0"
+              aria-label="Filter by branch"
+            >
               <div className="flex items-center gap-1.5">
                 <School fill="var(--color-icon-black-muted)" className="size-4" />
                 <span className="text-text-default text-sm font-medium">{selectedBranch ?? "All branches"}</span>
@@ -85,10 +88,13 @@ export const DiaryFilters = ({ branchId, onBranchChange, termId, onTermChange }:
         )}
 
         {loadingTerms ? (
-          <Skeleton className="bg-bg-input-soft h-8 w-40 rounded-md" />
+          <Skeleton className="bg-bg-input-soft h-10 w-40 rounded-xl" />
         ) : (
           <Select value={termId ? String(termId) : undefined} onValueChange={value => onTermChange(Number(value))}>
-            <SelectTrigger className="border-border-darker h-8! w-auto border focus-visible:ring-0" aria-label="Filter by term">
+            <SelectTrigger
+              className="border-border-default bg-bg-default h-10! w-auto rounded-xl border px-3 focus-visible:ring-0"
+              aria-label="Filter by term"
+            >
               <div className="flex items-center gap-1.5">
                 <Calendar fill="var(--color-icon-black-muted)" className="size-4" />
                 <span className="text-text-default text-sm font-medium capitalize">{termLabel}</span>

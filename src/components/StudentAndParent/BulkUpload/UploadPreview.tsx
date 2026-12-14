@@ -1,6 +1,6 @@
 "use client";
 import { AlertFill, Bill, CheckboxCircleFill, Download2 } from "@digenty/icons";
-import { OverviewCard } from "@/components/OverviewCard";
+import { PastelCard } from "@/components/PastelCard";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -16,7 +16,13 @@ const formatColLabel = (col: string) =>
     .trim()
     .replace(/^./, c => c.toUpperCase());
 
-export const UploadPreview = ({ entity, validateResponse }: { entity: "Students" | "Parents" | "Staff"; validateResponse: ValidateUploadResponse }) => {
+export const UploadPreview = ({
+  entity,
+  validateResponse,
+}: {
+  entity: "Students" | "Parents" | "Staff";
+  validateResponse: ValidateUploadResponse;
+}) => {
   const { summary, validRows, invalidRows, columns } = validateResponse;
   const hasFailures = invalidRows.length > 0;
   const [activeTab, setActiveTab] = useState<Tab>(hasFailures ? "failed" : "ready");
@@ -52,31 +58,22 @@ export const UploadPreview = ({ entity, validateResponse }: { entity: "Students"
       </div>
 
       <div className="grid w-full gap-3 sm:grid-cols-3">
-        <OverviewCard
+        <PastelCard
+          tone="pink"
           title="Total Records"
-          Icon={() => (
-            <div className="bg-bg-basic-teal-subtle border-bg-basic-teal-accent flex w-6 items-center justify-center rounded-xs border p-1">
-              <Bill fill="var(--color-icon-default)" className="size-2.5" />
-            </div>
-          )}
+          icon={<Bill fill="var(--color-icon-default)" className="size-2.5" />}
           value={summary.total.toString()}
         />
-        <OverviewCard
+        <PastelCard
+          tone="yellow"
           title="Ready to Import"
-          Icon={() => (
-            <div className="bg-bg-basic-green-subtle border-bg-basic-green-accent flex w-6 items-center justify-center rounded-xs border p-1">
-              <CheckboxCircleFill fill="var(--color-icon-default)" className="size-2.5" />
-            </div>
-          )}
+          icon={<CheckboxCircleFill fill="var(--color-icon-default)" className="size-2.5" />}
           value={summary.valid.toString()}
         />
-        <OverviewCard
+        <PastelCard
+          tone="blue"
           title="Will Fail"
-          Icon={() => (
-            <div className="bg-bg-basic-red-subtle border-bg-basic-red-accent flex w-6 items-center justify-center rounded-xs border p-1">
-              <AlertFill fill="var(--color-icon-default)" className="size-2.5" />
-            </div>
-          )}
+          icon={<AlertFill fill="var(--color-icon-default)" className="size-2.5" />}
           value={summary.invalid.toString()}
           className="col-span-2 sm:col-span-1"
         />

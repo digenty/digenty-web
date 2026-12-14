@@ -31,7 +31,7 @@ export const PublishedReport = ({ armId, reportId: batchId }: { armId: number; r
     return (
       <div className="flex flex-col gap-5 px-4 pt-6 pb-10 md:px-8">
         <Skeleton className="bg-bg-input-soft h-28 w-full rounded" />
-        <Skeleton className="bg-bg-input-soft h-96 w-full rounded-lg" />
+        <Skeleton className="bg-bg-input-soft h-96 w-full rounded-2xl" />
       </div>
     );
   }
@@ -58,12 +58,12 @@ export const PublishedReport = ({ armId, reportId: batchId }: { armId: number; r
           <Button
             variant="outline"
             onClick={() => router.push("/staff/daily-diary")}
-            className="border-border-darker text-text-default bg-bg-card h-8 shrink-0 gap-1.5 rounded-md"
+            className="border-border-darker text-text-default bg-bg-card h-10 shrink-0 gap-1.5 rounded-xl px-4"
           >
             <ArrowLeftS fill="var(--color-icon-default)" className="size-4" />
             Back
           </Button>
-          <h1 className="text-text-default truncate text-lg leading-7 font-semibold">
+          <h1 className="text-text-default truncate text-xl font-semibold md:text-2xl">
             {batch.armName} · {formatShortDate(batch.date)}
           </h1>
           <DotBadge label={statusConfig.label} dot={statusConfig.dot} className={statusConfig.badge} />
@@ -77,7 +77,7 @@ export const PublishedReport = ({ armId, reportId: batchId }: { armId: number; r
             <PermissionCheck permissionUtility={canManageDailyDiary}>
               <Button
                 onClick={() => router.push(`/staff/daily-diary/${armId}/compose?date=${batch.date}`)}
-                className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8 rounded-md"
+                className="h-10 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!"
               >
                 Add follow-up note
               </Button>
@@ -88,7 +88,7 @@ export const PublishedReport = ({ armId, reportId: batchId }: { armId: number; r
 
       <div className="flex flex-col gap-5 px-4 pt-5 pb-10 md:px-8 md:pb-12">
         {batch.readOnly && (
-          <div className="border-border-default bg-bg-sidebar-subtle rounded-lg border px-4 py-3">
+          <div className="border-border-default bg-bg-default shadow-light rounded-2xl border px-4 py-3">
             <p className="text-text-default text-[13px] leading-[18px]">
               This report predates per-pupil daily reports — every pupil below shares the same combined report.
             </p>

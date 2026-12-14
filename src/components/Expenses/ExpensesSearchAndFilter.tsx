@@ -51,14 +51,14 @@ export const ExpensesSearchAndFilter = ({ filters, setFilters, showCategoryFilte
           <SearchInput
             value={filters.search}
             onChange={evt => setFilters({ search: evt.target.value })}
-            className="border-border-default w-full rounded-md border text-sm md:w-71"
+            className="border-border-default bg-bg-default! h-10 w-full rounded-xl border text-sm md:w-80"
             placeholder="Search"
           />
 
           {showCategoryFilter && (
             <DropdownMenu open={openCategory} onOpenChange={setOpenCategory}>
               <DropdownMenuTrigger asChild>
-                <Badge className="border-border-darker bg-bg-state-secondary text-text-muted hidden h-8 cursor-pointer items-center rounded-full border border-dashed md:flex">
+                <Badge className="border-border-darker bg-bg-state-secondary text-text-muted hidden h-10 cursor-pointer items-center rounded-full border border-dashed px-3 md:flex">
                   <Filter className="size-4" fill="var(--color-icon-default-muted)" />
                   {selectedCategory?.name ?? "Category"}
                 </Badge>
@@ -106,7 +106,7 @@ export const ExpensesSearchAndFilter = ({ filters, setFilters, showCategoryFilte
           <PermissionCheck permissionUtility={canManageExpenses}>
             <Button
               onClick={() => setOpenExport(true)}
-              className="border-border-darker text-text-default hidden h-8 items-center rounded-md border px-2.5 text-sm font-medium md:flex"
+              className="border-border-default bg-bg-default text-text-default hidden h-10 items-center rounded-xl border px-4 text-sm font-medium md:flex"
             >
               <ShareBox fill="var(--color-icon-default-muted)" /> Export
             </Button>
@@ -116,7 +116,7 @@ export const ExpensesSearchAndFilter = ({ filters, setFilters, showCategoryFilte
             <PermissionCheck permissionUtility={canManageExpenses}>
               <Button
                 onClick={() => router.push("/staff/expense/upload-expense")}
-                className="bg-bg-state-secondary border-border-darker shadow-light hidden h-8 gap-2 rounded-md border px-2.5! md:flex"
+                className="bg-bg-default border-border-default hidden h-10 gap-2 rounded-xl border px-4! md:flex"
               >
                 <Import fill="var(--color-icon-default-muted)" className="size-[15px]" />
                 <span className="text-text-default font-medium">Import</span>
@@ -129,9 +129,9 @@ export const ExpensesSearchAndFilter = ({ filters, setFilters, showCategoryFilte
               <PermissionCheck permissionUtility={canManageExpenses}>
                 <Button
                   onClick={() => router.push("/staff/expense/add-expense")}
-                  className="bg-bg-state-primary hover:bg-bg-state-primary/90! text-text-white-default flex h-8 items-center gap-1 rounded-md px-2.5"
+                  className="flex h-10 items-center gap-1 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!"
                 >
-                  <Plus className="text-texticon-white-default size-4" />
+                  <Plus fill="#1c1b29" className="size-4" />
                   Add Expense
                 </Button>
               </PermissionCheck>

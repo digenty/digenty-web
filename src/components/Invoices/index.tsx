@@ -14,7 +14,7 @@ export const Invoices = () => {
 
   return (
     <div className="space-y-4 px-4 pt-4 pb-8 md:px-8 md:pt-6 md:pb-12">
-      <div className="border-border-default flex w-auto max-w-105 items-center gap-3 border-b">
+      <div className="bg-bg-default border-border-default flex w-fit items-center gap-1 rounded-full border p-1.5">
         {tabs.map(tab => {
           const isActive = activeTab === tab;
           return (
@@ -22,12 +22,9 @@ export const Invoices = () => {
               role="button"
               onClick={() => router.push(`/staff/invoices?tab=${tab}`)}
               key={tab}
-              className={cn(
-                "w-1/2 cursor-pointer py-2.5 text-center transition-all duration-150",
-                isActive && "border-border-informative border-b-[1.5px]",
-              )}
+              className={cn("cursor-pointer rounded-full px-4 py-2 text-center transition-all duration-150", isActive && "bg-[#DCE8FF]")}
             >
-              <span className={cn("text-sm font-medium", isActive ? "text-text-informative" : "text-text-muted")}>{tab}</span>
+              <span className={cn("text-sm font-medium", isActive ? "text-[#1c1b29]" : "text-text-muted")}>{tab}</span>
             </div>
           );
         })}

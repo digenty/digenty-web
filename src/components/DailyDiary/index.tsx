@@ -17,6 +17,7 @@ import { canManageDailyDiary, canManageDiarySettings } from "@/lib/permissions/d
 
 import { ClassCard, WeeklyClassCard } from "./ClassCard";
 import { DiaryFilters } from "./DiaryFilters";
+import { PastelCards } from "@/components/PastelCard";
 import { StatCard, startOfWeek, toISODate } from "./shared";
 
 const TABS = ["Daily reports", "Weekly reports"] as const;
@@ -25,7 +26,7 @@ type Tab = (typeof TABS)[number];
 const GridSkeleton = () => (
   <div className="grid gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
     {Array.from({ length: 6 }).map((_, index) => (
-      <Skeleton key={index} className="bg-bg-input-soft h-56 w-full rounded-lg" />
+      <Skeleton key={index} className="bg-bg-input-soft h-56 w-full rounded-2xl" />
     ))}
   </div>
 );
@@ -57,13 +58,16 @@ export const DailyDiary = () => {
   return (
     <div className="flex flex-col gap-6 px-4 pt-4 pb-10 md:px-8 md:pt-6 md:pb-12">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-text-default text-xl leading-7 font-semibold">Daily Diary</h1>
+        <div className="min-w-0">
+          <p className="text-text-muted text-xs">Academics / Daily Diary</p>
+          <h1 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">Daily Diary</h1>
+        </div>
         <DiaryFilters branchId={branchId} onBranchChange={setBranchId} termId={termId} onTermChange={setTermId} />
       </div>
 
-      <div className="flex flex-col gap-3 md:flex-row md:gap-3">
+      <PastelCards>
         {loadingOverview || !overview ? (
-          Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="bg-bg-input-soft h-28 flex-1 rounded-xl" />)
+          Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="bg-bg-input-soft h-36 w-full rounded-2xl" />)
         ) : (
           <>
             <StatCard
@@ -76,6 +80,7 @@ export const DailyDiary = () => {
               label="Reports published today"
               value={`${overview.publishedToday} / ${overview.classCount}`}
               swatch="green"
+              progress={{ value: overview.publishedToday, total: overview.classCount }}
               Icon={() => <SendPlaneFill fill="var(--color-icon-default)" />}
             />
             <StatCard
@@ -92,17 +97,17 @@ export const DailyDiary = () => {
             />
           </>
         )}
-      </div>
+      </PastelCards>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="bg-bg-state-soft flex w-fit shrink-0 items-center rounded-lg p-[3px]">
+        <div className="bg-bg-default border-border-default flex w-fit shrink-0 items-center gap-1 rounded-full border p-1.5">
           {TABS.map(tab => (
             <button
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab)}
-              className={`rounded-md px-3.5 py-[5px] text-[13px] leading-[18px] font-medium transition-colors ${
-                activeTab === tab ? "border-border-default bg-bg-card text-text-default border" : "text-text-muted hover:text-text-default"
+              className={`h-9 cursor-pointer rounded-full px-4 text-sm font-medium transition-colors ${
+                activeTab === tab ? "bg-[#DCE8FF] text-[#1c1b29]" : "text-text-muted hover:text-text-default"
               }`}
             >
               {tab}
@@ -110,14 +115,14 @@ export const DailyDiary = () => {
           ))}
         </div>
 
-        <div className="bg-bg-input-soft! relative w-full rounded-md lg:max-w-71">
+        <div className="bg-bg-default! border-border-default relative w-full rounded-xl border lg:max-w-80">
           <SearchIcon fill="var(--color-icon-default-muted)" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
           <Input
             value={search}
             onChange={event => setSearch(event.target.value)}
             placeholder="Search class or teacher"
             aria-label="Search class or teacher"
-            className="bg-bg-input-soft h-8 rounded-lg border-none pl-9 text-[13px]"
+            className="h-10 rounded-xl border-none bg-transparent pl-9 text-sm"
           />
         </div>
 
@@ -127,7 +132,7 @@ export const DailyDiary = () => {
           <PermissionCheck permissionUtility={canManageDiarySettings}>
             <Button
               onClick={() => router.push("/staff/daily-diary/settings")}
-              className="border-border-default text-text-default bg-bg-state-secondary! hover:bg-bg-state-secondary! h-8 rounded-md border py-1"
+              className="border-border-default text-text-default bg-bg-state-secondary! hover:bg-bg-state-secondary! h-10 rounded-xl border px-4 py-1"
             >
               Report settings
             </Button>
@@ -135,9 +140,9 @@ export const DailyDiary = () => {
           <PermissionCheck permissionUtility={canManageDailyDiary}>
             <Button
               onClick={() => router.push("/staff/daily-diary/new")}
-              className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8 rounded-md"
+              className="h-10 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!"
             >
-              + New daily report
+              New daily report +
             </Button>
           </PermissionCheck>
         </div>

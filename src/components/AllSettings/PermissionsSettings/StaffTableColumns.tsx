@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canManageSettings } from "@/lib/permissions/settings";
-import { formatRelativeDate } from "@/lib/utils";
+import { formatRelativeDate, formatPersonName } from "@/lib/utils";
 import { useStaffStore } from "@/store/staff";
 import { ColumnDef, Row } from "@tanstack/react-table";
 import { EyeIcon, MoreHorizontalIcon, ShieldUser } from "lucide-react";
@@ -104,7 +104,7 @@ export const StaffColumns: ColumnDef<Staff>[] = [
       <div className="flex items-center justify-between gap-4 lg:pr-10">
         <div className="flex items-center gap-2">
           <Avatar className="size-5" url="" />
-          <span className="text-text-default cursor-pointer pl-0 text-sm font-medium">{row.original.fullName}</span>
+          <span className="text-text-default cursor-pointer pl-0 text-sm font-medium">{formatPersonName(row.original.fullName)}</span>
         </div>
       </div>
     ),

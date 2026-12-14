@@ -20,7 +20,7 @@ export const AttendanceLevelTabs = ({
   if (isMobile) {
     return (
       <Select value={activeLevelId ? String(activeLevelId) : ""} onValueChange={value => setActiveLevelId(Number(value))}>
-        <SelectTrigger className="bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal!">
+        <SelectTrigger className="bg-bg-default! border-border-default text-text-default h-10 w-full rounded-xl border px-3 py-2 text-left text-sm font-normal!">
           <span className="text-text-default text-sm capitalize">{activeLevel?.levelName.replaceAll("_", " ").toLowerCase()}</span>
         </SelectTrigger>
         <SelectContent className="bg-bg-default border-border-default">
@@ -37,7 +37,7 @@ export const AttendanceLevelTabs = ({
   return (
     <div className="w-full overflow-hidden">
       <div
-        className="bg-bg-state-soft hide-scrollbar flex w-fit max-w-full items-center gap-2.5 overflow-x-auto rounded-full p-0.5"
+        className="bg-bg-default border-border-default hide-scrollbar flex w-fit max-w-full items-center gap-1.5 overflow-x-auto rounded-full border p-1.5"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {levels.map(level => {
@@ -49,13 +49,12 @@ export const AttendanceLevelTabs = ({
               type="button"
               onClick={() => setActiveLevelId(level.levelId)}
               className={cn(
-                "flex shrink-0 justify-center px-4 py-2 text-sm font-medium whitespace-nowrap capitalize transition-colors",
-                isActive
-                  ? "bg-bg-state-secondary border-border-darker text-text-default flex h-8 items-center justify-center gap-1 rounded-full border shadow-sm"
-                  : "text-text-muted flex h-8 items-center gap-1",
+                "flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap capitalize transition-colors",
+                isActive ? "bg-[#DCE8FF] text-[#1c1b29]" : "text-text-muted hover:text-text-default",
               )}
             >
               <span>{level.levelName.replaceAll("_", " ").toLowerCase()}</span>
+              <span className="text-text-muted text-xs font-normal">{level.classArms.length}</span>
             </button>
           );
         })}

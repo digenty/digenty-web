@@ -31,7 +31,7 @@ export const PupilSwitcher = ({ pupils, activeStudentId, onSelect, stateByStuden
             className={cn(
               "flex shrink-0 items-center gap-2 rounded-full border px-2.5 py-1.5 text-[13px] leading-[18px] transition-colors",
               isActive
-                ? "border-border-blue bg-bg-badge-blue text-text-default font-medium"
+                ? "border-[#DCE8FF] bg-[#DCE8FF] font-medium text-[#1c1b29]"
                 : "border-border-darker bg-bg-card text-text-default hover:bg-bg-state-ghost-hover",
               !state?.included && "opacity-50",
             )}

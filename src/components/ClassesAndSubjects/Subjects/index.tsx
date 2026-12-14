@@ -27,7 +27,7 @@ export const Subjects = ({ subjectList, isLoading }: ClassTeacherSubjectProps) =
       {isLoading ? (
         <div className="flex flex-col gap-4">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="bg-bg-input-soft h-30 w-full rounded-xl" />
+            <Skeleton key={i} className="bg-bg-input-soft h-30 w-full rounded-2xl" />
           ))}
         </div>
       ) : (

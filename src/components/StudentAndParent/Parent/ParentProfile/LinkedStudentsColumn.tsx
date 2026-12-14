@@ -1,4 +1,5 @@
 "use client";
+import { formatPersonName } from "@/lib/utils";
 
 import { Student } from "@/api/types";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,7 @@ export const columns: ColumnDef<{ id: number; fullName: string; avatar: string |
   {
     accessorKey: "name",
     header: () => <div className="text-text-muted text-sm font-medium">Name</div>,
-    cell: ({ row }) => <span className="text-text-default cursor-pointer text-sm font-medium">{row.original.fullName}</span>,
+    cell: ({ row }) => <span className="text-text-default cursor-pointer text-sm font-medium">{formatPersonName(row.original.fullName)}</span>,
     size: 500,
   },
   {

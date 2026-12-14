@@ -27,9 +27,9 @@ import { SnapshotCard } from "./SnapshotCard";
 
 const ComposeSkeleton = () => (
   <div className="flex flex-col gap-5">
-    <Skeleton className="bg-bg-input-soft h-12 w-full rounded-lg" />
-    <Skeleton className="bg-bg-input-soft h-96 w-full rounded-lg" />
-    <Skeleton className="bg-bg-input-soft h-64 w-full rounded-lg" />
+    <Skeleton className="bg-bg-input-soft h-12 w-full rounded-2xl" />
+    <Skeleton className="bg-bg-input-soft h-96 w-full rounded-2xl" />
+    <Skeleton className="bg-bg-input-soft h-64 w-full rounded-2xl" />
   </div>
 );
 
@@ -242,7 +242,7 @@ export const ComposeDailyReport = ({ armId, date, session: initialSession }: { a
             <ArrowLeftS fill="var(--color-icon-default)" className="size-4" />
             Back
           </Button>
-          <h1 className="text-text-default truncate text-lg leading-7 font-semibold">{batch.armName}</h1>
+          <h1 className="text-text-default truncate text-xl font-semibold md:text-2xl">{batch.armName}</h1>
         </div>
 
         <div className="flex flex-col gap-4 px-4 py-10 md:px-8">
@@ -252,7 +252,7 @@ export const ComposeDailyReport = ({ armId, date, session: initialSession }: { a
             </p>
             <Button
               onClick={() => router.push(`/staff/daily-diary/${armId}/report/${batch.id}`)}
-              className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8 rounded-md"
+              className="h-10 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!"
             >
               View published report
             </Button>
@@ -291,7 +291,7 @@ export const ComposeDailyReport = ({ armId, date, session: initialSession }: { a
             <ArrowLeftS fill="var(--color-icon-default)" className="size-4" />
             Back
           </Button>
-          <h1 className="text-text-default truncate text-lg leading-7 font-semibold">{batch.armName}</h1>
+          <h1 className="text-text-default truncate text-xl font-semibold md:text-2xl">{batch.armName}</h1>
           <DotBadge label={statusConfig.label} dot={statusConfig.dot} className={statusConfig.badge} />
           {batch.lastSavedAt && <span className="text-text-muted hidden text-xs lg:inline">Autosaved {formatTime(batch.lastSavedAt)}</span>}
         </div>
@@ -304,7 +304,7 @@ export const ComposeDailyReport = ({ armId, date, session: initialSession }: { a
               setPreviewStudentId(activeStudentId);
               setPreviewOpen(true);
             }}
-            className="border-border-default text-text-default bg-bg-card h-8 gap-1.5 rounded-md border"
+            className="border-border-default text-text-default bg-bg-default h-10 gap-1.5 rounded-xl border px-4"
           >
             <Eye fill="var(--color-icon-default)" className="size-4" />
             Preview as parent
@@ -312,35 +312,31 @@ export const ComposeDailyReport = ({ armId, date, session: initialSession }: { a
           <Button
             onClick={handleSaveDraft}
             disabled={busy}
-            className="border-border-default text-text-default bg-bg-card h-8 gap-1.5 rounded-md border"
+            className="border-border-default text-text-default bg-bg-default h-10 gap-1.5 rounded-xl border px-4"
           >
             <Save fill="var(--color-icon-default)" className="size-4" />
             {saving ? "Saving…" : "Save draft"}
           </Button>
-          <Button
-            onClick={handlePublish}
-            disabled={busy}
-            className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8 gap-1.5 rounded-md"
-          >
-            <SendPlaneFill fill="var(--color-icon-white-default)" className="size-4" />
+          <Button onClick={handlePublish} disabled={busy} className="h-10 gap-1.5 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!">
+            <SendPlaneFill fill="#1c1b29" className="size-4" />
             {publishing ? "Publishing…" : `Publish to ${includedCount} parent${includedCount === 1 ? "" : "s"}`}
           </Button>
         </div>
       </div>
 
       <div className="flex flex-col gap-5 px-4 pt-5 pb-10 md:px-8 md:pb-12">
-        <div className="border-border-blue bg-bg-badge-blue flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-4 py-3">
+        <div className="border-border-blue bg-bg-badge-blue flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border px-4 py-3">
           {session && (
             <>
-              <div className="bg-bg-state-soft flex w-fit shrink-0 items-center rounded-md p-[3px]">
+              <div className="bg-bg-default border-border-default flex w-fit shrink-0 items-center gap-1 rounded-full border p-1">
                 {(["MORNING", "AFTERNOON"] as const).map(option => (
                   <button
                     key={option}
                     type="button"
                     onClick={() => switchSession(option)}
                     disabled={busy}
-                    className={`rounded px-2.5 py-1 text-xs leading-4 font-medium transition-colors ${
-                      session === option ? "border-border-default bg-bg-card text-text-default border" : "text-text-muted hover:text-text-default"
+                    className={`cursor-pointer rounded-full px-3 py-1 text-xs leading-4 font-medium transition-colors ${
+                      session === option ? "bg-[#DCE8FF] text-[#1c1b29]" : "text-text-muted hover:text-text-default"
                     }`}
                   >
                     {option === "MORNING" ? "Morning" : "Afternoon"}
@@ -363,10 +359,10 @@ export const ComposeDailyReport = ({ armId, date, session: initialSession }: { a
           </p>
         </div>
 
-        <div className="border-border-default bg-bg-card flex flex-col gap-3 rounded-lg border p-4">
+        <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-3 rounded-2xl border p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-col gap-0.5">
-              <p className="text-text-default text-sm leading-5 font-semibold">Recipients</p>
+              <p className="text-text-default text-base font-semibold">Recipients</p>
               <p className="text-text-muted text-xs leading-4">
                 Only parents left selected here receive anything when you publish. Each pupil below has their own, independent report. A parent who
                 has already been sent a report can&apos;t be removed.
@@ -375,7 +371,7 @@ export const ComposeDailyReport = ({ armId, date, session: initialSession }: { a
             <Button
               variant="outline"
               onClick={() => setRecipientsOpen(true)}
-              className="border-border-darker text-text-default bg-bg-card h-8 shrink-0 gap-1.5 rounded-md"
+              className="border-border-darker text-text-default bg-bg-card h-10 shrink-0 gap-1.5 rounded-xl"
             >
               <UserFill fill="var(--color-icon-default)" className="size-4" />
               Edit recipients
@@ -386,7 +382,7 @@ export const ComposeDailyReport = ({ armId, date, session: initialSession }: { a
         </div>
 
         {activePupil.published ? (
-          <div className="border-border-blue bg-bg-badge-blue flex flex-wrap items-center gap-2 rounded-lg border px-4 py-2.5">
+          <div className="border-border-blue bg-bg-badge-blue flex flex-wrap items-center gap-2 rounded-2xl border px-4 py-2.5">
             <p className="text-text-default text-[13px] leading-[18px]">
               {activePupil.studentName}&apos;s report has already been sent. &ldquo;Save draft&rdquo; won&apos;t change it — use Publish to send a
               correction.
@@ -394,7 +390,7 @@ export const ComposeDailyReport = ({ armId, date, session: initialSession }: { a
           </div>
         ) : (
           !activeInstance.included && (
-            <div className="border-border-amber bg-bg-badge-amber flex flex-wrap items-center gap-2 rounded-lg border px-4 py-2.5">
+            <div className="border-border-amber bg-bg-badge-amber flex flex-wrap items-center gap-2 rounded-2xl border px-4 py-2.5">
               <p className="text-text-default text-[13px] leading-[18px]">
                 {activePupil.studentName}&apos;s parent is not currently a recipient — anything saved here won&apos;t be sent.
               </p>
@@ -410,13 +406,13 @@ export const ComposeDailyReport = ({ armId, date, session: initialSession }: { a
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-text-default text-sm leading-5 font-semibold">Editing {activePupil.studentName}&apos;s report</p>
+          <p className="text-text-default text-lg font-semibold">Editing {activePupil.studentName}&apos;s report</p>
           {pupils.length > 1 && (
             <Button
               variant="outline"
               onClick={() => setCopyToOpen(true)}
               disabled={busy}
-              className="border-border-darker text-text-default bg-bg-card h-8 rounded-md"
+              className="border-border-darker text-text-default bg-bg-card h-10 rounded-xl"
             >
               Copy to other pupils
             </Button>

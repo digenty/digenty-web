@@ -2,7 +2,7 @@
 
 import { Mail, Megaphone, Message3, PhoneFill } from "@digenty/icons";
 
-import { OverviewCard } from "../OverviewCard";
+import { PastelCard } from "../PastelCard";
 import { Skeleton } from "../ui/skeleton";
 import { useGetCampaignOverview } from "@/hooks/queryHooks/useCampaign";
 import { Badge } from "../ui/badge";
@@ -11,24 +11,18 @@ export const OverviewCards = () => {
   const { data, isLoading, isError, refetch } = useGetCampaignOverview();
 
   return (
-    <div className="grid w-full grid-cols-2 gap-3 lg:grid-cols-3">
-      <OverviewCard
-        title="Total Campaign Sent"
-        Icon={() => (
-          <div className="bg-bg-basic-blue-subtle border-bg-basic-blue-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-            <Megaphone fill="var(--color-icon-default)" />
-          </div>
-        )}
+    <div className="grid w-full grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
+      <PastelCard
+        tone="blue"
+        title="Campaigns Sent"
+        icon={<Megaphone fill="var(--color-icon-default)" />}
         value={isLoading ? <Skeleton className="bg-bg-input-soft">0</Skeleton> : (data?.totalCampaignsSent ?? 0)}
       />
 
-      <OverviewCard
+      <PastelCard
+        tone="yellow"
         title="SMS Campaigns"
-        Icon={() => (
-          <div className="bg-bg-basic-orange-subtle border-bg-basic-orange-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-            <Message3 fill="var(--color-icon-default)" />
-          </div>
-        )}
+        icon={<Message3 fill="var(--color-icon-default)" />}
         value={isLoading ? <Skeleton className="bg-bg-input-soft">0</Skeleton> : (data?.smsCampaigns ?? 0)}
       />
 
@@ -42,16 +36,13 @@ export const OverviewCards = () => {
         value={isLoading ? <Skeleton className="bg-bg-input-soft">0</Skeleton> : (data?.emailCampaigns ?? 0)}
       /> */}
 
-      <div className="col-span-2 lg:col-span-1">
-        <OverviewCard
-          title="Whatsapp Campaigns"
-          Icon={() => (
-            <div className="bg-bg-basic-green-subtle border-bg-basic-green-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-              <PhoneFill fill="var(--color-icon-default)" />
-            </div>
-          )}
-          value={<Badge className="border-border-default text-text-warning rounded-md border">Coming Soon</Badge>}
-        />
+      <div className="border-border-default bg-bg-default col-span-2 flex flex-col justify-between gap-3 rounded-2xl border border-dashed border-[#9be3b5] p-4 md:p-5 lg:col-span-1">
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-sm font-medium">WhatsApp Campaigns</span>
+          <PhoneFill fill="#0f5c2e" className="size-4" />
+        </div>
+        <Badge className="w-fit rounded-full border-transparent bg-[#E3F8EA] px-2.5 text-xs font-medium text-[#0f5c2e]">Coming soon</Badge>
+        <p className="text-text-muted text-xs">Reach parents on WhatsApp from here.</p>
       </div>
     </div>
   );

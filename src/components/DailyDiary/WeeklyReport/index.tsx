@@ -22,7 +22,7 @@ import { LearningAreasTable } from "./LearningAreasTable";
 import { WeeklyParentPreviewModal } from "./WeeklyParentPreviewModal";
 
 const GlanceTile = ({ label, value }: { label: string; value: string }) => (
-  <div className="bg-bg-basic-gray-alpha-2 flex flex-1 flex-col gap-1 rounded-md p-3">
+  <div className="bg-bg-basic-gray-alpha-2 flex flex-1 flex-col gap-1 rounded-xl p-3">
     <p className="text-text-muted text-[11px] leading-4 font-medium">{label}</p>
     <p className="text-text-default text-lg leading-[26px] font-medium">{value}</p>
   </div>
@@ -121,8 +121,8 @@ export const WeeklyReport = ({ armId, weekStart }: { armId: number; weekStart?: 
   if (opening && !report) {
     return (
       <div className="flex flex-col gap-5 px-4 pt-6 pb-10 md:px-8">
-        <Skeleton className="bg-bg-input-soft h-12 w-full rounded-lg" />
-        <Skeleton className="bg-bg-input-soft h-96 w-full rounded-lg" />
+        <Skeleton className="bg-bg-input-soft h-12 w-full rounded-2xl" />
+        <Skeleton className="bg-bg-input-soft h-96 w-full rounded-2xl" />
       </div>
     );
   }
@@ -151,19 +151,22 @@ export const WeeklyReport = ({ armId, weekStart }: { armId: number; weekStart?: 
         <div className="flex min-w-0 items-center gap-3">
           <Button
             onClick={() => router.push("/staff/daily-diary")}
-            className="border-border-default text-text-default bg-bg-card h-8 shrink-0 gap-1.5 rounded-md border"
+            className="border-border-default text-text-default bg-bg-default h-10 shrink-0 gap-1.5 rounded-xl border px-4"
           >
             <ArrowLeftS fill="var(--color-icon-default)" className="size-4" />
             Back
           </Button>
-          <h1 className="text-text-default truncate text-lg leading-7 font-semibold">Weekly report · {report.armName}</h1>
+          <h1 className="text-text-default truncate text-xl font-semibold md:text-2xl">Weekly report · {report.armName}</h1>
           <DotBadge label={statusConfig.label} dot={statusConfig.dot} className={statusConfig.badge} />
         </div>
 
         <div className="flex-1" />
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={() => setPreviewOpen(true)} className="border-border-default text-text-default bg-bg-card h-8 gap-1.5 rounded-md border">
+          <Button
+            onClick={() => setPreviewOpen(true)}
+            className="border-border-default text-text-default bg-bg-default h-10 gap-1.5 rounded-xl border px-4"
+          >
             <Eye fill="var(--color-icon-default)" className="size-4" />
             Preview as parent
           </Button>
@@ -173,17 +176,13 @@ export const WeeklyReport = ({ armId, weekStart }: { armId: number; weekStart?: 
               <Button
                 onClick={handleSave}
                 disabled={busy}
-                className="border-border-default text-text-default bg-bg-card h-8 gap-1.5 rounded-md border"
+                className="border-border-default text-text-default bg-bg-default h-10 gap-1.5 rounded-xl border px-4"
               >
                 <Save fill="var(--color-icon-default)" className="size-4" />
                 {saving ? "Saving…" : "Save draft"}
               </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={busy}
-                className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8 gap-1.5 rounded-md"
-              >
-                <SendPlaneFill fill="var(--color-icon-white-default)" className="size-4" />
+              <Button onClick={handleSubmit} disabled={busy} className="h-10 gap-1.5 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!">
+                <SendPlaneFill fill="#1c1b29" className="size-4" />
                 {submitting ? "Sending…" : report.approvalRequired ? "Send for approval" : "Publish to parents"}
               </Button>
             </PermissionCheck>
@@ -191,11 +190,7 @@ export const WeeklyReport = ({ armId, weekStart }: { armId: number; weekStart?: 
 
           {awaitingApproval && (
             <PermissionCheck permissionUtility={canApproveDiaryReports}>
-              <Button
-                onClick={handleApprove}
-                disabled={busy}
-                className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8 rounded-md"
-              >
+              <Button onClick={handleApprove} disabled={busy} className="h-10 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!">
                 {approving ? "Approving…" : "Approve and send"}
               </Button>
             </PermissionCheck>
@@ -204,7 +199,7 @@ export const WeeklyReport = ({ armId, weekStart }: { armId: number; weekStart?: 
       </div>
 
       <div className="flex flex-col gap-5 px-4 pt-5 pb-10 md:px-8 md:pb-12">
-        <div className="border-border-blue bg-bg-badge-blue flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-4 py-3">
+        <div className="border-border-blue bg-bg-badge-blue flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border px-4 py-3">
           <p className="text-text-default text-[13px] leading-[18px] font-medium">
             Week {report.weekNumber} · {formatShortDate(report.weekStart)} – {formatLongDate(report.weekEnd)}
           </p>
@@ -217,7 +212,7 @@ export const WeeklyReport = ({ armId, weekStart }: { armId: number; weekStart?: 
         </div>
 
         {report.status === "REJECTED" && report.rejectionReason && (
-          <div className="border-border-red bg-bg-badge-red flex flex-col gap-1 rounded-lg border px-4 py-3">
+          <div className="border-border-red bg-bg-badge-red flex flex-col gap-1 rounded-2xl border px-4 py-3">
             <p className="text-text-default text-[13px] font-semibold">Sent back for changes</p>
             <p className="text-text-muted text-xs leading-4">{report.rejectionReason}</p>
           </div>
@@ -308,7 +303,7 @@ export const WeeklyReport = ({ armId, weekStart }: { armId: number; weekStart?: 
               )}
             </DiaryCard>
 
-            <div className="border-border-default bg-bg-sidebar-subtle rounded-lg border">
+            <div className="border-border-default bg-bg-default shadow-light rounded-2xl border">
               <div className="p-4">
                 <p className="text-text-default text-sm leading-5 font-semibold">Approval</p>
               </div>

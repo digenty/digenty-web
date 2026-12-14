@@ -100,7 +100,7 @@ export const EditFeeGroup = () => {
         </div>
         <Skeleton className="bg-bg-input-soft h-8 w-56" />
         {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="bg-bg-input-soft h-12 w-full rounded-md" />
+          <Skeleton key={i} className="bg-bg-input-soft h-12 w-full rounded-xl" />
         ))}
       </div>
     );
@@ -166,13 +166,13 @@ export const EditFeeGroup = () => {
         const itemsError = typeof errors.items === "string" ? errors.items : undefined;
 
         return (
-          <Form className="flex items-center justify-center p-3">
-            <div>
+          <Form className="flex items-center justify-center p-3 pb-24">
+            <div className="border-border-default bg-bg-default shadow-light rounded-2xl border p-5 md:p-6">
               <div className="pb-3 md:hidden">
                 <BackLink href={`/staff/fees/fee-group/${id}`} />
               </div>
               <div>
-                <div className="text-text-default text-normal mb-4 text-lg font-semibold">Edit Fee Group</div>
+                <div className="text-text-default mb-5 text-2xl font-semibold tracking-tight md:text-3xl">Edit Fee Group</div>
 
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-col gap-2">
@@ -182,7 +182,7 @@ export const EditFeeGroup = () => {
                       value={values.name}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      className="bg-bg-input-soft! text-text-default rounded-md border-none p-2"
+                      className="bg-bg-input-soft! text-text-default h-10 rounded-xl border-none p-2"
                       placeholder="Input Fee Name"
                     />
                     {touched.name && errors.name && <span className="text-text-destructive text-xs">{errors.name}</span>}
@@ -195,7 +195,7 @@ export const EditFeeGroup = () => {
                         value={values.description}
                         onChange={handleChange}
                         onBlur={handleBlur}
-                        className="bg-bg-input-soft! text-text-default rounded-md border-none p-2"
+                        className="bg-bg-input-soft! text-text-default h-10 rounded-xl border-none p-2"
                         placeholder="Input Description"
                       />
                     </div>
@@ -208,7 +208,7 @@ export const EditFeeGroup = () => {
                         value={values.branchId ? String(values.branchId) : ""}
                         onValueChange={value => setFieldValue("branchId", Number(value))}
                       >
-                        <SelectTrigger className="bg-bg-input-soft! h-8! w-full rounded-md border-none">
+                        <SelectTrigger className="bg-bg-input-soft! h-10! w-full rounded-xl border-none">
                           <SelectValue placeholder="Select Branch">
                             <span className="text-text-default text-sm font-medium">
                               {branchList.find(b => b.id === values.branchId)?.name ?? "Select Branch"}
@@ -229,7 +229,7 @@ export const EditFeeGroup = () => {
                     <div className="flex w-full flex-col gap-2">
                       <Label className="text-text-default text-sm font-medium">Session</Label>
                       <Select value={sessionId ? String(sessionId) : ""} onValueChange={value => setFieldValue("sessionId", Number(value))}>
-                        <SelectTrigger className="bg-bg-input-soft! h-8! w-full rounded-md border-none">
+                        <SelectTrigger className="bg-bg-input-soft! h-10! w-full rounded-xl border-none">
                           <SelectValue placeholder="Select session">
                             <span className="text-text-muted text-sm font-normal">{sessionName || "Select session"}</span>
                           </SelectValue>
@@ -248,7 +248,7 @@ export const EditFeeGroup = () => {
                     <div className="flex w-full flex-col gap-2">
                       <Label className="text-text-default text-sm font-medium">Term</Label>
                       <Select value={values.term} onValueChange={value => setFieldValue("term", value as FeeTermType)}>
-                        <SelectTrigger className="bg-bg-input-soft! h-8! w-full rounded-md border-none">
+                        <SelectTrigger className="bg-bg-input-soft! h-10! w-full rounded-xl border-none">
                           <SelectValue placeholder="Select term">
                             <span className="text-text-muted text-sm font-normal capitalize">
                               {values.term ? values.term.toLowerCase() : "Select term"}
@@ -297,7 +297,7 @@ export const EditFeeGroup = () => {
                   {itemsError && <span className="text-text-destructive mt-2 block text-xs">{itemsError}</span>}
                 </div>
 
-                <div className="border-border-darker mb-8 hidden w-full overflow-hidden rounded-md border md:block">
+                <div className="border-border-default mb-8 hidden w-full overflow-hidden rounded-xl border md:block">
                   <Table className="w-full rounded-md">
                     <TableHeader className="bg-bg-input-soft text-text-muted text-xs font-medium">
                       <TableRow className="border-border-default flex h-10 w-full flex-row gap-2 border-b py-3">
@@ -407,16 +407,12 @@ export const EditFeeGroup = () => {
                   <Button
                     type="button"
                     onClick={() => router.push(`/staff/fees/fee-group/${id}`)}
-                    className="bg-bg-state-soft! hover:bg-bg-state-soft-hover! text-text-subtle h-7! rounded-md"
+                    className="bg-bg-default! border-border-default text-text-default! hover:bg-bg-state-secondary-hover! h-10! rounded-xl border px-4 text-sm"
                   >
                     Cancel
                   </Button>
 
-                  <Button
-                    type="submit"
-                    disabled={isPending}
-                    className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-7! rounded-md"
-                  >
+                  <Button type="submit" disabled={isPending} className="h-10! rounded-xl bg-[#FFB8E8] px-5 text-[#1c1b29] hover:bg-[#ffa6e2]!">
                     {isPending ? "Saving..." : "Save Changes"}
                   </Button>
                 </div>

@@ -69,7 +69,7 @@ export const BatchInstancesTable = ({ armId, batchId, instances }: Props) => {
                 <Button
                   variant="outline"
                   onClick={() => router.push(`/staff/daily-diary/${armId}/report/${batchId}/${instance.reportId}`)}
-                  className="border-border-darker text-text-default bg-bg-card h-7 w-fit rounded-md px-2.5 text-xs"
+                  className="border-border-darker text-text-default bg-bg-card h-9 w-fit rounded-xl px-2.5 text-xs"
                 >
                   View
                 </Button>
@@ -90,7 +90,7 @@ export const BatchInstancesTable = ({ armId, batchId, instances }: Props) => {
                   <Button
                     variant="outline"
                     onClick={() => router.push(`/staff/daily-diary/${armId}/report/${batchId}/${instance.reportId}`)}
-                    className="border-border-darker text-text-default bg-bg-card h-7 w-fit rounded-md px-2.5 text-xs"
+                    className="border-border-darker text-text-default bg-bg-card h-9 w-fit rounded-xl px-2.5 text-xs"
                   >
                     View
                   </Button>

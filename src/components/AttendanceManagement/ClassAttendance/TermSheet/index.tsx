@@ -1,6 +1,7 @@
 "use client";
 import { StudentTermAttendance, Term } from "@/api/types";
-import { BackButton } from "@/components/BackButton";
+import { PastelCard, PastelCards } from "@/components/PastelCard";
+import { CalendarCheck, ChartColumn, CircleAlert, Users } from "lucide-react";
 import { DataTable } from "@/components/DataTable";
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,12 +43,12 @@ export const TermSheet = () => {
     }
   }, [data]);
 
+  const termRows: StudentTermAttendance[] = data?.data ?? [];
+  const averageAttendance = termRows.length ? termRows.reduce((sum, s) => sum + s.attendancePercentage, 0) / termRows.length : 0;
+  const belowThreshold = termRows.filter(s => s.attendancePercentage < 75).length;
+
   return (
     <ClassAttendanceWrapper armId={Number(armId)} isLoading={isPending}>
-      <div className="px-4 pt-3 md:hidden">
-        <BackButton />
-      </div>
-
       {isError && (
         <div className="flex h-80 items-center justify-center pt-15">
           <ErrorComponent
@@ -74,6 +75,15 @@ export const TermSheet = () => {
           />
         )}
       </div>
+
+      {!isPending && !isError && data.data.length > 0 && (
+        <PastelCards className="mt-4 px-4 md:px-8">
+          <PastelCard tone="pink" title="Students" icon={<Users />} value={data.data.length} footer="In this class" />
+          <PastelCard tone="yellow" title="Average attendance" icon={<ChartColumn />} value={`${averageAttendance.toFixed(0)}%`} footer="This term" />
+          <PastelCard tone="blue" title="Sessions recorded" icon={<CalendarCheck />} value={data.data[0].totalSessions} footer="So far this term" />
+          <PastelCard tone="lilac" title="Below 75%" icon={<CircleAlert />} value={belowThreshold} footer="Students to follow up" />
+        </PastelCards>
+      )}
 
       {!isPending && !isError && data.data.length === 0 && (
         <div className="flex h-80 items-center justify-center">

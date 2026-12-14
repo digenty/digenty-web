@@ -3,7 +3,7 @@
 import { AlertFill, IndeterminateCircleFill, Store3 } from "@digenty/icons";
 import React, { useMemo, useState } from "react";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
-import { OverviewCard } from "../OverviewCard";
+import { PastelCard } from "../PastelCard";
 import { StockHeader } from "./StockHeader";
 import { StockOverviewTable } from "./StockOverviewTable";
 import { StocksSearchAndFilter } from "./StocksSearchAndFilter";
@@ -50,54 +50,50 @@ export const StockMain = () => {
     <div className="flex flex-col gap-6 p-4 md:p-8">
       <StockHeader branchId={effectiveBranchId} setBranchId={setBranchId} isBranchRestricted={isBranchRestricted} userBranchIds={userBranchIds} />
 
-      <div className="grid w-full grid-cols-2 gap-3 lg:grid-cols-3">
+      <div className="grid w-full grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
         <div>
-          <OverviewCard
+          <PastelCard
+            tone="blue"
             title="Total Items"
-            Icon={() => (
-              <div className="bg-bg-basic-rose-subtle border-bg-basic-rose-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-                <Store3 fill="var(--color-icon-default)" />
-              </div>
-            )}
+            icon={<Store3 fill="var(--color-icon-default)" />}
             value={String(inStockCount + lowStockCount + outOfStockCount)}
+            footer={`${inStockCount} in stock`}
           />
         </div>
 
         <div>
-          <OverviewCard
+          <PastelCard
+            tone="yellow"
             title="Low Stock Items"
-            Icon={() => (
-              <div className="bg-bg-basic-pink-subtle border-bg-basic-pink-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-                <AlertFill fill="var(--color-icon-default)" />
-              </div>
-            )}
+            icon={<AlertFill fill="var(--color-icon-default)" />}
             value={String(lowStockCount)}
+            footer="Below reorder level"
           />
         </div>
 
         <div className="col-span-2 lg:col-span-1">
-          <OverviewCard
+          <PastelCard
+            tone="pink"
             title="Out of Stock Items"
-            Icon={() => (
-              <div className="bg-bg-basic-fuchsia-subtle border-bg-basic-fuchsia-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-                <IndeterminateCircleFill fill="var(--color-icon-default)" />
-              </div>
-            )}
+            footer="Needs restocking"
+            icon={<IndeterminateCircleFill fill="var(--color-icon-default)" />}
             value={String(outOfStockCount)}
           />
         </div>
       </div>
 
-      <StocksSearchAndFilter
-        search={search}
-        setSearch={setSearch}
-        statusFilter={statusFilter}
-        setStatusFilter={setStatusFilter}
-        categoryFilter={categoryFilter}
-        setCategoryFilter={setCategoryFilter}
-      />
+      <div className="border-border-default bg-bg-default shadow-light space-y-4 rounded-2xl border p-4 md:p-5">
+        <StocksSearchAndFilter
+          search={search}
+          setSearch={setSearch}
+          statusFilter={statusFilter}
+          setStatusFilter={setStatusFilter}
+          categoryFilter={categoryFilter}
+          setCategoryFilter={setCategoryFilter}
+        />
 
-      <StockOverviewTable branchId={effectiveBranchId} search={search} statusFilter={statusFilter} categoryFilter={categoryFilter} />
+        <StockOverviewTable branchId={effectiveBranchId} search={search} statusFilter={statusFilter} categoryFilter={categoryFilter} />
+      </div>
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import { formatPersonName } from "@/lib/utils";
 import { DeleteBin, Edit, UserMinus } from "@digenty/icons";
 import { Student } from "@/api/types";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
@@ -21,9 +22,7 @@ export const MobileCard = ({ student }: { student: Student }) => {
       <div className="border-border-default flex h-9.5 items-center justify-between border-b px-3">
         <div className="flex gap-2">
           <Avatar className="size-5" url={student.image ?? ""} />
-          <p className="text-text-default">
-            {student.firstName} {student.lastName}
-          </p>
+          <p className="text-text-default">{formatPersonName(`${student.firstName} ${student.lastName}`)}</p>
         </div>
 
         <Button
@@ -69,7 +68,7 @@ export const MobileCard = ({ student }: { student: Student }) => {
                   <UserMinus fill="var(--color-icon-default-muted)" className="size-4" />
                   <span>Withdraw Student</span>
                 </Button>
-                {/* <Button
+                <Button
                   onClick={evt => {
                     evt.stopPropagation();
                     setOpenDelete(true);
@@ -79,7 +78,7 @@ export const MobileCard = ({ student }: { student: Student }) => {
                 >
                   <DeleteBin fill="var(--color-icon-destructive)" className="size-4" />
                   <span className="text-icon-destructive">Delete Student Profile</span>
-                </Button> */}
+                </Button>
               </PermissionCheck>
             </div>
           </MobileDrawer>

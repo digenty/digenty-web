@@ -32,7 +32,7 @@ export const NewInvoiceHeader = ({ openPreview, onPreviewToggle, onSendInvoice, 
     <Button
       onClick={onSaveDraft}
       disabled={isDraftPending}
-      className="bg-bg-state-secondary text-text-default border-border-darker flex h-8 w-1/2 items-center gap-1 border px-2.5 py-1.5 text-sm font-medium md:w-34"
+      className="bg-bg-default text-text-default border-border-default flex h-10 w-1/2 items-center gap-1.5 rounded-xl border px-4 text-sm font-medium md:w-36"
     >
       {isDraftPending ? <Spinner className="size-4" /> : <Save fill="var(--color-icon-default-muted)" />}
       Save as Draft
@@ -45,8 +45,8 @@ export const NewInvoiceHeader = ({ openPreview, onPreviewToggle, onSendInvoice, 
         <BackButton />
       </div>
 
-      <div className="bg-bg-card-subtle border-border-default flex justify-between gap-3 border-b px-4 py-3 md:flex-row md:px-8">
-        <div className="text-text-default text-xl font-semibold">New Invoice</div>
+      <div className="border-border-default flex items-center justify-between gap-3 px-4 py-3 md:flex-row md:px-8">
+        <div className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">New Invoice</div>
 
         <Badge className="text-text-subtle bg-bg-badge-default block h-6 rounded-sm p-1 md:hidden">
           {current}/{total}
@@ -54,7 +54,7 @@ export const NewInvoiceHeader = ({ openPreview, onPreviewToggle, onSendInvoice, 
         <div className="hidden gap-1 md:flex md:justify-between">
           <Button
             onClick={() => onPreviewToggle(!openPreview)}
-            className="bg-bg-state-secondary text-text-default border-border-darker flex h-8 w-1/2 items-center gap-1 border px-2.5 py-1.5 text-sm font-medium md:w-fit"
+            className="bg-bg-default text-text-default border-border-default flex h-10 w-1/2 items-center gap-1.5 rounded-xl border px-4 text-sm font-medium md:w-fit"
           >
             {!openPreview ? (
               <>
@@ -70,9 +70,9 @@ export const NewInvoiceHeader = ({ openPreview, onPreviewToggle, onSendInvoice, 
           <Button
             onClick={onSendInvoice}
             disabled={isPending}
-            className="bg-bg-state-primary hover:bg-bg-state-primary/90! border-border-darker text-text-white-default hidden h-8 items-center gap-1 px-2.5 py-1.5 text-sm font-medium md:flex"
+            className="hidden h-10 items-center gap-1.5 rounded-xl bg-[#FFB8E8] px-4 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]! md:flex"
           >
-            {isPending ? <Spinner className="text-text-white-default size-4" /> : <SendPlane fill="var(--color-icon-white-default)" />}
+            {isPending ? <Spinner className="size-4" /> : <SendPlane fill="#1c1b29" />}
             Send Invoice
           </Button>
         </div>
@@ -81,7 +81,7 @@ export const NewInvoiceHeader = ({ openPreview, onPreviewToggle, onSendInvoice, 
         {draftButton}
         <Button
           onClick={() => onPreviewToggle(!openPreview)}
-          className="bg-bg-state-secondary text-text-default border-border-darker flex h-8 w-1/2 items-center gap-1 border px-2.5 py-1.5 text-sm font-medium md:w-fit"
+          className="bg-bg-default text-text-default border-border-default flex h-10 w-1/2 items-center gap-1.5 rounded-xl border px-4 text-sm font-medium md:w-fit"
         >
           {!openPreview ? (
             <>

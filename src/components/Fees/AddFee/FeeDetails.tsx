@@ -25,7 +25,7 @@ const FeeDetails = () => {
           value={values.name}
           onChange={handleChange}
           onBlur={handleBlur}
-          className="bg-bg-input-soft! text-text-default rounded-md border-none"
+          className="bg-bg-input-soft! text-text-default h-10 rounded-xl border-none"
           placeholder="Input Fee Name"
         />
         {touched.name && errors.name && <span className="text-text-destructive text-xs">{errors.name}</span>}
@@ -44,7 +44,7 @@ const FeeDetails = () => {
         <div className="w-full">
           <Select value={sessionId ? String(sessionId) : ""} onValueChange={value => setFieldValue("sessionId", Number(value))}>
             <Label className="text-text-default mb-2 text-sm font-medium">Session</Label>
-            <SelectTrigger className="bg-bg-input-soft! h-8! w-full rounded-md border-none">
+            <SelectTrigger className="bg-bg-input-soft! h-10! w-full rounded-xl border-none">
               <SelectValue placeholder="Select session">
                 <span className="text-text-muted text-sm font-normal">{sessionName || "Select session"}</span>
               </SelectValue>
@@ -63,7 +63,7 @@ const FeeDetails = () => {
         <div className="w-full">
           <Select value={values.term} onValueChange={value => setFieldValue("term", value as FeeTermType)}>
             <Label className="text-text-default mb-2 text-sm font-medium">Term</Label>
-            <SelectTrigger className="bg-bg-input-soft! h-8! w-full rounded-md border-none">
+            <SelectTrigger className="bg-bg-input-soft! h-10! w-full rounded-xl border-none">
               <SelectValue placeholder="Select term">
                 <span className="text-text-muted text-sm font-normal capitalize">{values.term ? values.term.toLowerCase() : "Select term"}</span>
               </SelectValue>

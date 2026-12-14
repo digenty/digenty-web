@@ -27,6 +27,7 @@ import {
   getDuplicateMatches,
   getExistingStudent,
   isDuplicateAdmissionNumberError,
+  isExactDuplicateStudentError,
   isPossibleDuplicateStudentError,
   StudentMatch,
   studentPath,
@@ -161,7 +162,10 @@ export const AddStudent = () => {
           applyConflictFieldError(error, formik.setFieldError);
           toast({
             title: "Could not add student",
-            description: getApiErrorReason(error),
+            // An exact copy can't be overridden: if it really is a different child, one detail must differ.
+            description: isExactDuplicateStudentError(error)
+              ? `${getApiErrorReason(error)}. Search the student list for the existing record. If this is a different child, change a detail such as the first or middle name.`
+              : getApiErrorReason(error),
             type: "error",
           });
         },

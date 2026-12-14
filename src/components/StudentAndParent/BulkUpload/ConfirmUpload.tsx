@@ -1,6 +1,6 @@
 import { AlertFill, Bill, CheckboxCircleFill, Download2 } from "@digenty/icons";
 
-import { OverviewCard } from "@/components/OverviewCard";
+import { PastelCard } from "@/components/PastelCard";
 import { Button } from "@/components/ui/button";
 import { ValidationError } from "./CSVUpload";
 
@@ -41,33 +41,24 @@ export const ConfirmUpload = ({
       </div>
 
       <div className="grid w-full gap-3 sm:grid-cols-3">
-        <OverviewCard
+        <PastelCard
+          tone="pink"
           title="Total Records"
-          Icon={() => (
-            <div className="bg-bg-basic-teal-subtle border-bg-basic-teal-accent flex w-6 items-center justify-center rounded-xs border p-1">
-              <Bill fill="var(--color-icon-default)" className="size-2.5" />
-            </div>
-          )}
+          icon={<Bill fill="var(--color-icon-default)" className="size-2.5" />}
           value={totalRows.toString()}
         />
 
-        <OverviewCard
+        <PastelCard
+          tone="yellow"
           title="Valid Records"
-          Icon={() => (
-            <div className="bg-bg-basic-green-subtle border-bg-basic-green-accent flex w-6 items-center justify-center rounded-xs border p-1">
-              <CheckboxCircleFill fill="var(--color-icon-default)" className="size-2.5" />
-            </div>
-          )}
+          icon={<CheckboxCircleFill fill="var(--color-icon-default)" className="size-2.5" />}
           value={validCount.toString()}
         />
 
-        <OverviewCard
+        <PastelCard
+          tone="blue"
           title="Invalid Records"
-          Icon={() => (
-            <div className="bg-bg-basic-red-subtle border-bg-basic-red-accent flex w-6 items-center justify-center rounded-xs border p-1">
-              <AlertFill fill="var(--color-icon-default)" className="size-2.5" />
-            </div>
-          )}
+          icon={<AlertFill fill="var(--color-icon-default)" className="size-2.5" />}
           value={invalidRecords.toString()}
           className="col-span-2 sm:col-span-1"
         />

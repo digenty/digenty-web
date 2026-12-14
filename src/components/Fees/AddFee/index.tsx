@@ -67,9 +67,10 @@ export const AddFee = () => {
           <div className="px-4 pt-3 md:hidden">
             <BackLink href="/staff/fees" />
           </div>
-          <div className="bg-bg-card-subtle border-border-default flex w-full items-center justify-between border-b p-3">
-            <div className="text-text-default text-md mx-auto flex w-full font-semibold md:block md:max-w-150 md:items-center md:justify-center">
-              Add Fees
+          <div className="flex w-full items-center justify-between p-3 md:px-8 md:pt-6">
+            <div className="mx-auto flex w-full flex-col md:max-w-150">
+              <p className="text-text-muted text-xs">Fees / Class Fees / Add fees</p>
+              <div className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">Add Fees</div>
             </div>
             <Badge className="text-text-subtle bg-bg-badge-default border-border-default block h-6 rounded-sm border p-1 md:hidden">
               {current}/{total}
@@ -77,19 +78,19 @@ export const AddFee = () => {
           </div>
 
           <div className="mx-auto my-4 hidden w-full md:block md:max-w-150">
-            <div className="mx-3 mb-20 hidden flex-col gap-6 md:mx-0 md:flex">
+            <div className="border-border-default bg-bg-default shadow-light mx-3 mb-24 hidden flex-col gap-6 rounded-2xl border p-6 md:mx-0 md:flex">
               <FeeDetails />
               <FeeBranch />
               <FeesClassApplyTo />
               <FeeAmount />
             </div>
 
-            <div className="border-border-default bg-bg-default fixed bottom-0 w-full max-w-150 border-t py-3 pr-8 pl-4 md:px-0">
+            <div className="border-border-default bg-bg-default fixed bottom-0 w-full max-w-150 rounded-t-2xl border-t px-4 py-3">
               <div className="flex justify-between">
                 <Button
                   type="button"
                   onClick={() => router.push("/staff/fees")}
-                  className="bg-bg-state-soft! text-text-subtle! hover:bg-bg-state-soft-hover! h-7! text-sm"
+                  className="bg-bg-default! border-border-default text-text-default! h-10! rounded-xl border px-4 text-sm"
                 >
                   Cancel
                 </Button>
@@ -101,15 +102,11 @@ export const AddFee = () => {
                       addAnotherRef.current = true;
                       formik.handleSubmit();
                     }}
-                    className="bg-bg-state-soft! text-text-subtle! hover:bg-bg-state-soft-hover! h-7! w-39! text-sm"
+                    className="bg-bg-default! border-border-default text-text-default! h-10! rounded-xl border px-4 text-sm"
                   >
                     Save & Add Another
                   </Button>
-                  <Button
-                    type="submit"
-                    disabled={isPending}
-                    className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default h-7! w-19!"
-                  >
+                  <Button type="submit" disabled={isPending} className="h-10! rounded-xl bg-[#FFB8E8]! px-5 text-[#1c1b29] hover:bg-[#ffa6e2]!">
                     {isPending ? "Saving..." : "Add Fee"}
                   </Button>
                 </div>
@@ -151,17 +148,13 @@ export const AddFee = () => {
                 {stepIndex < FEES_STEPS.length - 1 ? (
                   <Button
                     type="button"
-                    className="text-text-white-default bg-bg-state-primary! h-8! border-none px-2.5! py-1.5 text-sm"
+                    className="h-10! rounded-xl border-none bg-[#FFB8E8]! px-4! text-sm text-[#1c1b29]"
                     onClick={() => goToStep(FEES_STEPS[stepIndex + 1].key)}
                   >
                     Next
                   </Button>
                 ) : (
-                  <Button
-                    type="submit"
-                    disabled={isPending}
-                    className="text-text-white-default bg-bg-state-primary! h-8! border-none px-2.5! py-1.5 text-sm"
-                  >
+                  <Button type="submit" disabled={isPending} className="h-10! rounded-xl border-none bg-[#FFB8E8]! px-4! text-sm text-[#1c1b29]">
                     {isPending ? "Saving..." : "Add Fee"}
                   </Button>
                 )}

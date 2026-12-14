@@ -22,7 +22,7 @@ export const CampaignFormFields = ({ formik, onEditSchedule, onCancelSchedule }:
   const scheduled = Boolean(formik.values.scheduledDate && formik.values.scheduledTime);
 
   return (
-    <div className="border-border-default bg-bg-card flex w-full flex-col gap-5 rounded-md border p-4 md:p-6">
+    <div className="border-border-default bg-bg-default shadow-light flex w-full flex-col gap-5 rounded-2xl border p-4 md:p-6">
       {scheduled && formik.values.scheduledDate && formik.values.scheduledTime && (
         <CampaignScheduleCard
           date={formik.values.scheduledDate}
@@ -40,7 +40,7 @@ export const CampaignFormFields = ({ formik, onEditSchedule, onCancelSchedule }:
           value={formik.values.title}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
-          className="bg-bg-input-soft! text-text-default h-9 rounded-md border-none text-sm"
+          className="bg-bg-input-soft! text-text-default h-10 rounded-xl border-none text-sm"
         />
         {formik.touched.title && formik.errors.title && <p className="text-text-destructive text-xs">{formik.errors.title}</p>}
       </div>
@@ -48,7 +48,7 @@ export const CampaignFormFields = ({ formik, onEditSchedule, onCancelSchedule }:
       <div className="flex flex-col gap-2">
         <Label className="text-text-default text-sm font-medium">Communication Channel</Label>
         <Select value={formik.values.channel} onValueChange={value => formik.setFieldValue("channel", value)}>
-          <SelectTrigger className="bg-bg-input-soft! text-text-default h-9! w-full rounded-md border-none px-3 text-sm font-normal!">
+          <SelectTrigger className="bg-bg-input-soft! text-text-default h-10! w-full rounded-xl border-none px-3 text-sm font-normal!">
             <SelectValue placeholder="Select Channel" />
           </SelectTrigger>
           <SelectContent className="bg-bg-card border-border-default">

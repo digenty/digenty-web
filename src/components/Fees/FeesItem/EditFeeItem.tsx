@@ -116,7 +116,7 @@ export const EditFeeItem = () => {
         </div>
         <Skeleton className="bg-bg-input-soft h-8 w-56" />
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="bg-bg-input-soft h-12 w-full rounded-md" />
+          <Skeleton key={i} className="bg-bg-input-soft h-12 w-full rounded-xl" />
         ))}
       </div>
     );
@@ -180,11 +180,14 @@ export const EditFeeItem = () => {
 
         return (
           <Form className="flex flex-col items-center p-4 pb-24 md:p-8">
-            <div className="flex w-full max-w-225 flex-col gap-6">
+            <div className="border-border-default bg-bg-default shadow-light flex w-full max-w-225 flex-col gap-6 rounded-2xl border p-5 md:p-8">
               <div className="md:hidden">
                 <BackLink href={`/staff/fees/fee-item/${id}`} />
               </div>
-              <div className="text-text-default text-lg font-semibold">Edit Fee Item</div>
+              <div>
+                <p className="text-text-muted text-xs">Fees / Fee Items / Edit</p>
+                <div className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">Edit Fee Item</div>
+              </div>
 
               {locked && (
                 <div className="border-border-destructive bg-bg-basic-red-subtle flex items-start gap-2 rounded-md border p-3">
@@ -203,7 +206,7 @@ export const EditFeeItem = () => {
                   value={values.name}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  className="bg-bg-input-soft! text-text-default rounded-md border-none"
+                  className="bg-bg-input-soft! text-text-default h-10 rounded-xl border-none"
                   placeholder="Input Fee Name"
                 />
                 {touched.name && errors.name && <span className="text-text-destructive text-xs">{errors.name}</span>}
@@ -260,7 +263,7 @@ export const EditFeeItem = () => {
                     onChange={handleChange}
                     onBlur={handleBlur}
                     disabled={locked}
-                    className="bg-bg-input-soft! text-text-default w-full border-none"
+                    className="bg-bg-input-soft! text-text-default h-10 w-full rounded-xl border-none"
                     placeholder="₦0.00"
                   />
                   {touched.amount && errors.amount && <span className="text-text-destructive text-xs">{String(errors.amount)}</span>}
@@ -318,15 +321,11 @@ export const EditFeeItem = () => {
                 <Button
                   type="button"
                   onClick={() => router.push(`/staff/fees/fee-item/${id}`)}
-                  className="bg-bg-state-soft! hover:bg-bg-state-soft-hover! text-text-subtle h-7! rounded-md"
+                  className="bg-bg-default! border-border-default text-text-default h-10! rounded-xl border px-4"
                 >
                   Cancel
                 </Button>
-                <Button
-                  type="submit"
-                  disabled={isPending}
-                  className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-7! rounded-md"
-                >
+                <Button type="submit" disabled={isPending} className="h-10! rounded-xl bg-[#FFB8E8] px-5 text-[#1c1b29] hover:bg-[#ffa6e2]!">
                   {isPending ? "Saving..." : "Save Changes"}
                 </Button>
               </div>

@@ -58,7 +58,7 @@ export const AcknowledgementTable = ({ reportId }: { reportId: number }) => {
       {isPending ? (
         <div className="border-border-default flex flex-col gap-2 border-t p-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <Skeleton key={index} className="bg-bg-input-soft h-10 w-full rounded-md" />
+            <Skeleton key={index} className="bg-bg-input-soft h-10 w-full rounded-2xl" />
           ))}
         </div>
       ) : isError ? (

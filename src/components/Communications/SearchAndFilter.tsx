@@ -67,7 +67,7 @@ export const SearchAndFilter = ({ search, onSearchChange, status, onStatusChange
     <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-0">
       <div className="flex items-center gap-1">
         <SearchInput
-          className="border-border-default rounded-md border text-sm"
+          className="border-border-default bg-bg-default! h-10 rounded-xl border text-sm"
           value={search}
           onChange={e => onSearchChange(e.target.value)}
           placeholder="Search campaigns"
@@ -128,9 +128,9 @@ export const SearchAndFilter = ({ search, onSearchChange, status, onStatusChange
         <PermissionCheck permissionUtility={canManageCommunication}>
           <Button
             onClick={() => router.push("/staff/communications/new")}
-            className="bg-bg-state-primary hover:bg-bg-state-primary/90! text-text-white-default flex h-8 items-center gap-1 rounded-md px-3"
+            className="flex h-10 items-center gap-1 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!"
           >
-            <Plus className="text-texticon-white-default size-4" />
+            <Plus fill="#1c1b29" className="size-4" />
             New Campaign
           </Button>
         </PermissionCheck>

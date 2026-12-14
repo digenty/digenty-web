@@ -25,7 +25,7 @@ export default function Subject({ subjectName, classes, subjectId }: SubjectProp
     <div className="">
       {openRequest && <RequestEdit open={openRequest} onOpenChange={setOpenRequest} classId={classId} armId={armId} subjectId={subjectId} />}
 
-      <div className="border-border-default bg-bg-default shadow-light w-full overflow-hidden rounded-xl border">
+      <div className="border-border-default bg-bg-default shadow-light w-full overflow-hidden rounded-2xl border">
         <div className="bg-bg-muted border-border-default flex items-center justify-between gap-2 border-b px-4 py-3 md:px-6">
           <h2 className="text-text-default text-md truncate font-semibold">{subjectName}</h2>
           <span className="text-text-muted shrink-0 text-xs font-medium">
@@ -57,7 +57,7 @@ export default function Subject({ subjectName, classes, subjectId }: SubjectProp
                             `/staff/classes-and-subjects/subjects/${subjectId}/classes/${cl.classId}/arms/${cl.armId}/add-score?classArmName=${cl.classArmName.replaceAll(" ", "-")}&subjectName=${subjectName}`,
                           )
                         }
-                        className="bg-bg-state-primary hover:bg-bg-state-primary/90! text-text-white-default h-7 w-24 rounded-md px-2 py-1"
+                        className="h-8 w-24 rounded-xl bg-[#FFB8E8] px-2 py-1 text-[#1c1b29] hover:bg-[#ffa6e2]!"
                       >
                         Enter Score
                       </Button>

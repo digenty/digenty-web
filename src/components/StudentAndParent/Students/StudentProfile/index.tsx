@@ -1,4 +1,7 @@
 "use client";
+import { formatPersonName, getYearDifference } from "@/lib/utils";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 import { DeleteBin, Edit, UserMinus, WarningIcon } from "@digenty/icons";
 import { useEffect, useState } from "react";
@@ -24,6 +27,13 @@ import StatusBadge from "@/components/StatusBadge";
 import { Tooltip } from "@/components/Tooltip";
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
 import { getErrorStateProps, getApiErrorReason } from "@/lib/apiError";
+
+const ProfileTile = ({ label, value, tone, capitalize }: { label: string; value: string; tone: string; capitalize?: boolean }) => (
+  <div className={`${tone} min-w-0 rounded-2xl px-4 py-3 text-[#1c1b29]`}>
+    <p className="text-xs">{label}</p>
+    <p className={`mt-1 truncate text-lg font-semibold ${capitalize ? "capitalize" : ""}`}>{value}</p>
+  </div>
+);
 
 export const StudentProfile = () => {
   const pathname = usePathname();
@@ -130,66 +140,88 @@ export const StudentProfile = () => {
 
   return (
     <div className="base:px-20.5 mb-5 px-4 py-4">
-      <div className="mb-4 md:hidden">
-        <BackLink href="/staff/student-and-parent-record?tab=Students" />
-      </div>
+      <Link
+        href="/staff/student-and-parent-record?tab=Students"
+        className="text-text-muted hover:text-text-default flex w-fit items-center gap-1 text-sm"
+      >
+        <ArrowLeft className="size-3.5" /> Student Records
+      </Link>
       <div>
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-0">
-          <div className="flex items-center gap-3.5">
-            <Avatar className="size-12 md:size-26.5" url={student.image ?? ""} />
-            <div>
-              <div className="text-text-default flex items-center gap-2 text-lg font-semibold md:font-bold">
-                <span>
-                  {student.firstName} {student.lastName}
-                </span>
-                {student.tags.slice(0, 2).map((tag, index) => tag && <StatusBadge key={`${tag}-${index}`} status={tag} />)}
-              </div>
-              <p className="text-text-subtle text-sm font-normal">
-                {student.class} {student.arm}
-              </p>
-              <div className="text-text-subtle text-sm font-normal">{student.admissionNumber ?? "--"}</div>
-            </div>
-          </div>
+        <div className="mt-1 mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <h2 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">Student Profile</h2>
 
-          <div className="border-border-default md:p-none flex items-center gap-1 border-t pt-3 md:border-none">
-            <Tooltip
-              description="Withdraw Student"
-              side="top"
-              Trigger={
-                <Button
-                  onClick={() => {
-                    setStudentIdsToWithdraw([student.id]);
-                    setOpenWithdraw(true);
-                  }}
-                  className="bg-bg-state-secondary border-border-darker text-text-default size-9! rounded-md border text-sm"
-                >
-                  {withdrawing ? <Spinner /> : <UserMinus fill="var(--color-icon-default-subtle)" className="size-4" />}
-                </Button>
-              }
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              onClick={() => {
+                setStudentIdsToWithdraw([student.id]);
+                setOpenWithdraw(true);
+              }}
+              className="bg-bg-state-secondary border-border-darker text-text-default h-10 gap-2 rounded-xl border px-4 text-sm font-medium"
+            >
+              {withdrawing ? <Spinner /> : <UserMinus fill="var(--color-icon-default-subtle)" className="size-4" />}
+              Withdraw
+            </Button>
 
-            {/* <Tooltip
-              description="Delete Student"
-              side="top"
-              Trigger={
-                <Button
-                  onClick={() => {
-                    setStudentIdsToDelete([student.id]);
-                    setOpenDelete(true);
-                  }}
-                  className="bg-bg-state-secondary border-border-darker text-text-default size-9! rounded-md border text-sm"
-                >
-                  {deleting ? <Spinner /> : <DeleteBin fill="var(--color-icon-default-subtle)" className="size-4" />}
-                </Button>
-              }
-            /> */}
+            <Button
+              onClick={() => {
+                setStudentIdsToDelete([student.id]);
+                setOpenDelete(true);
+              }}
+              className="bg-bg-state-secondary border-border-darker text-text-destructive h-10 gap-2 rounded-xl border px-4 text-sm font-medium"
+            >
+              {deleting ? <Spinner /> : <DeleteBin fill="var(--color-icon-destructive)" className="size-4" />}
+              Delete
+            </Button>
 
             <Button
               onClick={() => router.push(`/staff/student-and-parent-record/students/${student.id}/edit`)}
-              className="bg-bg-state-secondary border-border-darker text-text-default rounded-md border text-sm"
+              className="h-10 gap-2 rounded-xl bg-[#FFB8E8] px-4 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
             >
-              <Edit fill="var(--color-icon-default-subtle)" className="size-4" /> Edit Student Information
+              <Edit fill="#1c1b29" className="size-4" /> Edit profile
             </Button>
+          </div>
+        </div>
+
+        {/* Identity card */}
+        <div className="border-border-default bg-bg-default shadow-light mb-6 flex flex-col gap-5 rounded-2xl border p-5 md:p-6 lg:flex-row lg:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-4 md:gap-5">
+            {student.image ? (
+              <Avatar className="size-16 md:size-24" url={student.image} />
+            ) : (
+              <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-[#FFD9F2] text-xl font-semibold text-[#9b1c6e] md:size-24 md:text-3xl">
+                {`${student.firstName?.[0] ?? ""}${student.lastName?.[0] ?? ""}`.toUpperCase()}
+              </span>
+            )}
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-text-default text-xl font-semibold md:text-2xl">
+                  {formatPersonName(`${student.firstName} ${student.lastName}`)}
+                </h3>
+                <StatusBadge status={student.studentStatus} />
+                {student.class && (
+                  <span className="bg-bg-basic-blue-subtle text-bg-basic-blue-strong rounded-full px-2.5 py-0.5 text-xs font-medium">
+                    {student.class} {student.arm}
+                  </span>
+                )}
+                {student.tags.slice(0, 2).map((tag, index) => tag && <StatusBadge key={`${tag}-${index}`} status={tag} />)}
+              </div>
+              <p className="text-text-muted mt-1 text-sm">
+                {student.admissionNumber ?? "--"}
+                {student.branch ? ` · ${student.branch}` : ""}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 lg:w-135 lg:grid-cols-4">
+            <ProfileTile tone="bg-[#FFE4F5]" label="Age" value={student.dateOfBirth ? `${getYearDifference(student.dateOfBirth)} yrs` : "--"} />
+            <ProfileTile tone="bg-[#FFF3C9]" label="Gender" value={student.gender ? student.gender.toLowerCase() : "--"} capitalize />
+            <ProfileTile
+              tone="bg-[#E1ECFF]"
+              label="Boarding"
+              value={student.boardingStatus ? student.boardingStatus.toLowerCase() : "--"}
+              capitalize
+            />
+            <ProfileTile tone="bg-[#EBE3FF]" label="Joined" value={student.joinedSchoolSession || "--"} />
           </div>
         </div>
 
@@ -258,25 +290,6 @@ export const StudentProfile = () => {
             </div>
           </div>
         </Modal>
-      </div>
-
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <div className="itmes-center border-border-default flex items-center gap-2 border-b pb-4 md:border-none md:p-0">
-          <p className="text-text-subtle text-sm font-medium">Status:</p> <StatusBadge status={student.studentStatus} />
-        </div>
-        <div>
-          {/* <div className="flex items-center gap-2">
-            <p className="text-text-subtle text-sm font-medium">Linked Parents:</p>
-            <div className="bg-bg-state-secondary border-border-default shadow-light text-text-default flex h-6 items-center justify-center gap-1 rounded-md border p-1">
-              <Avatar className="size-4" />
-              <span className="xs:text-xs line-clamp-1 truncate text-[10px] font-medium">Damilare John</span>
-            </div>
-            <div className="bg-bg-state-secondary border-border-default shadow-light text-text-default flex h-6 items-center justify-center gap-1 rounded-md border p-1">
-              <Avatar className="size-4" />
-              <span className="xs:text-xs line-clamp-1 truncate text-[10px] font-medium">Damilare John</span>
-            </div>
-          </div> */}
-        </div>
       </div>
 
       <StudentTabs student={student} />

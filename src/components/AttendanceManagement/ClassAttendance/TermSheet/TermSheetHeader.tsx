@@ -1,9 +1,9 @@
 "use client";
 
-import { Calendar, ListCheck } from "@digenty/icons";
+import { Calendar } from "@digenty/icons";
+import { PageTrail } from "@/components/PageTrail";
 import { AttendanceWeek, Term } from "@/api/types";
 
-import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetTerms } from "@/hooks/queryHooks/useTerm";
@@ -49,61 +49,53 @@ export const TermSheetHeader = ({
   }, [terms, termSelected, setTermSelected, setActiveSession]);
 
   return (
-    <div className="border-border-default flex w-full flex-col items-start justify-between border-b py-2 align-middle lg:flex-row lg:items-center lg:py-3">
-      <div className="border-border-default w-full border-b px-4 pb-2 lg:border-none lg:px-8 lg:pb-0">
-        <h2 className="text-text-default text-lg font-semibold md:text-xl">{classname.split("-").join(" ").toUpperCase()}</h2>
-      </div>
-
-      <div className="hide-scrollbar w-screen overflow-x-auto px-4 py-2 lg:w-auto lg:overflow-visible lg:px-8 lg:py-0">
-        <div className="flex w-max items-center gap-2 md:w-auto">
-          <Button disabled className="border-border-darker bg-bg-state-secondary-press flex h-8! shrink-0 items-center gap-2 border">
-            <ListCheck fill="var(--color-icon-default-disabled)" className="size-3" />
-            <span className="text-text-hint text-sm font-medium">See Term Sheet</span>
-          </Button>
-
-          {!terms || loadingTerms ? (
-            <Skeleton className="bg-bg-input-soft h-8! w-32 shrink-0" />
-          ) : (
-            <div className="shrink-0">
-              <Select
-                onValueChange={value => {
-                  const term = terms.data.terms?.find((term: Term) => term.termId === Number(value));
-                  setTermSelected(term);
-                }}
-              >
-                <SelectTrigger className="border-border-darker h-8! w-fit border focus-visible:ring-0">
-                  <Calendar fill="var(--color-icon-default-muted )" className="size-4" />
-                  <span className="text-text-default text-sm font-medium capitalize">
-                    {activeSession} {termSelected?.term.toLowerCase()}
-                  </span>
-                </SelectTrigger>
-                <SelectContent className="bg-bg-card border-border-default">
-                  {terms.data.terms.map((term: Term) => (
-                    <SelectItem key={term.termId} value={String(term.termId)} className="text-text-default text-sm font-medium capitalize">
-                      {activeSession} {term.term.toLowerCase()}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-
-          {/* <Button className="bg-bg-state-primary text-text-white-default! hover:bg-bg-state-primary-hover! flex h-8! shrink-0 items-center gap-2">
-            <span className="text-sm font-medium">Save</span>
-          </Button> */}
+    <div className="flex w-full flex-col gap-4 px-4 pt-6 md:px-8">
+      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+        <div className="min-w-0">
+          <PageTrail items={[{ label: "Attendance", href: "/staff/attendance" }, { label: "Term Sheet" }]} className="mb-1" />
+          <h2 className="text-text-default line-clamp-1 text-2xl font-semibold tracking-tight capitalize md:text-3xl">
+            {classname.split("-").join(" ")}
+          </h2>
         </div>
+
+        {!terms || loadingTerms ? (
+          <Skeleton className="bg-bg-input-soft h-10! w-40 shrink-0 rounded-xl" />
+        ) : (
+          <div className="shrink-0">
+            <Select
+              onValueChange={value => {
+                const term = terms.data.terms?.find((term: Term) => term.termId === Number(value));
+                setTermSelected(term);
+              }}
+            >
+              <SelectTrigger className="border-border-default bg-bg-default h-10! w-fit rounded-xl border px-3.5 focus-visible:ring-0">
+                <Calendar fill="var(--color-icon-default-muted )" className="size-4" />
+                <span className="text-text-default text-sm font-medium capitalize">
+                  {activeSession} {termSelected?.term.toLowerCase()}
+                </span>
+              </SelectTrigger>
+              <SelectContent className="bg-bg-card border-border-default">
+                {terms.data.terms.map((term: Term) => (
+                  <SelectItem key={term.termId} value={String(term.termId)} className="text-text-default text-sm font-medium capitalize">
+                    {activeSession} {term.term.toLowerCase()}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
 
       {termWeeks && termWeeks.length > 0 && (
-        <div className="border-border-default hide-scrollbar flex w-full gap-2 overflow-x-auto border-t px-4 pt-2 lg:hidden lg:px-8">
+        <div className="hide-scrollbar flex w-full gap-2 overflow-x-auto lg:hidden">
           {termWeeks?.map(week => (
             <span
               key={week.week}
               role="button"
               onClick={() => setActiveWeek(week.week)}
               className={cn(
-                "bg-bg-state-soft text-text-subtle h-7 w-fit rounded-md px-2 py-1 text-sm text-nowrap",
-                activeWeek === week.week && "bg-bg-state-primary text-text-white-default",
+                "bg-bg-default border-border-default text-text-subtle h-9 w-fit cursor-pointer rounded-full border px-4 py-1.5 text-sm text-nowrap",
+                activeWeek === week.week && "border-[#DCE8FF] bg-[#DCE8FF] text-[#1c1b29]",
               )}
             >
               {week.week}
