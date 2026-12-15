@@ -65,14 +65,14 @@ export const PossibleDuplicates = () => {
   ]);
 
   const { data: allGroups, isPending, isError, error, refetch, isFetching } = useGetPossibleDuplicates();
+  // "These are different children": hidden for this visit only, there is no backend call for it.
+  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const groupKey = (g: PossibleDuplicateGroup) => `${g.name}|${g.students.map(s => s.studentId).join(",")}`;
   const groups = useMemo(() => allGroups?.filter(g => !dismissed.has(groupKey(g))), [allGroups, dismissed]);
   const { mutateAsync: deleteStudents, isPending: deleting } = useDeleteStudents([]);
 
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
-  // "These are different children": hidden for this visit only, there is no backend call for it.
-  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const [failures, setFailures] = useState<{ student: StudentMatch | undefined; studentId: number; reason: string }[]>([]);
 
   // Every (re)load starts from the suggestion again; rows that were deleted drop out of the list on their own.
