@@ -13,7 +13,8 @@ import { toast } from "@/components/Toast";
 import { Toggle } from "@/components/Toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import { CARD, CardHeader, FIELD, FieldBlock, OUTLINE_BTN, PINK_BTN, ToggleRow } from "./ui";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -170,113 +171,98 @@ export const InvoiceSetting = () => {
 
   if (loadingSettings) {
     return (
-      <div className="mx-auto my-6 flex w-full max-w-171 flex-col gap-4 px-4">
-        <Skeleton className="bg-bg-input-soft h-8 w-48" />
-        <Skeleton className="bg-bg-input-soft h-32 w-full" />
-        <Skeleton className="bg-bg-input-soft h-64 w-full" />
+      <div className="flex w-full flex-col gap-4">
+        <Skeleton className="h-72 w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
       </div>
     );
   }
 
   const logo = formik.values.schoolLogoUrl;
   const disabled = !isEditing;
+  const err = <K extends keyof FormValues>(key: K) => (formik.touched[key] ? (formik.errors[key] as string | undefined) : undefined);
+  const SELECT_TRIGGER = "bg-bg-default! border-border-default text-text-default h-11! w-full rounded-xl border px-3 disabled:opacity-100";
 
   const previewNext =
     settings?.nextInvoiceNumber ||
     `${formik.values.invoicePrefix || ""}${String(formik.values.startingNumber || 1).padStart(formik.values.padding || 4, "0")}`;
 
   return (
-    <div className="mx-auto my-6 flex w-full max-w-171 items-center justify-center px-4">
-      <div className="flex w-full flex-col gap-6">
-        <div>
-          <div className="mb-8 flex items-center justify-between">
-            <div className="text-text-default text-lg font-semibold">Invoice Settings</div>
-            {!isEditing && (
+    <div className="flex w-full flex-col gap-4">
+      <section className={CARD}>
+        <CardHeader
+          title="Invoice numbers"
+          subtitle="Every invoice gets the next number in order."
+          action={
+            !isEditing && (
               <PermissionCheck permissionUtility={canManageSettings}>
-                <Button
-                  onClick={() => setIsEditing(true)}
-                  className="bg-bg-state-secondary! border-border-darker text-text-default rounded-md border"
-                >
+                <Button onClick={() => setIsEditing(true)} className={OUTLINE_BTN}>
                   <Edit fill="var(--color-icon-default-muted)" /> Edit
                 </Button>
               </PermissionCheck>
-            )}
+            )
+          }
+        />
+
+        <div className="flex flex-col gap-4 rounded-2xl bg-[#EDF2FF] p-4 sm:flex-row sm:items-center sm:justify-between md:p-5 dark:bg-[#1c2740]">
+          <div className="flex flex-col">
+            <span className="text-sm text-[#3730A3] dark:text-[#b9c4ff]">Next invoice</span>
+            <span className="text-2xl font-bold tracking-wide break-all text-[#2A2F8F] md:text-3xl dark:text-[#d6dcff]">{previewNext}</span>
           </div>
-
-          <div className="text-text-default mb-4 text-sm font-medium">School Logo</div>
-          <div className="flex flex-col gap-4">
-            <div className="border-border-default flex items-center gap-4 border-b pb-4">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/png,image/jpeg"
-                className="hidden"
-                aria-label="Upload school logo"
-                onChange={handleFileChange}
-              />
-
-              {logo ? (
-                <Image src={logo} alt="School logo" width={40} height={40} className="size-10 rounded-full object-cover" />
-              ) : (
-                <Avatar className="size-10" />
-              )}
-
+          <div className="flex items-center gap-3">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg"
+              className="hidden"
+              aria-label="Upload school logo"
+              onChange={handleFileChange}
+            />
+            {logo ? (
+              <Image src={logo} alt="School logo" width={40} height={40} className="size-10 rounded-full object-cover" />
+            ) : (
+              <Avatar className="size-10" />
+            )}
+            <div className="flex flex-col items-start gap-1">
+              <span className="text-text-muted text-xs">Invoice logo · JPG or PNG, 1MB max</span>
               {isEditing && (
                 <PermissionCheck permissionUtility={canManageSettings}>
-                  <Button
-                    onClick={handleUploadClick}
-                    disabled={isUploading}
-                    className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! rounded-md border text-sm font-medium shadow"
-                  >
+                  <Button onClick={handleUploadClick} disabled={isUploading} className={cn(OUTLINE_BTN, "h-8 px-3 text-xs")}>
                     {isUploading && <Spinner className="mr-1 size-4" />}
-                    {isUploading ? "Uploading..." : "Upload"}
+                    {isUploading ? "Uploading..." : "Upload logo"}
                   </Button>
                 </PermissionCheck>
               )}
-              <div className="text-text-muted text-xs">JPG or PNG. 1MB Max.</div>
             </div>
           </div>
         </div>
 
-        <div className="text-text-default text-lg font-semibold">Invoice Numbering</div>
-
-        <div className="border-border-default grid grid-cols-1 gap-6 border-b pb-6 md:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <Label className="text-text-default text-sm font-medium">Invoice Prefix</Label>
+        <div className="grid gap-5 md:grid-cols-2">
+          <FieldBlock label="Starts with" hint="Common formats: INV-, FEE-, BILL-" error={err("invoicePrefix")}>
             <Input
               name="invoicePrefix"
               value={formik.values.invoicePrefix}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               disabled={disabled}
-              className="bg-bg-input-soft! text-text-default w-full border-none capitalize! disabled:opacity-100"
+              className={cn(FIELD, "capitalize!")}
               placeholder="Input Prefix"
             />
-            {formik.touched.invoicePrefix && formik.errors.invoicePrefix && (
-              <p className="text-text-destructive text-xs font-light">{formik.errors.invoicePrefix}</p>
-            )}
-            <div className="text-text-muted text-xs">Common formats: INV-, FEE-, BILL-</div>
-          </div>
+          </FieldBlock>
 
-          <div className="flex flex-col gap-2">
-            <Label className="text-text-default text-sm font-medium">Number Format</Label>
+          <FieldBlock label="Number format" hint="Use tokens: YEAR, MONTH, SESSION, SEQ" error={err("numberFormat")}>
             <Input
               name="numberFormat"
               value={formik.values.numberFormat}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               disabled={disabled}
-              className="bg-bg-input-soft! text-text-default w-full border-none disabled:opacity-100"
+              className={FIELD}
               placeholder="Input Format"
             />
-            {formik.touched.numberFormat && formik.errors.numberFormat && (
-              <p className="text-text-destructive text-xs font-light">{formik.errors.numberFormat}</p>
-            )}
-            <div className="text-text-muted text-xs">Use tokens: YEAR, MONTH, SESSION, SEQ</div>
-          </div>
+          </FieldBlock>
 
-          <div className="flex flex-col gap-2">
-            <Label className="text-text-default text-sm font-medium">Starting Number</Label>
+          <FieldBlock label="First number" hint="The first invoice number to use" error={err("startingNumber")}>
             <Input
               name="startingNumber"
               type="number"
@@ -285,70 +271,55 @@ export const InvoiceSetting = () => {
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               disabled={disabled}
-              className="bg-bg-input-soft! text-text-default w-full border-none disabled:opacity-100"
+              className={FIELD}
               placeholder="Input First Number"
             />
-            {formik.touched.startingNumber && formik.errors.startingNumber && (
-              <p className="text-text-destructive text-xs font-light">{formik.errors.startingNumber}</p>
-            )}
-            <div className="text-text-muted text-xs">The first invoice number to use</div>
-          </div>
+          </FieldBlock>
 
-          <div className="flex flex-col gap-2">
-            <Label className="text-text-default text-sm font-medium">Padding</Label>
+          <FieldBlock label="Number length" error={err("padding")}>
             <Select value={String(formik.values.padding)} onValueChange={v => formik.setFieldValue("padding", Number(v))} disabled={disabled}>
-              <SelectTrigger className="bg-bg-input-soft! h-9! w-full rounded-md border-none disabled:opacity-100">
+              <SelectTrigger className={SELECT_TRIGGER}>
                 <SelectValue>
-                  <span className="text-text-default text-sm">{formik.values.padding} Digits</span>
+                  <span className="text-text-default text-sm">{formik.values.padding} digits</span>
                 </SelectValue>
               </SelectTrigger>
               <SelectContent className="bg-bg-card border-border-default">
                 {digits.map(dgt => (
                   <SelectItem key={dgt} value={String(dgt)} className="text-text-default text-sm font-medium">
-                    {dgt} Digits
+                    {dgt} digits
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            {formik.touched.padding && formik.errors.padding && <p className="text-text-destructive text-xs font-light">{formik.errors.padding}</p>}
-          </div>
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label className="text-text-default text-sm font-medium">Reset Rule</Label>
-          <Select value={formik.values.resetRule} onValueChange={v => formik.setFieldValue("resetRule", v)} disabled={disabled}>
-            <SelectTrigger className="bg-bg-input-soft! h-9! w-full rounded-md border-none disabled:opacity-100">
-              <SelectValue>
-                <span className="text-text-default text-sm">{RESET_RULES.find(r => r.value === formik.values.resetRule)?.label}</span>
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent className="bg-bg-card border-border-default">
-              {RESET_RULES.map(rule => (
-                <SelectItem key={rule.value} value={rule.value} className="text-text-default text-sm font-medium">
-                  {rule.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {formik.touched.resetRule && formik.errors.resetRule && (
-            <p className="text-text-destructive text-xs font-light">{formik.errors.resetRule}</p>
-          )}
-        </div>
+          </FieldBlock>
 
-        <div className="border-border-default bg-bg-basic-blue-subtle flex w-full items-center gap-2 rounded-md border px-3 py-2.5">
-          <div className="bg-bg-basic-blue-accent border-border-default h-6 w-1 border-2"></div>
-          <div className="text-text-subtle text-sm">Next Invoice Number: {previewNext}</div>
+          <FieldBlock label="Start again" hint="When the count goes back to the first number" error={err("resetRule")}>
+            <Select value={formik.values.resetRule} onValueChange={v => formik.setFieldValue("resetRule", v)} disabled={disabled}>
+              <SelectTrigger className={SELECT_TRIGGER}>
+                <SelectValue>
+                  <span className="text-text-default text-sm">{RESET_RULES.find(r => r.value === formik.values.resetRule)?.label}</span>
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent className="bg-bg-card border-border-default">
+                {RESET_RULES.map(rule => (
+                  <SelectItem key={rule.value} value={rule.value} className="text-text-default text-sm font-medium">
+                    {rule.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FieldBlock>
         </div>
+      </section>
 
-        <div className="text-text-default text-lg font-semibold">Basic Setting</div>
-        <div className="border-border-default grid w-full grid-cols-1 border-b pb-6 md:grid-cols-2 md:gap-6">
-          <div className="flex flex-col gap-2">
-            <Label className="text-text-default w-full text-sm font-medium">Default Due Date</Label>
+      <section className={CARD}>
+        <CardHeader title="Invoice defaults & reminders" subtitle="Used for every new invoice. You can still change them on one invoice." />
+
+        <div className="grid gap-5 md:grid-cols-2">
+          <FieldBlock label="Payment due" error={err("defaultDueDate")}>
             <Popover>
               <PopoverTrigger asChild>
-                <Button
-                  disabled={disabled}
-                  className="bg-bg-input-soft! hover:bg-bg-input-soft! flex h-9 w-full items-center justify-between rounded-md border-none px-3 disabled:opacity-100"
-                >
+                <Button disabled={disabled} className={cn(FIELD, "hover:bg-bg-default! flex items-center justify-between font-normal")}>
                   <span className="text-text-default text-sm font-normal">
                     {formik.values.defaultDueDate ? (
                       formik.values.defaultDueDate.toLocaleDateString()
@@ -368,37 +339,21 @@ export const InvoiceSetting = () => {
                 />
               </PopoverContent>
             </Popover>
-            {formik.touched.defaultDueDate && formik.errors.defaultDueDate && (
-              <p className="text-text-destructive text-xs font-light">{formik.errors.defaultDueDate}</p>
-            )}
+          </FieldBlock>
 
-            <div className="text-text-muted invisible text-xs">spacer</div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label className="text-text-default text-sm font-medium">Default Invoice Note</Label>
+          <FieldBlock label="Note printed on every invoice" hint="You can edit it for individual invoices if needed." error={err("defaultNote")}>
             <Input
               name="defaultNote"
               value={formik.values.defaultNote}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               disabled={disabled}
-              className="bg-bg-input-soft! text-text-default w-full border-none text-sm disabled:opacity-100"
+              className={FIELD}
               placeholder="Add a default note"
             />
-            {formik.touched.defaultNote && formik.errors.defaultNote && (
-              <p className="text-text-destructive text-xs font-light">{formik.errors.defaultNote}</p>
-            )}
-            <div className="text-text-muted text-xs">
-              This note will appear on all new invoices. You can edit it for individual invoices if needed.
-            </div>
-          </div>
-        </div>
+          </FieldBlock>
 
-        <div className="text-text-default text-lg font-semibold">Invoice Reminders</div>
-
-        <div className="grid-col-1 grid w-full gap-6 md:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <Label className="text-text-default text-sm font-medium">Before Due Date</Label>
+          <FieldBlock label="Remind parents before the due date" hint="Days before" error={err("remindBeforeDays")}>
             <Input
               name="remindBeforeDays"
               type="number"
@@ -407,17 +362,12 @@ export const InvoiceSetting = () => {
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               disabled={disabled}
-              className="bg-bg-input-soft! w-full rounded-md border-none disabled:opacity-100"
+              className={FIELD}
               placeholder="1"
             />
-            {formik.touched.remindBeforeDays && formik.errors.remindBeforeDays && (
-              <p className="text-text-destructive text-xs font-light">{formik.errors.remindBeforeDays}</p>
-            )}
-            <div className="text-text-default text-sm font-medium">Days</div>
-          </div>
+          </FieldBlock>
 
-          <div className="flex flex-col gap-2">
-            <Label className="text-text-default text-sm font-medium">After Due Date</Label>
+          <FieldBlock label="Remind parents when it's late" hint="Days after the due date" error={err("remindAfterDays")}>
             <Input
               name="remindAfterDays"
               type="number"
@@ -426,73 +376,58 @@ export const InvoiceSetting = () => {
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               disabled={disabled}
-              className="bg-bg-input-soft! w-full rounded-md border-none disabled:opacity-100"
+              className={FIELD}
               placeholder="2"
             />
-            {formik.touched.remindAfterDays && formik.errors.remindAfterDays && (
-              <p className="text-text-destructive text-xs font-light">{formik.errors.remindAfterDays}</p>
-            )}
-            <div className="text-text-default text-sm font-medium">Days</div>
-          </div>
+          </FieldBlock>
         </div>
 
-        <div className="flex items-start justify-between">
-          <div className="flex flex-col gap-1">
-            <div className="text-text-default text-sm font-medium">Repeat Reminders</div>
-            <div className="text-text-subtle text-sm">Send follow up reminders for unpaid invoice</div>
-          </div>
-          <Toggle
-            checked={formik.values.repeatReminders}
-            disabled={disabled}
-            onChange={e => formik.setFieldValue("repeatReminders", (e.target as HTMLInputElement).checked)}
-          />
-        </div>
-
-        {formik.values.repeatReminders && (
-          <div className="flex flex-col gap-2">
-            <Label className="text-text-default text-sm font-medium">Repeat Every</Label>
-            <Input
-              name="repeatEveryDays"
-              type="number"
-              min={0}
-              value={formik.values.repeatEveryDays}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
+        <div className="flex flex-col gap-4 rounded-2xl bg-[#F6F8FC] p-4 dark:bg-white/5">
+          <ToggleRow title="Repeat reminders" hint="Send follow-up reminders for unpaid invoices">
+            <Toggle
+              withBorder={false}
+              checked={formik.values.repeatReminders}
               disabled={disabled}
-              className="border-border-default bg-bg-input-soft! text-text-default border disabled:opacity-100"
-              placeholder="0"
+              onChange={e => formik.setFieldValue("repeatReminders", (e.target as HTMLInputElement).checked)}
             />
-            {formik.touched.repeatEveryDays && formik.errors.repeatEveryDays && (
-              <p className="text-text-destructive text-xs font-light">{formik.errors.repeatEveryDays}</p>
-            )}
-            <span className="text-text-default text-sm font-medium">Days</span>
-          </div>
-        )}
+          </ToggleRow>
+
+          {formik.values.repeatReminders && (
+            <FieldBlock label="Repeat every (days)" error={err("repeatEveryDays")}>
+              <Input
+                name="repeatEveryDays"
+                type="number"
+                min={0}
+                value={formik.values.repeatEveryDays}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                disabled={disabled}
+                className={FIELD}
+                placeholder="0"
+              />
+            </FieldBlock>
+          )}
+        </div>
 
         {isEditing && (
-          <div className="border-border-default mt-5 flex items-center justify-between border-t py-4">
+          <div className="border-border-default flex items-center justify-end gap-2 border-t pt-4">
             <Button
               onClick={() => {
                 formik.resetForm();
                 setIsEditing(false);
               }}
               disabled={saving}
-              className="bg-bg-state-soft! text-text-subtle rounded-md"
+              className={OUTLINE_BTN}
             >
               Cancel
             </Button>
-            <Button
-              type="submit"
-              onClick={() => formik.handleSubmit()}
-              disabled={saving}
-              className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default rounded-md"
-            >
-              {saving && <Spinner className="text-text-white-default mr-1 size-4" />}
+            <Button type="submit" onClick={() => formik.handleSubmit()} disabled={saving} className={PINK_BTN}>
+              {saving && <Spinner className="mr-1 size-4" />}
               Save changes
             </Button>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 };

@@ -1,15 +1,13 @@
 "use client";
 
-import { AddFill, DeleteBin, Edit, Eye, Printer, ShareBox, UserForbid } from "@digenty/icons";
+import { DeleteBin, Edit, ShareBox } from "@digenty/icons";
 import React, { useState } from "react";
-import { DataTable } from "@/components/DataTable";
+
 import { Button } from "@/components/ui/button";
 import { Ellipsis, PlusIcon } from "lucide-react";
 import { MobileDrawer } from "@/components/MobileDrawer";
 
 import { useRouter } from "next/navigation";
-import { Avatar } from "@/components/Avatar";
-import { getStatusBadge, staffStatusBadge } from "@/components/Status";
 
 import { SearchInput } from "@/components/SearchInput";
 import { Badge } from "@/components/ui/badge";
@@ -20,9 +18,9 @@ import { PermissionCheck } from "@/components/ModulePermissionsWrapper/Permissio
 import { canManageSettings } from "@/lib/permissions/settings";
 import Image from "next/image";
 
+import { StaffShell } from "../StaffShell";
 import { StaffProps } from "../Staffs";
-import { SettingPermissionModalExport } from "../SettingPermissionModalExport";
-import { StaffColumns } from "../StaffTableColumns";
+
 // import { StaffList } from "..";
 
 export const SubjectTeachers = () => {
@@ -47,19 +45,19 @@ export const SubjectTeachers = () => {
   const pageSize = 7;
 
   return (
-    <div>
+    <StaffShell title="Subject teachers" subtitle="Staff who teach subjects, and the classes they teach them in.">
       {/* {openExport && <SettingPermissionModalExport open={openExport} setOpen={setOpenExport} />} */}
 
-      <div className="flex flex-col gap-4 md:p-6">
+      <section className="border-border-default bg-bg-default shadow-light flex flex-col gap-4 rounded-2xl border p-4 md:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="text-text-default text-xl font-semibold">Subject Teacher</div>
+          <h2 className="text-text-default text-lg font-semibold md:text-xl">Subject teachers</h2>
 
           <PermissionCheck permissionUtility={canManageSettings}>
             <div className="flex gap-2">
-              <Button className="border-border-darker text-text-default hidden h-8 items-center rounded-md border px-2.5 text-sm font-medium md:flex">
+              <Button className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! hidden h-10 items-center gap-2 rounded-xl border px-4 text-sm font-medium md:flex">
                 <DeleteBin fill="var(--color-icon-default-muted)" /> Delete
               </Button>
-              <Button className="border-border-darker text-text-default hidden h-8 items-center rounded-md border px-2.5 text-sm font-medium md:flex">
+              <Button className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! hidden h-10 items-center gap-2 rounded-xl border px-4 text-sm font-medium md:flex">
                 <Edit fill="var(--color-icon-default-muted)" /> Edit
               </Button>
             </div>
@@ -67,12 +65,12 @@ export const SubjectTeachers = () => {
         </div>
         {/*  */}
         <div className="flex flex-col gap-3 py-3 md:flex-row md:items-center md:justify-between md:gap-0">
-          <div className="flex items-center gap-1">
-            <SearchInput className="border-border-default border text-sm" />
+          <div className="flex items-center gap-2">
+            <SearchInput className="bg-bg-default! border-border-default h-10 rounded-xl border text-sm md:w-72" />
 
             <DropdownMenu open={openFilter} onOpenChange={setOpenFilter}>
               <DropdownMenuTrigger asChild>
-                <Badge className="border-border-darker bg-bg-state-secondary text-text-muted hidden cursor-pointer items-center rounded-full border border-dashed md:flex">
+                <Badge className="border-border-default bg-bg-default text-text-default hidden h-10 cursor-pointer items-center rounded-xl border px-3 text-sm font-medium md:flex">
                   <Image src="/staff/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} className="size-7 p-1.5" />
                   Status
                 </Badge>
@@ -91,14 +89,17 @@ export const SubjectTeachers = () => {
           </div>
 
           <div className="flex items-center justify-between gap-1">
-            <Button onClick={() => setOpenFilter(true)} className="bg-bg-state-soft block size-7 rounded-md p-1.5 md:hidden">
+            <Button
+              onClick={() => setOpenFilter(true)}
+              className="bg-bg-default border-border-default block size-10 rounded-xl border p-2.5 md:hidden"
+            >
               <Image src="/staff/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} />
             </Button>
 
             <PermissionCheck permissionUtility={canManageSettings}>
               <Button
                 onClick={() => setOpenExport(true)}
-                className="border-border-darker text-text-default hidden h-8 items-center rounded-md border px-2.5 text-sm font-medium md:flex"
+                className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! hidden h-10 items-center gap-2 rounded-xl border px-4 text-sm font-medium md:flex"
               >
                 <ShareBox fill="var(--color-icon-default-muted)" /> Export
               </Button>
@@ -108,16 +109,16 @@ export const SubjectTeachers = () => {
               <PermissionCheck permissionUtility={canManageSettings}>
                 <Button
                   onClick={() => router.push("/staff/settings/permissions/add-staff")}
-                  className="bg-bg-state-primary hover:bg-bg-state-primary/90! text-text-white-default flex h-8 w-31 items-center gap-1 rounded-md"
+                  className="flex h-10 items-center gap-1 rounded-xl bg-[#FFB8E8]! px-4 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
                 >
-                  <PlusIcon className="text-icon-white-default size-4" />
+                  <PlusIcon className="size-4" />
                   Add Staff
                 </Button>
               </PermissionCheck>
 
               <Button
                 onClick={() => setOpenAction(true)}
-                className="bg-bg-state-soft text-text-muted flex h-7 w-7 cursor-pointer p-0! text-center focus-visible:ring-0! md:hidden"
+                className="bg-bg-default border-border-default text-text-muted flex size-10 cursor-pointer rounded-xl border p-0! text-center focus-visible:ring-0! md:hidden"
               >
                 <Ellipsis className="size-5" />
               </Button>
@@ -129,7 +130,7 @@ export const SubjectTeachers = () => {
               <div className="flex w-full flex-col gap-4 px-3 py-4">
                 <PermissionCheck permissionUtility={canManageSettings}>
                   <div className="flex flex-col items-center gap-2" onClick={() => setOpenExport(true)}>
-                    <div className="text-text-default hover:bg-bg-state-ghost-hover border-border-darker flex w-full items-center justify-center gap-2 rounded-md border p-2 text-sm">
+                    <div className="text-text-default hover:bg-bg-state-ghost-hover border-border-default flex w-full items-center justify-center gap-2 rounded-xl border p-2 text-sm">
                       <ShareBox className="size-4" fill="var(--color-icon-default-muted)" />
                       Export
                     </div>
@@ -154,12 +155,12 @@ export const SubjectTeachers = () => {
               <DrawerFooter className="border-border-default border-t">
                 <div className="flex justify-between">
                   <DrawerClose asChild>
-                    <Button className="bg-bg-state-soft text-text-subtle h-8 rounded-md! px-2.5 py-1 text-sm font-medium">Cancel</Button>
+                    <Button className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium">
+                      Cancel
+                    </Button>
                   </DrawerClose>
 
-                  <Button className="text-text-white-default bg-bg-state-primary hover:bg-bg-state-primary/90! h-8 rounded-md px-2.5 py-1 text-sm">
-                    Apply
-                  </Button>
+                  <Button className="h-10 rounded-xl bg-[#FFB8E8]! px-4 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!">Apply</Button>
                 </div>
               </DrawerFooter>
             </MobileDrawer>
@@ -246,7 +247,11 @@ export const SubjectTeachers = () => {
             </Button>
           )}
         </div> */}
-      </div>
-    </div>
+        <div className="border-border-default bg-bg-default flex flex-col items-center gap-1 rounded-2xl border border-dashed px-4 py-12 text-center">
+          <div className="text-text-default text-base font-semibold">No subject teachers to show yet</div>
+          <p className="text-text-muted max-w-sm text-sm">Assign subjects to a staff member from their Edit staff page and they will show up here.</p>
+        </div>
+      </section>
+    </StaffShell>
   );
 };

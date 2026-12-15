@@ -48,19 +48,19 @@ const OptionPicker = ({
           disabled={disabled}
           onClick={() => !selected && onChange(option.value)}
           className={cn(
-            "flex items-start gap-3 rounded-md border text-left transition-all disabled:cursor-not-allowed",
-            compact ? "px-3 py-2" : "p-3",
-            selected ? "border-border-informative bg-bg-state-soft" : "border-border-default bg-bg-card hover:bg-bg-state-soft",
+            "flex items-start gap-3 rounded-xl border text-left transition-all disabled:cursor-not-allowed",
+            compact ? "px-3 py-2.5" : "p-4",
+            selected ? "border-[#FFB8E8] bg-[#FFF0FA] dark:bg-[#FFB8E8]/10" : "border-border-default bg-bg-default hover:bg-bg-state-ghost-hover",
             disabled && !selected && "opacity-60",
           )}
         >
           <span
             className={cn(
               "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border",
-              selected ? "border-border-informative" : "border-border-darker",
+              selected ? "border-[#E58BCB]" : "border-border-darker",
             )}
           >
-            {selected && <span className="bg-bg-state-primary size-2 rounded-full" />}
+            {selected && <span className="size-2 rounded-full bg-[#E58BCB]" />}
           </span>
           <span className="min-w-0">
             <span className="text-text-default block text-sm font-medium">{option.title}</span>
@@ -77,34 +77,47 @@ const TabRow = ({
   tabs,
   active,
   onSelect,
+  variant,
 }: {
   label: string;
   tabs: { key: string; label: string }[];
   active: string;
   onSelect: (key: string) => void;
+  variant: "branch" | "level";
 }) => (
-  <div className="flex flex-col gap-1.5">
-    <span className="text-text-muted text-xs font-medium">{label}</span>
-    <div role="tablist" aria-label={label} className="border-border-default flex gap-4 overflow-x-auto border-b" style={{ scrollbarWidth: "none" }}>
-      {tabs.map(tab => {
-        const isActive = tab.key === active;
-        return (
-          <button
-            key={tab.key}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onSelect(tab.key)}
-            className={cn(
-              "shrink-0 border-b-[1.5px] px-1 pb-2 text-sm font-medium whitespace-nowrap transition-all",
-              isActive ? "border-border-informative text-text-informative" : "text-text-muted border-transparent",
-            )}
-          >
-            {tab.label}
-          </button>
-        );
-      })}
-    </div>
+  <div
+    role="tablist"
+    aria-label={label}
+    className={cn(
+      "hide-scrollbar flex max-w-full gap-1 overflow-x-auto",
+      variant === "level" ? "w-fit rounded-2xl bg-[#F3F4F8] p-1.5 dark:bg-white/5" : "w-full gap-2",
+    )}
+  >
+    {tabs.map(tab => {
+      const isActive = tab.key === active;
+      return (
+        <button
+          key={tab.key}
+          type="button"
+          role="tab"
+          aria-selected={isActive}
+          onClick={() => onSelect(tab.key)}
+          className={cn(
+            "h-10 shrink-0 cursor-pointer rounded-xl text-sm font-medium whitespace-nowrap transition-all",
+            variant === "level"
+              ? cn("px-4", isActive ? "bg-bg-default text-text-default shadow-light" : "text-text-muted hover:text-text-default")
+              : cn(
+                  "border px-4",
+                  isActive
+                    ? "border-[#DCE8FF] bg-[#DCE8FF] text-[#1c1b29]"
+                    : "border-border-default bg-bg-default text-text-muted hover:text-text-default",
+                ),
+          )}
+        >
+          {tab.label}
+        </button>
+      );
+    })}
   </div>
 );
 
@@ -143,7 +156,7 @@ export const MidtermFormatSettings = () => {
 
   const onFailure = (title: string) => (err: Error) => toast({ title, description: getApiErrorReason(err), type: "error" });
 
-  if (isPending) return <Skeleton className="h-60 w-full" />;
+  if (isPending) return <Skeleton className="h-60 w-full rounded-2xl" />;
 
   if (isError) {
     return (
@@ -159,9 +172,9 @@ export const MidtermFormatSettings = () => {
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <div className="text-text-default text-md font-semibold">Mid-term report</div>
+        <h1 className="text-xl font-semibold md:text-2xl">Mid-term report</h1>
         <div className="text-text-muted text-sm">
           Choose what parents see on the mid-term report. Teachers enter scores the same way either way. Written comments are usually best for Creche
           and Nursery.
@@ -170,12 +183,13 @@ export const MidtermFormatSettings = () => {
       </div>
 
       {(levels ?? []).length === 0 && (
-        <div className="bg-bg-card border-border-default text-text-muted rounded-md border p-6 text-center text-sm">No levels set up yet.</div>
+        <div className="border-border-default bg-bg-default text-text-muted rounded-2xl border p-6 text-center text-sm">No levels set up yet.</div>
       )}
 
       {branchIds.length > 1 && (
         <TabRow
           label="Branch"
+          variant="branch"
           tabs={branchIds.map(id => ({ key: String(id), label: branchName(id) ?? `Branch ${id}` }))}
           active={String(activeBranchId)}
           onSelect={key => setBranchId(Number(key))}
@@ -185,6 +199,7 @@ export const MidtermFormatSettings = () => {
       {branchLevels.length > 0 && (
         <TabRow
           label="Level"
+          variant="level"
           tabs={branchLevels.map(l => ({ key: String(l.levelId), label: toTitleCase(l.levelName) }))}
           active={String(activeLevel?.levelId)}
           onSelect={key => setLevelId(Number(key))}
@@ -198,10 +213,10 @@ export const MidtermFormatSettings = () => {
         const levelTitle = toTitleCase(level.levelName);
 
         return (
-          <section key={key} className="bg-bg-card border-border-default flex flex-col gap-4 rounded-md border p-4 md:p-5">
+          <section key={key} className="border-border-default bg-bg-default shadow-light flex flex-col gap-4 rounded-2xl border p-4 md:p-6">
             <div>
-              <h3 className="text-text-default text-sm font-semibold">{levelTitle}</h3>
-              <p className="text-text-muted text-xs">Parents of {levelTitle} classes see:</p>
+              <h2 className="text-text-default text-lg font-semibold">{levelTitle}</h2>
+              <p className="text-text-muted text-sm">Parents of {levelTitle} classes see:</p>
             </div>
 
             <OptionPicker
@@ -220,7 +235,11 @@ export const MidtermFormatSettings = () => {
 
             {level.classes.length > 0 && (
               <div className="flex flex-col gap-3">
-                <button type="button" onClick={() => toggle(key)} className="text-text-informative flex w-fit items-center gap-1 text-xs font-medium">
+                <button
+                  type="button"
+                  onClick={() => toggle(key)}
+                  className="border-border-default bg-bg-default text-text-default hover:bg-bg-state-ghost-hover flex h-10 w-fit items-center gap-1.5 rounded-xl border px-4 text-sm font-medium"
+                >
                   {isOpen ? <ChevronUpIcon className="size-3.5" /> : <ChevronDownIcon className="size-3.5" />}
                   {isOpen ? "Hide classes" : "Need a different choice for one class?"}
                   {!isOpen && customCount > 0 && <span className="text-text-muted font-normal">({customCount} customised)</span>}
@@ -229,7 +248,10 @@ export const MidtermFormatSettings = () => {
                 {isOpen && (
                   <div className="flex flex-col gap-2">
                     {level.classes.map(cls => (
-                      <div key={cls.classId} className="border-border-default flex flex-col gap-2 rounded-md border p-3">
+                      <div
+                        key={cls.classId}
+                        className="border-border-default flex flex-col gap-3 rounded-xl border bg-[#F6F8FC] p-3 md:p-4 dark:bg-white/5"
+                      >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-text-default text-sm font-medium">{cls.className}</span>
                           {cls.overridden ? (
@@ -245,7 +267,7 @@ export const MidtermFormatSettings = () => {
                                       onError: onFailure("Could not reset the class"),
                                     })
                                   }
-                                  className="text-text-informative font-medium disabled:opacity-60"
+                                  className="font-medium text-[#4A2FA0] underline-offset-2 hover:underline disabled:opacity-60"
                                 >
                                   Use the {levelTitle} choice
                                 </button>

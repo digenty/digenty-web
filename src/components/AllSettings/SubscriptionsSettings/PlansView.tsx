@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { CheckDouble, BankCard } from "@digenty/icons";
+
+import { BankCard } from "@digenty/icons";
 import { cn } from "@/lib/utils";
 import { ComparisonTable } from "./ComparisonTable";
 import { BILLING_CYCLE_TO_PLAN_TYPE, BillingCycle, STUDENT_TIER_RANGES, StudentTier } from "./type";
@@ -28,7 +27,7 @@ const buildSubscribeHref = (planName: string, cycle: BillingCycle) =>
   `/staff/settings/subscription/subscribe?plan=${encodeURIComponent(planName)}&cycle=${encodeURIComponent(cycle)}`;
 
 const NoSubscriptionBanner = () => (
-  <div className="bg-bg-badge-blue flex items-start gap-3 rounded-lg p-4">
+  <div className="flex items-start gap-3 rounded-2xl bg-[#E4ECFF] p-4 dark:bg-[#1c2740]">
     <BankCard fill="var(--color-icon-informative)" className="mt-0.5 h-5 w-5 shrink-0" />
     <div className="flex flex-col gap-1">
       <p className="text-text-default text-sm font-semibold">You do not have an active subscription plan</p>
@@ -38,15 +37,15 @@ const NoSubscriptionBanner = () => (
 );
 
 const StudentTierTabs = ({ value, onChange }: { value: StudentTier; onChange: (v: StudentTier) => void }) => (
-  <div className="bg-bg-state-soft flex w-full max-w-full items-center gap-1 overflow-x-auto rounded-full p-0.5 sm:w-auto">
+  <div className="hide-scrollbar flex w-full max-w-full items-center gap-1 overflow-x-auto rounded-2xl bg-[#F3F4F8] p-1.5 sm:w-auto dark:bg-white/5">
     {TIERS.map(tier => (
       <button
         key={tier}
         type="button"
         onClick={() => onChange(tier)}
         className={cn(
-          "h-8 flex-1 shrink-0 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors sm:flex-none sm:px-8",
-          value === tier ? "bg-bg-state-secondary border-border-darker text-text-default border shadow-sm" : "text-text-muted",
+          "h-10 flex-1 shrink-0 rounded-xl px-4 text-sm font-medium whitespace-nowrap transition-colors sm:flex-none sm:px-8",
+          value === tier ? "bg-bg-default text-text-default shadow-light" : "text-text-muted hover:text-text-default",
         )}
       >
         {tier}
@@ -56,15 +55,15 @@ const StudentTierTabs = ({ value, onChange }: { value: StudentTier; onChange: (v
 );
 
 const BillingCycleTabs = ({ value, onChange }: { value: BillingCycle; onChange: (v: BillingCycle) => void }) => (
-  <div className="bg-bg-state-soft flex items-center gap-1 rounded-full p-0.5">
+  <div className="flex items-center gap-1 rounded-2xl bg-[#F3F4F8] p-1.5 dark:bg-white/5">
     {CYCLES.map(cycle => (
       <button
         key={cycle}
         type="button"
         onClick={() => onChange(cycle)}
         className={cn(
-          "h-7 rounded-full px-4 text-xs font-medium transition-colors",
-          value === cycle ? "bg-bg-state-secondary border-border-darker text-text-default border shadow-sm" : "text-text-muted",
+          "h-9 rounded-xl px-4 text-sm font-medium transition-colors",
+          value === cycle ? "bg-bg-default text-text-default shadow-light" : "text-text-muted hover:text-text-default",
         )}
       >
         {cycle}
@@ -121,7 +120,7 @@ export const PlansView = ({ showNoSubscriptionBanner }: PlansViewProps) => {
       {showNoSubscriptionBanner && <NoSubscriptionBanner />}
 
       <div className="flex items-center justify-between">
-        <h2 className="text-text-default text-lg font-semibold sm:text-xl">Subscription</h2>
+        <h2 className="text-text-default text-lg font-semibold sm:text-xl">Choose a plan</h2>
       </div>
 
       <div className="flex flex-col items-center gap-6">

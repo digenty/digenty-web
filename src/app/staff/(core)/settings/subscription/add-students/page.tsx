@@ -1,17 +1,20 @@
 "use client";
 
 import { AddStudentsForm } from "@/components/AllSettings/SubscriptionsSettings/AddStudentsForm";
-import { SubscriptionBackLink } from "@/components/AllSettings/SubscriptionsSettings/SubscriptionBackLink";
+import { SubscriptionPage } from "@/components/AllSettings/SubscriptionsSettings/SubscriptionPage";
 import { ManageAccessGate } from "@/components/ModulePermissionsWrapper/ManageAccessGate";
 import { canManageSettings } from "@/lib/permissions/settings";
 
 const AddStudentsPage = () => {
   return (
     <ManageAccessGate permissionUtility={canManageSettings} redirectTo="/staff/settings/subscription">
-      <div className="flex flex-col gap-6 p-4 md:p-8">
-        <SubscriptionBackLink href="/staff/settings/subscription" />
+      <SubscriptionPage
+        title="Add student places"
+        subtitle="Say how many students you want to pay for, across all your branches."
+        backHref="/staff/settings/subscription"
+      >
         <AddStudentsForm />
-      </div>
+      </SubscriptionPage>
     </ManageAccessGate>
   );
 };

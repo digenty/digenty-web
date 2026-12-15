@@ -95,11 +95,11 @@ const CategoriesSetup = ({ canEdit, levelId }: { canEdit: boolean; levelId?: num
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <div className="text-text-default text-md font-semibold">Categories</div>
+        <h2 className="text-text-default text-lg font-semibold">Categories</h2>
         <div className="text-text-muted text-sm">Groups of skills, e.g. Affective Development, Psychomotor Development.</div>
       </div>
 
-      <div className="bg-bg-card border-border-default flex flex-col gap-3 rounded-md border p-4 md:px-5 md:py-6">
+      <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-3 rounded-2xl border p-4 md:p-5">
         {isLoading && <Skeleton className="h-20 w-full" />}
 
         {!isLoading && categories.length === 0 && (
@@ -109,11 +109,11 @@ const CategoriesSetup = ({ canEdit, levelId }: { canEdit: boolean; levelId?: num
         {!isLoading &&
           categories.map(category => (
             <div key={category.categoryId} className="flex flex-col gap-2">
-              <div className="bg-bg-input-soft flex items-center gap-2 rounded-md px-3 py-1">
+              <div className="flex items-center gap-2 rounded-xl bg-[#F6F8FC] px-3 py-1.5 dark:bg-white/5">
                 {editingId === category.categoryId ? (
                   <>
                     <Input
-                      className="bg-bg-input-soft! text-text-default h-9! flex-1 border-none"
+                      className="bg-bg-default! border-border-default text-text-default h-10! flex-1 rounded-xl border"
                       value={editingName}
                       onChange={e => setEditingName(e.target.value)}
                       autoFocus
@@ -122,12 +122,15 @@ const CategoriesSetup = ({ canEdit, levelId }: { canEdit: boolean; levelId?: num
                       <Button
                         onClick={() => handleUpdate(category.categoryId)}
                         disabled={isUpdating}
-                        className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-8! rounded-md"
+                        className="h-9! rounded-xl bg-[#FFB8E8]! px-4 text-[#1c1b29]! hover:bg-[#ffa6e2]!"
                       >
                         {isUpdating && <Spinner className="text-text-white-default size-3" />} Save
                       </Button>
                     </PermissionCheck>
-                    <Button onClick={() => setEditingId(null)} className="bg-bg-state-soft! text-text-subtle h-8! rounded-md">
+                    <Button
+                      onClick={() => setEditingId(null)}
+                      className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-9! rounded-xl border px-4"
+                    >
                       Cancel
                     </Button>
                   </>
@@ -145,7 +148,7 @@ const CategoriesSetup = ({ canEdit, levelId }: { canEdit: boolean; levelId?: num
                                   setEditingId(category.categoryId);
                                   setEditingName(category.categoryName);
                                 }}
-                                className="text-text-subtle bg-bg-state-soft! hover:bg-bg-state-soft-hover! rounded-md text-sm"
+                                className="text-text-subtle bg-bg-default! border-border-default hover:bg-bg-state-ghost-hover! rounded-xl border text-sm"
                               >
                                 <Edit fill="var(--color-icon-default-subtle)" />
                               </Button>
@@ -159,7 +162,7 @@ const CategoriesSetup = ({ canEdit, levelId }: { canEdit: boolean; levelId?: num
                               <Button
                                 onClick={() => setPendingDelete(category)}
                                 disabled={isDeleting && deletingId === category.categoryId}
-                                className="text-text-subtle bg-bg-state-soft! hover:bg-bg-state-soft-hover! rounded-md text-sm"
+                                className="text-text-subtle bg-bg-default! border-border-default hover:bg-bg-state-ghost-hover! rounded-xl border text-sm"
                               >
                                 {isDeleting && deletingId === category.categoryId ? (
                                   <Spinner className="size-4" />
@@ -177,19 +180,22 @@ const CategoriesSetup = ({ canEdit, levelId }: { canEdit: boolean; levelId?: num
               </div>
 
               {pendingDelete?.categoryId === category.categoryId && (
-                <div className="bg-bg-basic-orange-subtle border-bg-basic-orange-accent flex flex-col gap-3 rounded-md border p-3">
+                <div className="flex flex-col gap-3 rounded-xl border border-[#F5D58A] bg-[#FFF6E0] p-3">
                   <p className="text-text-default text-sm">
                     Deleting &quot;{category.categoryName}&quot; removes all its skills and any ratings recorded under them from this level going
                     forward. Existing report cards are not affected. This cannot be undone.
                   </p>
                   <div className="flex justify-end gap-2">
-                    <Button onClick={() => setPendingDelete(null)} className="bg-bg-state-soft! text-text-subtle h-7! rounded-md">
+                    <Button
+                      onClick={() => setPendingDelete(null)}
+                      className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-9! rounded-xl border px-4"
+                    >
                       Cancel
                     </Button>
                     <Button
                       onClick={confirmDelete}
                       disabled={isDeleting}
-                      className="bg-bg-state-destructive! hover:bg-bg-state-destructive-hover! text-text-white-default! h-7! rounded-md"
+                      className="bg-bg-state-destructive! hover:bg-bg-state-destructive-hover! text-text-white-default! h-9! rounded-xl px-4"
                     >
                       {isDeleting && <Spinner className="size-3" />} Delete category
                     </Button>
@@ -202,7 +208,7 @@ const CategoriesSetup = ({ canEdit, levelId }: { canEdit: boolean; levelId?: num
         {canEdit && (
           <div className="flex items-center gap-2 pt-2">
             <Input
-              className="bg-bg-input-soft! text-text-default h-9! flex-1 border-none"
+              className="bg-bg-default! border-border-default text-text-default h-10! flex-1 rounded-xl border"
               placeholder="New category name"
               value={newName}
               onChange={e => setNewName(e.target.value)}
@@ -214,7 +220,7 @@ const CategoriesSetup = ({ canEdit, levelId }: { canEdit: boolean; levelId?: num
                   <Button
                     onClick={handleAdd}
                     disabled={isAdding || !newName.trim() || !levelId}
-                    className="text-text-subtle hover:bg-bg-none! rounded-md bg-none! text-xs"
+                    className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium"
                   >
                     {isAdding ? <Spinner className="size-3" /> : <AddFill fill="var(--color-icon-default-muted)" className="size-3" />} Add
                   </Button>
@@ -357,7 +363,7 @@ const SkillsForLevel = ({
           onValueChange={value => setActiveCategoryId(Number(value))}
           disabled={isDirty}
         >
-          <SelectTrigger className="bg-bg-input-soft! text-text-default h-9 w-fit min-w-48 rounded-md border-none px-3 py-2 text-left text-sm font-normal">
+          <SelectTrigger className="bg-bg-default! border-border-default text-text-default h-10 w-fit min-w-48 rounded-xl border px-3 py-2 text-left text-sm font-normal">
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="bg-bg-default border-border-default">
@@ -370,7 +376,7 @@ const SkillsForLevel = ({
         </Select>
       </div>
 
-      <div className="bg-bg-card border-border-default flex flex-col gap-3 rounded-md border p-4 md:px-5 md:py-6">
+      <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-3 rounded-2xl border p-4 md:p-5">
         {skills.length === 0 ? (
           <div className="text-text-muted py-4 text-center text-sm">No skills configured for this level yet</div>
         ) : (
@@ -406,7 +412,7 @@ const SkillsForLevel = ({
               </div>
               <Input
                 readOnly={!canEdit}
-                className="bg-bg-input-soft! text-text-default h-9! flex-1 border-none"
+                className="bg-bg-default! border-border-default text-text-default h-10! flex-1 rounded-xl border"
                 value={skill.name}
                 onChange={e => updateSkillName(skill.key, e.target.value)}
               />
@@ -417,7 +423,7 @@ const SkillsForLevel = ({
                     Trigger={
                       <Button
                         onClick={() => requestRemove(skill)}
-                        className="text-text-subtle bg-bg-state-soft! hover:bg-bg-state-soft-hover! rounded-md text-sm"
+                        className="text-text-subtle bg-bg-default! border-border-default hover:bg-bg-state-ghost-hover! rounded-xl border text-sm"
                       >
                         <DeleteBin2 fill="var(--color-icon-default-subtle)" />
                       </Button>
@@ -434,7 +440,10 @@ const SkillsForLevel = ({
             <Tooltip
               description="Add skill"
               Trigger={
-                <Button onClick={addSkill} className="text-text-subtle hover:bg-bg-none! mt-1 w-fit rounded-md bg-none! text-xs">
+                <Button
+                  onClick={addSkill}
+                  className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! mt-1 h-10 w-fit rounded-xl border px-4 text-sm font-medium"
+                >
                   <AddFill fill="var(--color-icon-default-muted)" className="size-3" /> Add Skill
                 </Button>
               }
@@ -444,19 +453,19 @@ const SkillsForLevel = ({
       </div>
 
       {pendingDelete && (
-        <div className="bg-bg-basic-orange-subtle border-bg-basic-orange-accent flex flex-col gap-3 rounded-md border p-4">
+        <div className="flex flex-col gap-3 rounded-xl border border-[#F5D58A] bg-[#FFF6E0] p-4">
           <div className="text-text-default text-sm">
             Students have already been rated on <span className="font-medium">{pendingDelete.name}</span>. Removing it keeps it on past report cards,
             but it will no longer be rated going forward. Re-adding a skill with the same name later brings its ratings back.
           </div>
           <div className="flex justify-end gap-2">
-            <Button onClick={() => setPendingDelete(null)} className="bg-bg-state-soft! text-text-subtle h-7! rounded-md">
+            <Button
+              onClick={() => setPendingDelete(null)}
+              className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-9! rounded-xl border px-4"
+            >
               Cancel
             </Button>
-            <Button
-              onClick={confirmRemove}
-              className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7! rounded-md"
-            >
+            <Button onClick={confirmRemove} className="h-9! rounded-xl bg-[#FFB8E8]! px-4 text-[#1c1b29]! hover:bg-[#ffa6e2]!">
               Remove skill
             </Button>
           </div>
@@ -465,15 +474,15 @@ const SkillsForLevel = ({
 
       {canEdit && (
         <div className="flex justify-end gap-2">
-          <Button onClick={handleCancel} disabled={isPending} className="bg-bg-state-soft! text-text-subtle h-7! rounded-md">
+          <Button
+            onClick={handleCancel}
+            disabled={isPending}
+            className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-9! rounded-xl border px-4"
+          >
             Cancel
           </Button>
           <PermissionCheck permissionUtility={canManageSettings}>
-            <Button
-              onClick={handleSave}
-              disabled={isPending}
-              className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7! rounded-md"
-            >
+            <Button onClick={handleSave} disabled={isPending} className="h-9! rounded-xl bg-[#FFB8E8]! px-4 text-[#1c1b29]! hover:bg-[#ffa6e2]!">
               {isPending && <Spinner className="text-text-white-default size-4" />}
               Save changes
             </Button>
@@ -522,10 +531,10 @@ export const DevelopmentSettings = ({
   }, [levels]);
 
   const levelSwitcher = isLoadingLevels ? (
-    <Skeleton className="bg-bg-input-soft h-9 w-64 rounded-3xl" />
+    <Skeleton className="h-12 w-72 rounded-2xl" />
   ) : isMobile ? (
     <Select value={String(activeLevel?.id)} onValueChange={value => setActiveLevel(levels.find(l => l.id === Number(value)))} disabled={isDirty}>
-      <SelectTrigger className="bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal">
+      <SelectTrigger className="bg-bg-default! border-border-default text-text-default h-10 w-full rounded-xl border px-3 py-2 text-left text-sm font-normal">
         <SelectValue>
           <span className="text-text-default text-sm">{activeLevel ? toTitleCase(activeLevel.levelName) : ""}</span>
         </SelectValue>
@@ -539,20 +548,20 @@ export const DevelopmentSettings = ({
       </SelectContent>
     </Select>
   ) : (
-    <div className="bg-bg-state-soft flex w-fit items-center gap-2.5 rounded-full p-0.5">
+    <div role="tablist" aria-label="Levels" className="hide-scrollbar flex max-w-full flex-wrap gap-1 rounded-2xl bg-[#F3F4F8] p-1.5 dark:bg-white/5">
       {levels.map(level => {
         const isActive = level.id === activeLevel?.id;
         return (
           <button
             key={level.id}
             type="button"
+            role="tab"
+            aria-selected={isActive}
             disabled={isDirty}
             onClick={() => setActiveLevel(level)}
             className={cn(
-              "flex justify-center px-4 py-2 text-sm font-medium whitespace-nowrap transition-all disabled:cursor-not-allowed disabled:opacity-50",
-              isActive
-                ? "bg-bg-state-secondary border-border-darker text-text-default flex h-8 items-center gap-1 rounded-full border shadow-sm"
-                : "text-text-muted flex h-8 items-center gap-1",
+              "h-10 shrink-0 cursor-pointer rounded-xl px-4 text-sm font-medium whitespace-nowrap transition-all disabled:cursor-not-allowed disabled:opacity-50",
+              isActive ? "bg-bg-default text-text-default shadow-light" : "text-text-muted hover:text-text-default",
             )}
           >
             {toTitleCase(level.levelName)}
@@ -563,9 +572,12 @@ export const DevelopmentSettings = ({
   );
 
   return (
-    <div className="mx-auto flex w-full flex-col gap-8 pb-12 md:max-w-171">
-      <div className="flex items-start justify-between">
-        <div className="text-text-default text-xl font-semibold">Development Skills</div>
+    <div className="mx-auto flex w-full flex-col gap-5 pb-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold md:text-2xl">Development skills</h1>
+          <p className="text-text-muted text-sm">The categories and skills teachers rate on each report card, per level.</p>
+        </div>
         <PermissionCheck permissionUtility={canManageSettings}>
           <Tooltip
             description={isEditing && isDirty ? "Save or cancel your changes below first" : isEditing ? "Done editing" : "Edit"}
@@ -574,10 +586,10 @@ export const DevelopmentSettings = ({
                 onClick={() => setIsEditing(prev => !prev)}
                 disabled={isEditing && isDirty}
                 className={cn(
-                  "flex h-7! items-center justify-center rounded-md border p-2",
+                  "flex h-10! shrink-0 items-center justify-center gap-1 rounded-xl border px-4 text-sm font-medium",
                   isEditing
-                    ? "bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! border-transparent"
-                    : "bg-bg-state-secondary! border-border-darker hover:bg-bg-none! text-text-default",
+                    ? "border-transparent bg-[#FFB8E8]! text-[#1c1b29]! hover:bg-[#ffa6e2]!"
+                    : "bg-bg-default! border-border-default hover:bg-bg-state-ghost-hover! text-text-default",
                 )}
               >
                 {isEditing ? (
@@ -593,7 +605,7 @@ export const DevelopmentSettings = ({
         </PermissionCheck>
       </div>
 
-      <div className="bg-bg-basic-sky-subtle border-bg-basic-sky-accent flex items-start gap-2 rounded-md border p-3">
+      <div className="flex items-start gap-3 rounded-xl bg-[#F3F7FF] p-4 dark:bg-[#1c2740]">
         <Information fill="var(--color-icon-default-muted)" className="mt-0.5 size-4 shrink-0" />
         <div className="text-text-default text-sm">
           The categories and skills you configure here decide what shows up under Development on every student&apos;s report card for this level —
@@ -602,17 +614,17 @@ export const DevelopmentSettings = ({
       </div>
 
       {isDirty && (
-        <div className="bg-bg-basic-orange-subtle border-bg-basic-orange-accent rounded-md border p-3">
+        <div className="rounded-xl border border-[#F5D58A] bg-[#FFF6E0] p-3">
           <p className="text-text-default text-sm">
             You have unsaved changes to the skills below. Save or cancel them before switching category, level, or clicking Done above.
           </p>
         </div>
       )}
 
-      <div className="bg-bg-subtle border-border-default flex w-full items-start justify-between rounded-md border p-4">
+      <div className="border-border-default bg-bg-default shadow-light flex w-full items-start justify-between gap-3 rounded-2xl border p-4 md:p-5">
         <div className="">
-          <div className="text-text-default text-md font-semibold">Do academic structures differ by school branch?</div>
-          <div className="text-text-subtle text-sm font-normal">Turn ON for branch-specific structures. Keep OFF to share one setup.</div>
+          <div className="text-text-default text-md font-semibold">Do your branches use different skills?</div>
+          <div className="text-text-subtle text-sm font-normal">Turn ON to set skills for each branch separately. Keep OFF to share one setup.</div>
         </div>
         <Toggle
           withBorder={false}
@@ -630,14 +642,14 @@ export const DevelopmentSettings = ({
       )}
 
       <div className="flex flex-col gap-2">
-        <div className="text-text-muted text-sm">Select a level to configure its skill list.</div>
+        <div className="text-text-muted text-sm">Pick a level to see and change its skills.</div>
         {levelSwitcher}
       </div>
 
       <CategoriesSetup key={`categories-${activeLevel?.id}`} canEdit={isEditing} levelId={activeLevel?.id} />
 
       <div className="flex flex-col gap-1">
-        <div className="text-text-default text-md font-semibold">Skills per level</div>
+        <h2 className="text-text-default text-lg font-semibold">Skills per level</h2>
         <div className="text-text-muted text-sm">Choose a category above, then add, rename, reorder or remove its skills below.</div>
       </div>
 

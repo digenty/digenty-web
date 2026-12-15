@@ -61,7 +61,7 @@ function ClassesResponsiveTabs({
         {!isPending && classesByLevelData && activeLevel?.levelType !== "SENIOR_SECONDARY" && activeLevel?.levelType !== "JUNIOR_SECONDARY" && (
           <div className="mt-8 flex w-full flex-col gap-6">
             {classesByLevelData?.data?.content?.map((clss: ClassInLevelDetails) => (
-              <div key={clss.classId} className="bg-bg-state-soft rounded-md p-1">
+              <div key={clss.classId} className="rounded-2xl bg-[#F6F8FC] p-2 dark:bg-white/5">
                 <div className="flex items-center justify-between px-5 py-2">
                   <div className="text-text-default text-sm font-medium">{toTitleCase(clss.className)} </div>
                   <div className="flex items-center gap-2">
@@ -71,7 +71,7 @@ function ClassesResponsiveTabs({
                           setOpenDelete(true);
                           setClassId(clss.classId);
                         }}
-                        className="bg-bg-state-secondary! hover:bg-bg-none! flex h-7! w-7! items-center justify-center rounded-md p-2"
+                        className="bg-bg-default! border-border-default hover:bg-bg-none! flex h-10! w-7! items-center justify-center rounded-xl border p-2"
                       >
                         <DeleteBin fill="var(--color-icon-destructive)" className="bg-bg-" />
                       </Button>
@@ -82,14 +82,14 @@ function ClassesResponsiveTabs({
                           setSheetOpen(true);
                           setClassId(clss.classId);
                         }}
-                        className="bg-bg-state-secondary! hover:bg-bg-none! text-text-default flex h-7! items-center justify-center rounded-md p-2"
+                        className="bg-bg-default! border-border-default hover:bg-bg-none! text-text-default flex h-10! items-center justify-center rounded-xl border p-2"
                       >
                         <Edit fill="var(--color-icon-default-muted)" className="bg-bg-" /> Edit
                       </Button>
                     </PermissionCheck>
                   </div>
                 </div>
-                <div className="bg-bg-card border-border-darker flex flex-col gap-4 rounded-md border p-2 md:px-5 md:py-6">
+                <div className="bg-bg-default shadow-light border-border-darker flex flex-col gap-4 rounded-2xl border p-2 md:px-5 md:py-6">
                   <div className="">
                     {clss.subjects.length > 0 && (
                       <>
@@ -146,7 +146,7 @@ function ClassesResponsiveTabs({
         {!isPending && classesByLevelData && (activeLevel?.levelType === "SENIOR_SECONDARY" || activeLevel?.levelType === "JUNIOR_SECONDARY") && (
           <div className="mt-8 flex flex-col gap-6">
             {classesByLevelData?.data?.content?.map((clss: ClassInLevelDetails) => (
-              <div key={clss.classId} className="bg-bg-state-soft rounded-md p-1">
+              <div key={clss.classId} className="rounded-2xl bg-[#F6F8FC] p-2 dark:bg-white/5">
                 <div className="flex items-center justify-between px-5 py-2">
                   <div className="text-text-default text-sm font-medium">{toTitleCase(clss.className)} </div>
                   <div className="flex items-center gap-2">
@@ -156,7 +156,7 @@ function ClassesResponsiveTabs({
                           setOpenDelete(true);
                           setClassId(clss.classId);
                         }}
-                        className="bg-bg-state-secondary! hover:bg-bg-none! flex h-7! w-7! items-center justify-center rounded-md p-2"
+                        className="bg-bg-default! border-border-default hover:bg-bg-none! flex h-10! w-7! items-center justify-center rounded-xl border p-2"
                       >
                         <DeleteBin fill="var(--color-icon-destructive)" className="bg-bg-" />
                       </Button>
@@ -167,14 +167,14 @@ function ClassesResponsiveTabs({
                           setSheetOpen(true);
                           setClassId(clss.classId);
                         }}
-                        className="bg-bg-state-secondary! hover:bg-bg-none! text-text-default flex h-7! items-center justify-center rounded-md p-2"
+                        className="bg-bg-default! border-border-default hover:bg-bg-none! text-text-default flex h-10! items-center justify-center rounded-xl border p-2"
                       >
                         <Edit fill="var(--color-icon-default-muted)" className="bg-bg-" /> Edit
                       </Button>
                     </PermissionCheck>
                   </div>
                 </div>
-                <div className="bg-bg-card border-border-darker flex flex-col gap-4 rounded-md border p-2 md:px-5 md:py-2">
+                <div className="bg-bg-default shadow-light border-border-darker flex flex-col gap-4 rounded-2xl border p-2 md:px-5 md:py-2">
                   <div className="p-3">
                     {clss.departments.length > 0 && (
                       <>
@@ -295,7 +295,7 @@ function ClassesResponsiveTabs({
             setActiveLevel(levels[Number(value)]);
           }}
         >
-          <SelectTrigger className="bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal">
+          <SelectTrigger className="bg-bg-default! border-border-default text-text-default h-11 w-full rounded-xl border px-3 py-2 text-left text-sm font-normal">
             <SelectValue>
               <span className="text-text-default text-sm">{toTitleCase(levels[activeIndex].levelName)}</span>
             </SelectValue>
@@ -319,7 +319,7 @@ function ClassesResponsiveTabs({
       {modals}
       <div className="h-9 w-full">
         <div
-          className="bg-bg-state-soft hide-scrollbar flex max-w-150 items-center gap-2.5 overflow-x-auto rounded-full p-0.5 lg:max-w-160 xl:max-w-216"
+          className="hide-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl bg-[#F3F4F8] p-1.5 dark:bg-white/5"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {levels.map(level => {
@@ -332,8 +332,8 @@ function ClassesResponsiveTabs({
                 className={cn(
                   "transit flex shrink-0 justify-center px-4 py-2 text-sm font-medium whitespace-nowrap",
                   isActive
-                    ? "bg-bg-state-secondary border-border-darker text-text-default flex h-8 items-center justify-center gap-1 rounded-full border shadow-sm"
-                    : "text-text-muted flex h-8 items-center gap-1",
+                    ? "bg-bg-default text-text-default shadow-light flex h-10 items-center justify-center gap-1 rounded-xl"
+                    : "text-text-muted hover:text-text-default flex h-10 items-center gap-1 rounded-xl",
                 )}
               >
                 <span>{toTitleCase(level.levelName)}</span>
@@ -413,8 +413,8 @@ export const ClassesAndArms = ({
   return (
     <>
       <section className="">
-        <div className="mx-auto flex w-full flex-1 flex-col gap-4 px-4 pb-12 lg:px-36">
-          <div className="bg-bg-subtle border-border-default mb-5 flex w-full items-start justify-between rounded-md border p-4">
+        <div className="flex w-full flex-1 flex-col gap-4">
+          <div className="border-border-default mb-5 flex w-full items-start justify-between rounded-xl border bg-[#F6F8FC] p-4 dark:bg-white/5">
             <div className="">
               <div className="text-text-default text-md font-semibold">Do academic structures differ by school branch?</div>
               <div className="text-text-subtle text-sm font-normal">Turn ON for branch-specific structures. Keep OFF to share one setup.</div>
@@ -465,7 +465,7 @@ export const ClassesAndArms = ({
                     <PermissionCheck permissionUtility={canManageSettings}>
                       <Button
                         onClick={() => setAddClassOpen(true)}
-                        className="bg-bg-state-secondary! border-border-darker! text-text-default rounded-md! border shadow-sm lg:ml-[-149]"
+                        className="bg-bg-default! border-border-default border-border-darker! text-text-default rounded-md! border shadow-sm lg:ml-[-149]"
                       >
                         + Add Another Class
                       </Button>
@@ -474,7 +474,7 @@ export const ClassesAndArms = ({
                     <PermissionCheck permissionUtility={canManageSettings}>
                       <Button
                         onClick={() => setSheetOpen(true)}
-                        className="bg-bg-state-secondary! border-border-darker! text-text-default rounded-md! border shadow-sm lg:ml-[-149]"
+                        className="bg-bg-default! border-border-default border-border-darker! text-text-default rounded-md! border shadow-sm lg:ml-[-149]"
                       >
                         <Settings4 fill="var(--color-icon-default-muted)" /> Set Up Classes for This Level
                       </Button>

@@ -52,7 +52,7 @@ export const SubscriptionVerify = () => {
         <p className="text-text-muted text-xs">Your payment could not be confirmed. Please try again or contact support.</p>
         <Link
           href="/staff/settings/subscription/plans"
-          className="bg-bg-state-primary text-text-white-default rounded-md px-4 py-2 text-sm font-medium"
+          className="h-11 rounded-xl bg-[#FFB8E8] px-5 text-sm font-medium whitespace-nowrap text-[#1c1b29]"
         >
           Back to Plans
         </Link>

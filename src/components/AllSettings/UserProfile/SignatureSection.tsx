@@ -232,28 +232,28 @@ export const SignatureSection = ({
   const busy = isUploading || isSaving;
 
   return (
-    <div className="border-border-default flex flex-col gap-4 border-b py-4">
+    <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-4 rounded-2xl border p-4 md:p-6">
       <div>
-        <div className="text-text-default text-sm font-medium">Signature</div>
-        <div className="text-text-muted text-xs">Shown on report cards you are responsible for.</div>
+        <h2 className="text-text-default text-lg font-semibold md:text-xl">Signature</h2>
+        <div className="text-text-muted text-sm">Shown on report cards you are responsible for.</div>
       </div>
 
       {signature && (
-        <div className="border-border-default flex h-24 items-center justify-center rounded-md border bg-white p-2">
+        <div className="border-border-default flex h-24 items-center justify-center rounded-xl border bg-white p-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- remote user-uploaded image */}
           <img src={signature} alt="Your current signature" className="max-h-full object-contain" />
         </div>
       )}
 
-      <div className="bg-bg-input-soft flex w-fit gap-1 rounded-md p-1">
+      <div className="flex w-fit gap-1 rounded-2xl bg-[#F3F4F8] p-1.5 dark:bg-white/5">
         {(["draw", "upload"] as Mode[]).map(m => (
           <button
             key={m}
             type="button"
             onClick={() => setMode(m)}
             className={cn(
-              "rounded-sm px-3 py-1 text-xs font-medium capitalize",
-              mode === m ? "bg-bg-state-secondary text-text-default shadow" : "text-text-muted",
+              "h-9 rounded-xl px-4 text-sm font-medium capitalize",
+              mode === m ? "bg-bg-default text-text-default shadow-light" : "text-text-muted hover:text-text-default",
             )}
           >
             {m === "draw" ? "Draw" : "Upload photo"}
@@ -269,15 +269,22 @@ export const SignatureSection = ({
             onPointerMove={handleMove}
             onPointerUp={handleUp}
             onPointerCancel={handleUp}
-            className="border-border-darker h-40 w-full cursor-crosshair touch-none rounded-md border border-dashed bg-white"
+            className="border-border-darker h-40 w-full cursor-crosshair touch-none rounded-xl border border-dashed bg-white"
           />
           <div className="text-text-muted text-xs">Sign inside the box using your finger, stylus or mouse.</div>
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="hidden" onChange={handleFile} aria-label="Upload signature photo" />
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/png,image/jpeg"
+            className="hidden"
+            onChange={handleFile}
+            aria-label="Upload signature photo"
+          />
           {uploadPreview ? (
-            <div className="border-border-darker flex h-40 items-center justify-center rounded-md border border-dashed bg-white p-2">
+            <div className="border-border-darker flex h-40 items-center justify-center rounded-xl border border-dashed bg-white p-2">
               {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
               <img src={uploadPreview} alt="Signature preview" className="max-h-full object-contain" />
             </div>
@@ -285,12 +292,14 @@ export const SignatureSection = ({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="border-border-darker text-text-muted h-40 w-full rounded-md border border-dashed text-sm"
+              className="border-border-darker text-text-muted h-40 w-full rounded-xl border border-dashed text-sm"
             >
               Choose a photo of your signature
             </button>
           )}
-          <div className="text-text-muted text-xs">Sign with dark ink on plain white paper. The background is removed automatically. JPG or PNG, 2MB max.</div>
+          <div className="text-text-muted text-xs">
+            Sign with dark ink on plain white paper. The background is removed automatically. JPG or PNG, 2MB max.
+          </div>
         </div>
       )}
 
@@ -298,14 +307,14 @@ export const SignatureSection = ({
         <Button
           onClick={mode === "draw" ? clearDrawing : clearUpload}
           disabled={busy || !canSave}
-          className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! w-fit rounded-md border text-sm font-medium"
+          className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 w-fit rounded-xl border px-4 text-sm font-medium"
         >
           Clear
         </Button>
         <Button
           onClick={handleSave}
           disabled={busy || !canSave}
-          className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7!"
+          className="h-10 rounded-xl bg-[#FFB8E8]! px-4 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
         >
           {busy && <Spinner className="size-3" />}
           Save signature

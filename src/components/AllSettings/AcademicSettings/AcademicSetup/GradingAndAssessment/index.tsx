@@ -145,9 +145,9 @@ const AssessmentFields = ({ values, handleChange, handleBlur, level, branchId, b
   };
 
   return (
-    <div className="bg-bg-state-soft rounded-md px-2 pt-2">
+    <div className="rounded-2xl bg-[#F6F8FC] px-2 pt-2 dark:bg-white/5">
       <div className="text-text-default text-md px-4 py-2 font-semibold">Assessment</div>
-      <div className="bg-bg-card border-border-default rounded-md border px-5 py-6">
+      <div className="bg-bg-default shadow-light border-border-default rounded-2xl border px-5 py-6">
         <FieldArray name="assessments">
           {({ remove, push }) => (
             <>
@@ -159,10 +159,10 @@ const AssessmentFields = ({ values, handleChange, handleBlur, level, branchId, b
                       value={values.assessments[index].name}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      className="bg-bg-input-soft! text-text-default placeholder:text-text-muted/30 h-9! flex-1 border-none text-sm"
+                      className="bg-bg-default! border-border-default text-text-default placeholder:text-text-muted/30 h-11! flex-1 border text-sm"
                       placeholder="Continuous Assessment 1"
                     />
-                    <div className="bg-bg-input-soft flex h-9 w-17 items-center gap-1 rounded-md p-1">
+                    <div className="bg-bg-default border-border-default flex h-11 w-17 items-center gap-1 rounded-xl border p-1">
                       <Input
                         name={`assessments.${index}.weight`}
                         value={values.assessments[index].weight}
@@ -191,7 +191,11 @@ const AssessmentFields = ({ values, handleChange, handleBlur, level, branchId, b
                       <span className="hidden md:inline">Mid-term</span>
                     </label>
                     <PermissionCheck permissionUtility={canManageSettings}>
-                      <Button type="button" onClick={() => remove(index)} className="bg-bg-state-soft! hover:bg-bg-state-soft-hover! w-fit">
+                      <Button
+                        type="button"
+                        onClick={() => remove(index)}
+                        className="bg-bg-default! border-border-default hover:bg-bg-state-ghost-hover! w-fit border"
+                      >
                         <DeleteBin2 fill="var(--color-icon-default-subtle)" />
                       </Button>
                     </PermissionCheck>
@@ -220,7 +224,7 @@ const AssessmentFields = ({ values, handleChange, handleBlur, level, branchId, b
       </div>
       <div className="flex justify-end py-3">
         <PermissionCheck permissionUtility={canManageSettings}>
-          <Button onClick={submitAssessment} className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7!">
+          <Button onClick={submitAssessment} className="h-10! bg-[#FFB8E8]! text-[#1c1b29]! hover:bg-[#ffa6e2]!">
             {hasExistingAssessment ? "Update" : "Save"}
           </Button>
         </PermissionCheck>
@@ -292,10 +296,10 @@ const GradingFields = ({ values, handleChange, handleBlur, level, branchId, bran
   };
 
   return (
-    <div className="bg-bg-state-soft overflow-x-auto rounded-md px-2 pt-2">
+    <div className="overflow-x-auto rounded-2xl bg-[#F6F8FC] px-2 pt-2 dark:bg-white/5">
       <div className="text-text-default text-md px-4 py-2 font-semibold">Grading</div>
 
-      <div className="bg-bg-card border-border-default w-full rounded-md border px-5 py-6">
+      <div className="bg-bg-default shadow-light border-border-default w-full rounded-2xl border px-5 py-6">
         <FieldArray name="grades">
           {({ remove, push }) => (
             <div className="flex flex-col gap-4">
@@ -304,7 +308,7 @@ const GradingFields = ({ values, handleChange, handleBlur, level, branchId, bran
                   <div className="flex w-full flex-col items-center gap-2 md:w-1/3 md:flex-row">
                     <div className="flex w-full flex-col gap-2 md:w-17">
                       <Label className="text-text-muted text-sm">Grade</Label>
-                      <div className="bg-bg-input-soft flex h-9 items-center rounded-md px-2">
+                      <div className="bg-bg-default border-border-default flex h-11 items-center rounded-xl border px-2">
                         <Input
                           name={`grades.${index}.grade`}
                           value={values.grades[index].grade}
@@ -320,7 +324,7 @@ const GradingFields = ({ values, handleChange, handleBlur, level, branchId, bran
                     <div className="flex w-full flex-col gap-2">
                       <Label className="text-text-muted text-sm">Score</Label>
                       <div className="flex w-full items-center gap-2">
-                        <div className="bg-bg-input-soft flex h-9 w-full items-center rounded-md px-2 md:w-17">
+                        <div className="bg-bg-default border-border-default flex h-11 w-full items-center rounded-xl border px-2 md:w-17">
                           <Input
                             name={`grades.${index}.lowerLimit`}
                             value={values.grades[index].lowerLimit}
@@ -339,7 +343,7 @@ const GradingFields = ({ values, handleChange, handleBlur, level, branchId, bran
                           />
                         </div>
                         <div className="text-text-subtle w-1">-</div>
-                        <div className="bg-bg-input-soft flex h-9 w-full items-center rounded-md px-2 md:w-17">
+                        <div className="bg-bg-default border-border-default flex h-11 w-full items-center rounded-xl border px-2 md:w-17">
                           <Input
                             name={`grades.${index}.upperLimit`}
                             value={values.grades[index].upperLimit}
@@ -370,11 +374,15 @@ const GradingFields = ({ values, handleChange, handleBlur, level, branchId, bran
                         value={values.grades[index].remark}
                         onChange={handleChange}
                         onBlur={handleBlur}
-                        className="bg-bg-input-soft! placeholder:text-text-muted/30 text-text-default h-9! w-full border-none text-sm"
+                        className="bg-bg-default! border-border-default placeholder:text-text-muted/30 text-text-default h-11! w-full border text-sm"
                         placeholder="Excellent"
                       />
                       <PermissionCheck permissionUtility={canManageSettings}>
-                        <Button type="button" onClick={() => remove(index)} className="bg-bg-state-soft! hover:bg-bg-state-soft-hover! h-8 w-8 p-0">
+                        <Button
+                          type="button"
+                          onClick={() => remove(index)}
+                          className="bg-bg-default! border-border-default hover:bg-bg-state-ghost-hover! h-10 w-8 border p-0"
+                        >
                           <DeleteBin2 fill="var(--color-icon-default-subtle)" />
                         </Button>
                       </PermissionCheck>
@@ -397,11 +405,7 @@ const GradingFields = ({ values, handleChange, handleBlur, level, branchId, bran
       </div>
       <div className="flex justify-end py-3">
         <PermissionCheck permissionUtility={canManageSettings}>
-          <Button
-            type="button"
-            onClick={submitGrading}
-            className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7!"
-          >
+          <Button type="button" onClick={submitGrading} className="h-10! bg-[#FFB8E8]! text-[#1c1b29]! hover:bg-[#ffa6e2]!">
             {isAddingGrading && <Spinner className="text-text-white-default size-3" />}
             {hasExistingGradings ? "Update" : "Save"}
           </Button>
@@ -438,7 +442,7 @@ function BranchTabs({ activeBranch, setActiveBranch }: { activeBranch: Branch | 
               {" "}
               <School fill="var(--color-icon-default-muted)" /> Select Branch
             </Label>
-            <SelectTrigger className="bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal">
+            <SelectTrigger className="bg-bg-default! border-border-default text-text-default h-11 w-full rounded-xl border px-3 py-2 text-left text-sm font-normal">
               <SelectValue>
                 <span className="text-text-default text-sm">{activeBranch?.name}</span>
               </SelectValue>
@@ -581,7 +585,7 @@ const LevelTabsContainer = ({ levels, activeLevel, setActiveLevel, branchId, bra
                     setActiveLevel(levels[Number(value)]);
                   }}
                 >
-                  <SelectTrigger className="bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal">
+                  <SelectTrigger className="bg-bg-default! border-border-default text-text-default h-11 w-full rounded-xl border px-3 py-2 text-left text-sm font-normal">
                     <SelectValue>
                       <span className="text-text-default text-sm capitalize">{levels[activeIndex].levelName.replaceAll("_", " ").toLowerCase()}</span>
                     </SelectValue>
@@ -599,7 +603,7 @@ const LevelTabsContainer = ({ levels, activeLevel, setActiveLevel, branchId, bra
               <div className="w-full overflow-hidden">
                 <div className="h-9 w-full">
                   <div
-                    className="bg-bg-state-soft hide-scrollbar flex max-w-150 items-center gap-2.5 overflow-x-auto rounded-full p-0.5 lg:max-w-160 xl:max-w-216"
+                    className="hide-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl bg-[#F3F4F8] p-1.5 dark:bg-white/5"
                     style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                   >
                     {levels.map(level => {
@@ -612,8 +616,8 @@ const LevelTabsContainer = ({ levels, activeLevel, setActiveLevel, branchId, bra
                           className={cn(
                             "transit flex shrink-0 justify-center px-4 py-2 text-sm font-medium whitespace-nowrap capitalize",
                             isActive
-                              ? "bg-bg-state-secondary border-border-darker text-text-default flex h-8 items-center justify-center gap-1 rounded-full border shadow-sm"
-                              : "text-text-muted flex h-8 items-center gap-1",
+                              ? "bg-bg-default text-text-default shadow-light flex h-10 items-center justify-center gap-1 rounded-xl"
+                              : "text-text-muted hover:text-text-default flex h-10 items-center gap-1 rounded-xl",
                           )}
                         >
                           <span>{level.levelName.replaceAll("_", " ").toLowerCase()}</span>
@@ -685,8 +689,8 @@ export const GradingAndAssessment = ({
 
   return (
     <section>
-      <div className="mx-auto flex w-full flex-col gap-4 px-4 lg:px-36">
-        <div className="bg-bg-subtle border-border-default mb-5 flex w-full items-start justify-between rounded-md border p-4">
+      <div className="flex w-full flex-col gap-4">
+        <div className="border-border-default mb-5 flex w-full items-start justify-between rounded-xl border bg-[#F6F8FC] p-4 dark:bg-white/5">
           <div>
             <div className="text-text-default text-md font-semibold">Do academic structures differ by school branch?</div>
             <div className="text-text-subtle text-sm font-normal">Turn ON for branch-specific structures. Keep OFF to share one setup.</div>
@@ -713,7 +717,7 @@ export const GradingAndAssessment = ({
           </div>
         )}
 
-        {isLoading && <Skeleton className="bg-bg-input-soft h-100 w-full" />}
+        {isLoading && <Skeleton className="bg-bg-default border-border-default h-100 w-full border" />}
 
         {!isLoading && (
           <LevelTabsContainer
@@ -726,9 +730,9 @@ export const GradingAndAssessment = ({
         )}
       </div>
 
-      <div className="border-border-default bg-bg-default fixed right-0 bottom-0 left-0 z-10 flex justify-between border-t px-4 py-3 md:left-(--sidebar-w) lg:px-40">
+      <div className="border-border-default mt-6 flex items-center justify-between border-t pt-4">
         <Button
-          className="bg-bg-state-soft! hover:bg-bg-state-soft-hover! text-text-subtle h-7!"
+          className="bg-bg-default! border-border-default hover:bg-bg-state-ghost-hover! text-text-default h-10! border"
           onClick={() => {
             setIsEditing?.(false);
           }}
@@ -741,7 +745,7 @@ export const GradingAndAssessment = ({
           onClick={() => {
             setIsEditing?.(false);
           }}
-          className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7!"
+          className="h-10! bg-[#FFB8E8]! text-[#1c1b29]! hover:bg-[#ffa6e2]!"
         >
           Save Changes
         </Button>

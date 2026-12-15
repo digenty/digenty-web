@@ -10,7 +10,6 @@ import { useCheckoutSubscription, useGetCurrentSubscription, useGetPlans } from 
 import { useGetStudentsDistribution } from "@/hooks/queryHooks/useStudent";
 import { StudentsStatus } from "@/components/StudentAndParent/types";
 import { CheckoutResponseDto, PlanResponseDto } from "@/api/subscription";
-import { title } from "process";
 import { toast } from "@/components/Toast";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import { getApiErrorReason } from "@/lib/apiError";
@@ -102,17 +101,12 @@ export const AddStudentsForm = () => {
   const tier = tierForCount(studentCount);
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <h2 className="text-text-default text-xl font-semibold sm:text-2xl">Add Students to your Plan</h2>
-        <p className="text-text-subtle text-sm">Specify the number of students across all your branches</p>
-      </div>
-
+    <div className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <div className="bg-bg-default border-border-default flex flex-col gap-6 rounded-xl border p-4 sm:p-6">
+          <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-6 rounded-2xl border p-4 md:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-text-default text-sm font-medium">{planName} Plan</h3>
+              <h3 className="text-text-default text-lg font-semibold capitalize">{planName.toLowerCase()} plan</h3>
               <span className="text-text-default text-sm font-medium">
                 ₦{pricePerStudent.toLocaleString()} <span className="text-text-muted text-xs font-normal">per student</span>
               </span>
@@ -120,24 +114,24 @@ export const AddStudentsForm = () => {
             {currentPlan?.features?.length ? <p className="text-text-subtle text-xs">{currentPlan.features.length}+ modules</p> : null}
 
             <div className="flex flex-wrap items-center gap-2">
-              <Badge className="bg-bg-subtle text-text-subtle border-border-default h-6 rounded-md px-2 text-xs font-medium">
+              <Badge className="text-text-default h-7 rounded-full border-0 bg-[#F3F4F8] px-3 text-xs font-medium dark:bg-white/10">
                 <User3 fill="var(--color-icon-default-muted)" className="h-3 w-3" />
                 {totalActiveStudents.toLocaleString()} students
               </Badge>
-              <Badge className="bg-bg-subtle text-text-subtle border-border-default h-6 rounded-md px-2 text-xs font-medium">
+              <Badge className="text-text-default h-7 rounded-full border-0 bg-[#F3F4F8] px-3 text-xs font-medium dark:bg-white/10">
                 <BuildingFill fill="var(--color-icon-default-muted)" className="h-3 w-3" />
                 Capacity {(subscription?.data?.studentCapacity ?? 0).toLocaleString()}
               </Badge>
             </div>
 
             <div className="flex flex-col gap-3">
-              <label className="text-text-default text-xs font-medium">Number of Students</label>
+              <label className="text-text-default text-sm font-medium">Number of students</label>
               <div className="flex flex-wrap items-center gap-3">
-                <div className="bg-bg-subtle border-border-default flex h-10 w-full items-center overflow-hidden rounded-md border sm:max-w-72">
+                <div className="bg-bg-default border-border-default flex h-12 w-full items-center overflow-hidden rounded-xl border sm:max-w-80">
                   <button
                     type="button"
                     onClick={() => setStudentCount(Math.max(1, studentCount - 1))}
-                    className="hover:bg-bg-state-soft border-border-default flex h-full items-center justify-center border-r px-4"
+                    className="hover:bg-bg-state-soft border-border-default flex h-full items-center justify-center border-r px-5"
                   >
                     <Subtract fill="var(--color-icon-default)" className="h-3 w-3" />
                   </button>
@@ -165,7 +159,7 @@ export const AddStudentsForm = () => {
                   <button
                     type="button"
                     onClick={() => setStudentCount(studentCount + 1)}
-                    className="hover:bg-bg-state-soft border-border-default flex h-full items-center justify-center border-l px-4"
+                    className="hover:bg-bg-state-soft border-border-default flex h-full items-center justify-center border-l px-5"
                   >
                     <AddFill fill="var(--color-icon-default)" className="h-3 w-3" />
                   </button>
@@ -176,18 +170,16 @@ export const AddStudentsForm = () => {
                   onClick={() => {
                     if (totalActiveStudents > 0) setStudentCount(totalActiveStudents);
                   }}
-                  className="bg-bg-state-soft hover:bg-bg-state-soft-hover! text-text-subtle h-10 w-full rounded-md px-3 text-xs font-medium sm:w-auto"
+                  className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-11 w-full rounded-xl border px-5 text-sm font-medium whitespace-nowrap sm:w-auto"
                 >
                   Auto-Fill Active Students
                 </Button>
               </div>
               <p className="text-text-muted text-xs">Specify how many students you want to pay for</p>
-              <Badge className="bg-bg-badge-lime text-bg-basic-lime-strong border-border-default h-5 w-fit rounded-md px-1.5 text-xs font-medium">
-                {tier} Students Tier
-              </Badge>
+              <Badge className="h-6 w-fit rounded-full border-0 bg-[#EDE4FF] px-3 text-xs font-medium text-[#4A2FA0]">{tier} Students Tier</Badge>
             </div>
 
-            <div className="bg-bg-badge-blue flex gap-2 rounded-md p-3">
+            <div className="flex gap-2 rounded-xl bg-[#E4ECFF] p-3 dark:bg-[#1c2740]">
               <Information fill="var(--color-icon-informative)" className="h-4 w-4 shrink-0" />
               <p className="text-text-subtle text-xs leading-relaxed">You&apos;re paying for the exact number of active students</p>
             </div>

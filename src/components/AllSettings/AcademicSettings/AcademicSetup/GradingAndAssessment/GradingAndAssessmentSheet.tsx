@@ -130,9 +130,9 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
     <FormikProvider value={formik}>
       <div className="flex flex-col gap-4 p-6">
         {/* Assessment */}
-        <div className="bg-bg-state-soft rounded-md p-2">
+        <div className="rounded-2xl bg-[#F6F8FC] p-2 dark:bg-white/5">
           <div className="text-text-default text-md px-4 py-2 font-semibold">Assessment</div>
-          <div className="bg-bg-card border-border-default rounded-md border px-5 py-6">
+          <div className="bg-bg-default shadow-light border-border-default rounded-2xl border px-5 py-6">
             <FieldArray name="assessments">
               {({ remove, push }) => (
                 <>
@@ -144,10 +144,10 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
                           value={formik.values.assessments[index].name}
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
-                          className="bg-bg-input-soft! text-text-default placeholder:text-text-muted/30 h-9! flex-1 border-none text-sm"
+                          className="bg-bg-default! border-border-default text-text-default placeholder:text-text-muted/30 h-11! flex-1 border text-sm"
                           placeholder="Continuous Assessment 1"
                         />
-                        <div className="bg-bg-input-soft flex h-9 w-17 items-center gap-1 rounded-md p-1">
+                        <div className="bg-bg-default border-border-default flex h-11 w-17 items-center gap-1 rounded-xl border p-1">
                           <Input
                             name={`assessments.${index}.weight`}
                             value={formik.values.assessments[index].weight}
@@ -175,7 +175,11 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
                           <span className="hidden md:inline">Mid-term</span>
                         </label>
                         <PermissionCheck permissionUtility={canManageSettings}>
-                          <Button type="button" onClick={() => remove(index)} className="bg-bg-state-soft! hover:bg-bg-state-soft-hover! w-fit">
+                          <Button
+                            type="button"
+                            onClick={() => remove(index)}
+                            className="bg-bg-default! border-border-default hover:bg-bg-state-ghost-hover! w-fit border"
+                          >
                             <DeleteBin2 fill="var(--color-icon-default-subtle)" />
                           </Button>
                         </PermissionCheck>
@@ -205,9 +209,9 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
         </div>
 
         {/* Grading */}
-        <div className="bg-bg-state-soft overflow-x-auto rounded-md p-2">
+        <div className="overflow-x-auto rounded-2xl bg-[#F6F8FC] p-2 dark:bg-white/5">
           <div className="text-text-default text-md px-4 py-2 font-semibold">Grading</div>
-          <div className="bg-bg-card border-border-default w-full rounded-md border px-5 py-6">
+          <div className="bg-bg-default shadow-light border-border-default w-full rounded-2xl border px-5 py-6">
             <FieldArray name="grades">
               {({ remove, push }) => (
                 <div className="flex flex-col gap-4">
@@ -216,7 +220,7 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
                       <div className="flex w-full flex-col items-center gap-2 md:flex-row">
                         <div className="flex w-full flex-col gap-2 md:w-14">
                           <Label className="text-text-muted text-sm">Grade</Label>
-                          <div className="bg-bg-input-soft flex h-9 items-center rounded-md">
+                          <div className="bg-bg-default border-border-default flex h-11 items-center rounded-xl border">
                             <Input
                               name={`grades.${index}.grade`}
                               value={formik.values.grades[index].grade}
@@ -232,7 +236,7 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
                         <div className="flex w-full flex-col gap-2">
                           <Label className="text-text-muted text-sm">Score</Label>
                           <div className="flex w-full items-center gap-2">
-                            <div className="bg-bg-input-soft flex h-9 w-full items-center rounded-md">
+                            <div className="bg-bg-default border-border-default flex h-11 w-full items-center rounded-xl border">
                               <Input
                                 name={`grades.${index}.lowerLimit`}
                                 value={formik.values.grades[index].lowerLimit}
@@ -251,7 +255,7 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
                               />
                             </div>
                             <div className="text-text-subtle w-1">-</div>
-                            <div className="bg-bg-input-soft flex h-9 w-full items-center rounded-md">
+                            <div className="bg-bg-default border-border-default flex h-11 w-full items-center rounded-xl border">
                               <Input
                                 name={`grades.${index}.upperLimit`}
                                 value={formik.values.grades[index].upperLimit}
@@ -282,14 +286,14 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
                             value={formik.values.grades[index].remark}
                             onChange={formik.handleChange}
                             onBlur={formik.handleBlur}
-                            className="bg-bg-input-soft! placeholder:text-text-muted/30 text-text-default h-9! w-full border-none text-sm"
+                            className="bg-bg-default! border-border-default placeholder:text-text-muted/30 text-text-default h-11! w-full border text-sm"
                             placeholder="Excellent"
                           />
                           <PermissionCheck permissionUtility={canManageSettings}>
                             <Button
                               type="button"
                               onClick={() => remove(index)}
-                              className="bg-bg-state-soft! hover:bg-bg-state-soft-hover! h-8 w-8 p-0"
+                              className="bg-bg-default! border-border-default hover:bg-bg-state-ghost-hover! h-10 w-8 border p-0"
                             >
                               <DeleteBin2 fill="var(--color-icon-default-subtle)" />
                             </Button>
@@ -326,7 +330,7 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
         <Button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="bg-bg-state-secondary! border-border-darker! text-text-default rounded-md! border shadow-sm"
+          className="bg-bg-default! border-border-default border-border-darker! text-text-default rounded-md! border shadow-sm"
         >
           <Settings4 fill="var(--color-icon-default-muted)" />
           Set for all levels
@@ -335,7 +339,7 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
 
       {!isMobile && (
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-          <SheetContent className="bg-bg-card border-border-default w-full overflow-y-auto rounded-md border md:mt-4 md:mr-4 md:min-w-130">
+          <SheetContent className="bg-bg-default shadow-light border-border-default w-full overflow-y-auto rounded-2xl border md:mt-4 md:mr-4 md:min-w-130">
             <SheetHeader className="border-border-darker bg-bg-card-subtle rounded-t-md border-b px-4 py-3">
               <VisuallyHidden>
                 <SheetTitle>Quick Setup</SheetTitle>
@@ -348,7 +352,11 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
             <SheetFooter className="border-border-default border-t px-6 pt-4 pb-8">
               <div className="flex w-full items-center justify-between">
                 <SheetClose asChild>
-                  <Button type="button" variant="outline" className="bg-bg-state-soft! text-text-subtle hover:text-text-subtle! h-7 border-none px-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="bg-bg-default! border-border-default text-text-default hover:text-text-subtle! h-10 border border-none px-3"
+                  >
                     Close
                   </Button>
                 </SheetClose>
@@ -357,7 +365,7 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
                     type="button"
                     onClick={() => formik.submitForm()}
                     disabled={isOverWeight}
-                    className="bg-bg-state-primary! text-text-white-default hover:bg-bg-state-primary-hover! h-7 px-3"
+                    className="h-10 bg-[#FFB8E8]! px-3 text-[#1c1b29]! hover:bg-[#ffa6e2]!"
                   >
                     Apply to all levels
                   </Button>
@@ -375,7 +383,11 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
           <SheetFooter className="border-border-default border-t px-6 pt-4 pb-8">
             <div className="flex w-full items-center justify-between">
               <SheetClose asChild>
-                <Button type="button" variant="outline" className="bg-bg-state-soft! text-text-subtle hover:text-text-subtle! h-7 border-none px-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="bg-bg-default! border-border-default text-text-default hover:text-text-subtle! h-10 border border-none px-3"
+                >
                   Close
                 </Button>
               </SheetClose>
@@ -384,7 +396,7 @@ export const GradingAndAssessmentSheet = ({ branchId, branchSpecific }: { branch
                   type="button"
                   onClick={() => formik.submitForm()}
                   disabled={isOverWeight}
-                  className="bg-bg-state-primary! text-text-white-default hover:bg-bg-state-primary-hover! h-7 px-3"
+                  className="h-10 bg-[#FFB8E8]! px-3 text-[#1c1b29]! hover:bg-[#ffa6e2]!"
                 >
                   Apply to all levels
                 </Button>

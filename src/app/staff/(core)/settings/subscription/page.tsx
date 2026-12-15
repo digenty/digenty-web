@@ -8,9 +8,7 @@ import React from "react";
 const SettingSubscriptionPage = () => {
   return (
     <ModulePermissionsWrapper permissionUtility={canViewSettings}>
-      <div className="p-4 md:p-8">
-        <SettingSubscription />
-      </div>
+      <SettingSubscription />
     </ModulePermissionsWrapper>
   );
 };

@@ -1,15 +1,12 @@
 "use client";
 
-import { AddFill, BookOpen, DeleteBin2, Edit, Information, School } from "@digenty/icons";
+import { BookOpen, Information, School } from "@digenty/icons";
 import React, { useEffect, useState } from "react";
 
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { Button } from "@/components/ui/button";
 import { canManageSettings } from "@/lib/permissions/settings";
 import { cn, extractUniqueLevelsByType } from "@/lib/utils";
-
-import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -46,7 +43,7 @@ function LevelTabSwitch({
             {" "}
             <BookOpen fill="var(--color-icon-default-muted)" /> Select Level
           </Label>
-          <SelectTrigger className="bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal">
+          <SelectTrigger className="bg-bg-default! border-border-default text-text-default h-10 w-full rounded-xl border px-3 py-2 text-left text-sm font-normal">
             <SelectValue>
               <span className="text-text-default text-sm capitalize">{activeLevel?.levelName?.replaceAll("_", " ").toLowerCase()}</span>
             </SelectValue>
@@ -64,31 +61,26 @@ function LevelTabSwitch({
   }
 
   return (
-    <div className="h-9 w-auto overflow-hidden">
-      <div
-        className="bg-bg-state-soft hide-scrollbar flex max-w-full items-center gap-2.5 overflow-x-auto rounded-full p-0.5"
-        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-      >
-        {levels.map(level => {
-          const isActive = activeLevel?.levelName === level.levelName;
+    <div role="tablist" aria-label="Levels" className="hide-scrollbar flex max-w-full flex-wrap gap-1 rounded-2xl bg-[#F3F4F8] p-1.5 dark:bg-white/5">
+      {levels.map(level => {
+        const isActive = activeLevel?.levelName === level.levelName;
 
-          return (
-            <button
-              key={level.levelName}
-              type="button"
-              onClick={() => setActiveLevel(level)}
-              className={cn(
-                "transit flex shrink-0 justify-center px-4 py-2 text-sm font-medium whitespace-nowrap capitalize",
-                isActive
-                  ? "bg-bg-state-secondary border-border-darker text-text-default flex h-8 items-center justify-center gap-1 rounded-full border shadow-sm"
-                  : "text-text-muted flex h-8 items-center gap-1",
-              )}
-            >
-              <span>{level.levelName.replaceAll("_", " ").toLowerCase()}</span>
-            </button>
-          );
-        })}
-      </div>
+        return (
+          <button
+            key={level.levelName}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => setActiveLevel(level)}
+            className={cn(
+              "h-10 shrink-0 cursor-pointer rounded-xl px-4 text-sm font-medium whitespace-nowrap capitalize transition-all",
+              isActive ? "bg-bg-default text-text-default shadow-light" : "text-text-muted hover:text-text-default",
+            )}
+          >
+            {level.levelName.replaceAll("_", " ").toLowerCase()}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -117,7 +109,7 @@ function BranchTabSwitch({ activeBranch, setActiveBranch }: { activeBranch: Bran
             {" "}
             <School fill="var(--color-icon-default-muted)" /> Select Branch
           </Label>
-          <SelectTrigger className="bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal">
+          <SelectTrigger className="bg-bg-default! border-border-default text-text-default h-10 w-full rounded-xl border px-3 py-2 text-left text-sm font-normal">
             <SelectValue>
               <span className="text-text-default text-sm">{activeBranch?.name}</span>
             </SelectValue>
@@ -135,24 +127,28 @@ function BranchTabSwitch({ activeBranch, setActiveBranch }: { activeBranch: Bran
   }
 
   return (
-    <div className="hide-scrollbar flex w-full items-center gap-3 overflow-x-auto">
-      {isLoadingBranches && <Skeleton className="h-9 w-32 shrink-0" />}
+    <div role="tablist" aria-label="Branches" className="hide-scrollbar flex w-full items-center gap-2 overflow-x-auto">
+      {isLoadingBranches && <Skeleton className="h-10 w-32 shrink-0 rounded-xl" />}
       {branchesData?.data?.map((branchItem: BranchWithClassLevels) => {
         const branch = branchItem.branch;
         const isActive = activeBranch?.id === branch.id;
 
         return (
-          <Button
+          <button
             key={branch.id}
             type="button"
+            role="tab"
+            aria-selected={isActive}
             onClick={() => setActiveBranch(branch)}
             className={cn(
-              "hover:bg-bg-none! shrink-0 cursor-pointer rounded-none px-3 py-2.5 text-center whitespace-nowrap transition-all duration-150",
-              isActive && "border-border-informative border-b-[1.5px]",
+              "h-10 shrink-0 cursor-pointer rounded-xl border px-4 text-sm font-medium whitespace-nowrap transition-colors",
+              isActive
+                ? "border-[#DCE8FF] bg-[#DCE8FF] text-[#1c1b29]"
+                : "border-border-default bg-bg-default text-text-muted hover:text-text-default",
             )}
           >
-            <span className={cn("text-sm font-medium", isActive ? "text-text-informative" : "text-text-muted")}>{branch.name}</span>
-          </Button>
+            {branch.name}
+          </button>
         );
       })}
     </div>
@@ -194,45 +190,41 @@ export const AcademicAssAndGradeSetupDone = () => {
           <GradingAndAssessment isEditing={isEditing} setIsEditing={setIsEditing} />
         </div>
       ) : (
-        <div className="mx-auto flex w-full items-center justify-center pb-12 md:max-w-200">
-          <div className="w-full">
-            <div className="mb-5 flex w-full items-start justify-between">
-              <div className="text-text-default text-xl font-semibold">Assessment & Grading</div>
-
-              <PermissionCheck permissionUtility={canManageSettings}>
-                <Button
-                  onClick={() => setIsEditing(true)}
-                  className="bg-bg-state-secondary! border-border-darker hover:bg-bg-none! text-text-default flex h-7! items-center justify-center rounded-md border p-2"
-                >
-                  <Edit fill="var(--color-icon-default-muted)" className="bg-bg-" /> Edit
-                </Button>
-              </PermissionCheck>
+        <div className="flex w-full flex-col gap-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h1 className="text-xl font-semibold md:text-2xl">Assessment &amp; grading</h1>
+              <p className="text-text-muted text-sm">How scores add up and which grade a total gets, per level.</p>
             </div>
-
-            <div className="bg-bg-basic-sky-subtle border-bg-basic-sky-accent mb-5 flex items-start gap-2 rounded-md border p-3">
-              <Information fill="var(--color-icon-default-muted)" className="mt-0.5 size-4 shrink-0" />
-              <div className="text-text-default text-sm">
-                These weights and grade bands decide how every student&apos;s report card looks for this level — assessment weights determine how CA
-                and Exam scores combine into each subject&apos;s total, and the grading bands decide which grade and remark that total gets.
-              </div>
-            </div>
-
-            <div className="border-border-default mb-5 flex w-full items-center gap-3">
-              <BranchTabSwitch
-                activeBranch={activeBranch}
-                setActiveBranch={branch => {
-                  setActiveBranch(branch);
-                  setActiveLevel(null);
-                }}
-              />
-            </div>
-
-            <div className="border-border-default mb-5 flex w-full items-center gap-3">
-              <LevelTabSwitch levels={levels} activeLevel={activeLevel} setActiveLevel={setActiveLevel} />
-            </div>
-
-            <ClassesTabSetup levels={levels} activeLevel={activeLevel} />
+            <PermissionCheck permissionUtility={canManageSettings}>
+              <Button
+                onClick={() => setIsEditing(true)}
+                className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 shrink-0 rounded-xl border px-4 text-sm font-medium"
+              >
+                Edit
+              </Button>
+            </PermissionCheck>
           </div>
+
+          <div className="flex items-start gap-3 rounded-xl bg-[#F3F7FF] p-4 dark:bg-[#1c2740]">
+            <Information fill="var(--color-icon-default-muted)" className="mt-0.5 size-4 shrink-0" />
+            <div className="text-text-default text-sm">
+              These weights and grade bands decide how every student&apos;s report card looks for this level — assessment weights determine how CA and
+              Exam scores combine into each subject&apos;s total, and the grading bands decide which grade and remark that total gets.
+            </div>
+          </div>
+
+          <BranchTabSwitch
+            activeBranch={activeBranch}
+            setActiveBranch={branch => {
+              setActiveBranch(branch);
+              setActiveLevel(null);
+            }}
+          />
+
+          <LevelTabSwitch levels={levels} activeLevel={activeLevel} setActiveLevel={setActiveLevel} />
+
+          <ClassesTabSetup levels={levels} activeLevel={activeLevel} />
         </div>
       )}
     </div>
@@ -249,130 +241,152 @@ export const ClassesTabSetup = ({ levels, activeLevel }: { levels: ClassLevel[];
   );
 };
 
+const PART_COLORS = ["#C7DCFF", "#D6C2FF", "#FFB8E8", "#FFD166", "#A8EBC8"];
+const SECTION_CARD = "border-border-default bg-bg-default shadow-light flex flex-col gap-4 rounded-2xl border p-4 md:p-6";
+
 export const ClassAssessmentSetup = ({ levelId }: { levelId?: number }) => {
   const { data: assessmentsData, isPending: isLoadingAssessments } = useGetAssessmentsByLevel(levelId);
   const { data: gradingsData, isPending: isLoadingGradings } = useGetGradingsByLevel(levelId);
 
-  const assessments = assessmentsData?.data?.assessments || [];
-  const gradings = gradingsData?.data || [];
-  const totalWeight = assessments.reduce((acc: number, curr: AssessmentType) => acc + (curr.weight || 0), 0);
+  const assessments: AssessmentType[] = assessmentsData?.data?.assessments || [];
+  const gradings: SchoolGrading[] = [...(gradingsData?.data || [])].sort((a, b) => a.lowerLimit - b.lowerLimit);
+  const totalWeight = assessments.reduce((acc, curr) => acc + (curr.weight || 0), 0);
 
-  if (isLoadingAssessments || isLoadingGradings) return <Skeleton className="bg-bg-state-soft h-100 w-full" />;
+  if (isLoadingAssessments || isLoadingGradings) return <Skeleton className="h-96 w-full rounded-2xl" />;
+
+  const gradeTone = (index: number) => {
+    if (gradings.length < 2) return { bg: "#E3F6EA", fg: "#1B7A4B" };
+    if (index === 0) return { bg: "#FFE3E1", fg: "#B42318" };
+    if (index === gradings.length - 1) return { bg: "#E3F6EA", fg: "#1B7A4B" };
+    return { bg: "#FFF1CC", fg: "#9A6700" };
+  };
 
   return (
-    <div className="mt-8 flex flex-col gap-6">
-      <div className="bg-bg-state-soft rounded-md p-2">
-        <div className="text-text-default text-md px-4 py-2 font-semibold">Assessment</div>
-        <div className="bg-bg-card border-border-default space-y-2 rounded-md border p-4 md:px-5 md:py-6">
-          <div className="flex flex-col gap-2">
-            {assessments.length > 0 ? (
-              assessments.map((asst: AssessmentType) => (
-                <div key={asst.id} className="mb-2 flex items-center justify-between gap-2">
-                  <Input className="bg-bg-input-soft! text-text-default h-9! flex-1 border-none" value={asst.name} readOnly type="text" />
-                  <div className="bg-bg-input-soft flex h-9 w-17 items-center gap-1 rounded-md p-1">
-                    <Input className="text-text-default h-7! w-full border-none bg-none! p-0" value={asst.weight} readOnly type="number" />
-                    <span className="text-text-muted">%</span>
-                  </div>
-                  <label className="text-text-subtle flex shrink-0 items-center gap-1.5 text-xs">
-                    <Checkbox checked={!!asst.includeInMidterm} disabled aria-label="Included in mid-term report" />
-                    <span className="hidden md:inline">Mid-term</span>
-                  </label>
-                </div>
-              ))
-            ) : (
-              <div className="text-text-muted py-4 text-center text-sm">No assessments configured for this level.</div>
-            )}
-          </div>
+    <div className="flex flex-col gap-4">
+      <section className={SECTION_CARD}>
+        <div>
+          <h2 className="text-lg font-semibold">How a subject score adds up</h2>
+          <p className="text-text-muted text-sm">
+            Each part counts for a share of the final 100. Parts ticked for mid-term show on the mid-term report.
+          </p>
+        </div>
 
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-end">
-            <div className="flex items-center gap-2 justify-self-end">
-              <div className="text-text-subtle text-sm">Total Weight</div>
-              <div className="text-text-default text-sm font-medium">{totalWeight}%</div>
+        {assessments.length === 0 ? (
+          <p className="text-text-muted rounded-xl bg-[#F6F8FC] p-4 text-sm dark:bg-white/5">No assessments configured for this level.</p>
+        ) : (
+          <>
+            <div className="flex h-11 overflow-hidden rounded-xl">
+              {assessments.map((a, i) => (
+                <div
+                  key={a.id}
+                  className="flex min-w-0 items-center justify-center px-2 text-sm font-semibold text-[#1c1b29]"
+                  style={{ flexGrow: Math.max(a.weight, 1), flexBasis: 0, background: PART_COLORS[i % PART_COLORS.length] }}
+                >
+                  <span className="truncate">
+                    {a.name} {a.weight}%
+                  </span>
+                </div>
+              ))}
             </div>
-          </div>
-        </div>
-      </div>
 
-      <div className="bg-bg-state-soft overflow-x-auto rounded-md p-2">
-        <div className="text-text-default text-md px-4 py-2 pb-2 font-semibold">Grading </div>
-        <div className="bg-bg-card border-border-default hidden w-full rounded-md border px-5 py-6 md:block">
-          <table className="w-full border-none">
-            {gradings.length > 0 && (
-              <thead>
-                <tr className="">
-                  <th className="text-text-muted px-3 py-2 text-left text-sm font-medium">Grade</th>
-                  <th className="text-text-muted px-3 py-2 text-left text-sm font-medium">Score</th>
-                  <th></th>
-                  <th></th>
-                  <th className="text-text-muted w-full px-3 py-2 text-left text-sm font-medium">Remark</th>
-                </tr>
-              </thead>
-            )}
-
-            <tbody>
-              {gradings.length > 0 ? (
-                gradings.map((grd: SchoolGrading) => (
-                  <tr key={grd.id} className="">
-                    <td className="px-3 py-2">
-                      <div className="bg-bg-input-soft flex h-9 w-27 items-center gap-1 rounded-md px-2">
-                        <Input readOnly value={grd.grade} className="text-text-default h-7! w-full border-none bg-transparent p-0" />
-                      </div>
-                    </td>
-                    <td className="px-3 py-2">
-                      <div className="bg-bg-input-soft flex h-9 w-27 items-center gap-1 rounded-md px-2">
-                        <Input readOnly value={grd.lowerLimit} className="text-text-default h-7! w-full border-none bg-transparent p-0" />
-                      </div>
-                    </td>
-                    <td className="text-text-subtle w-1">-</td>
-                    <td className="px-3 py-2">
-                      <div className="bg-bg-input-soft flex h-9 w-27 items-center gap-1 rounded-md px-2">
-                        <Input readOnly value={grd.upperLimit} className="text-text-default h-7! w-full border-none bg-transparent p-0" />
-                      </div>
-                    </td>
-                    <td className="w-full px-3 py-2">
-                      <Input readOnly className="bg-bg-input-soft! text-text-default h-9! w-full border-none" value={grd.remark} />
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={5} className="text-text-muted py-4 text-center text-sm">
-                    No gradings configured for this level.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="flex flex-col gap-2 md:hidden">
-          {gradings.length > 0 ? (
-            gradings.map((grd: SchoolGrading) => (
-              <div key={grd.id} className="bg-bg-card border-border-default flex w-full flex-col gap-3 rounded-md border px-5 py-6">
-                <div className="flex flex-col">
-                  <Label className="text-text-default text-sm font-medium">Grade</Label>
-                  <Input readOnly value={grd.grade} className="text-text-default bg-bg-input-soft! h-7! w-full border-none" />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label className="text-text-default text-sm font-medium">Score</Label>
-                  <div className="flex w-full items-center gap-2">
-                    <Input readOnly value={grd.lowerLimit} className="text-text-default bg-bg-input-soft! h-7! w-full border-none" />
-                    <span className="text-text-default text-xs">to</span>
-                    <Input readOnly value={grd.upperLimit} className="text-text-default bg-bg-input-soft! h-7! w-full border-none" />
+            <div className="flex flex-col">
+              {assessments.map((asst, i) => (
+                <div key={asst.id} className={cn("flex flex-col gap-3 py-4", i > 0 && "border-border-default border-t")}>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="size-3 shrink-0 rounded-sm" style={{ background: PART_COLORS[i % PART_COLORS.length] }} />
+                      <span className="truncate font-medium">{asst.name}</span>
+                    </div>
+                    <div className="text-text-muted flex shrink-0 items-center gap-2 text-sm">
+                      counts for
+                      <span className="border-border-default text-text-default flex h-10 min-w-14 items-center justify-center rounded-xl border px-3 font-medium">
+                        {asst.weight}
+                      </span>
+                      %
+                    </div>
                   </div>
+                  <span
+                    className={cn(
+                      "w-fit rounded-full border px-3 py-1 text-xs font-medium",
+                      asst.includeInMidterm ? "border-[#BFE6CF] bg-[#EAF8EF] text-[#1B7A4B]" : "border-border-default text-text-muted bg-bg-default",
+                    )}
+                  >
+                    {asst.includeInMidterm ? "✓ On mid-term report" : "Not on mid-term"}
+                  </span>
                 </div>
+              ))}
+            </div>
 
-                <div className="flex w-full flex-col gap-2">
-                  <Label className="text-text-default text-sm font-medium">Remark</Label>
-                  <Input readOnly className="bg-bg-input-soft! text-text-default h-7! w-full border-none" value={grd.remark} />
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="text-text-muted py-4 text-center text-sm">No gradings configured for this level.</div>
-          )}
+            <div className="flex justify-end">
+              <span
+                className={cn(
+                  "rounded-full px-3 py-1 text-xs font-medium",
+                  totalWeight === 100 ? "bg-[#EAF8EF] text-[#1B7A4B]" : "bg-[#FFF1CC] text-[#9A6700]",
+                )}
+              >
+                {totalWeight === 100 ? "✓ Adds up to 100%" : `Adds up to ${totalWeight}% — should be 100%`}
+              </span>
+            </div>
+          </>
+        )}
+      </section>
+
+      <section className={SECTION_CARD}>
+        <div>
+          <h2 className="text-lg font-semibold">Grades</h2>
+          <p className="text-text-muted text-sm">Which grade and remark a final score gets.</p>
         </div>
-      </div>
+
+        {gradings.length === 0 ? (
+          <p className="text-text-muted rounded-xl bg-[#F6F8FC] p-4 text-sm dark:bg-white/5">No gradings configured for this level.</p>
+        ) : (
+          <>
+            <div className="flex h-11 overflow-hidden rounded-xl">
+              {gradings.map((g, i) => (
+                <div
+                  key={g.id}
+                  className="flex min-w-0 items-center justify-center px-2 text-sm font-semibold"
+                  style={{
+                    flexGrow: Math.max(g.upperLimit - g.lowerLimit + 1, 1),
+                    flexBasis: 0,
+                    background: gradeTone(i).bg,
+                    color: gradeTone(i).fg,
+                  }}
+                >
+                  <span className="truncate">
+                    {g.grade} · {g.lowerLimit}–{g.upperLimit}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-border-default overflow-hidden rounded-xl border">
+              <div className="text-text-muted grid grid-cols-[64px_1fr_1fr] bg-[#F6F8FC] px-4 py-2.5 text-xs font-medium dark:bg-white/5">
+                <span>Grade</span>
+                <span>Score from – to</span>
+                <span>Remark parents see</span>
+              </div>
+              {[...gradings].reverse().map(g => {
+                const tone = gradeTone(gradings.indexOf(g));
+                return (
+                  <div key={g.id} className="border-border-default grid grid-cols-[64px_1fr_1fr] items-center border-t px-4 py-3 text-sm">
+                    <span
+                      className="flex size-7 items-center justify-center rounded-full text-xs font-bold"
+                      style={{ background: tone.bg, color: tone.fg }}
+                    >
+                      {g.grade}
+                    </span>
+                    <span>
+                      {g.lowerLimit} – {g.upperLimit}
+                    </span>
+                    <span className="truncate">{g.remark}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </section>
     </div>
   );
 };
