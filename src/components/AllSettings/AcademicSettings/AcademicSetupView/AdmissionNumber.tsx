@@ -7,13 +7,12 @@ import { PermissionCheck } from "@/components/ModulePermissionsWrapper/Permissio
 import { toast } from "@/components/Toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Toggle } from "@/components/Toggle";
+import { CARD, CardHeader, FIELD, FieldBlock, OUTLINE_BTN, PINK_BTN, READ_FIELD, Segmented, ToggleRow } from "../../InvoiceSettings/ui";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useGetAdmissionNumberDetails, useUpdateAdmissionNumber } from "@/hooks/queryHooks/useAdmisssion";
 import { canManageSettings } from "@/lib/permissions/settings";
-import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { getApiErrorMessage } from "@/lib/apiError";
 
@@ -106,191 +105,115 @@ export const AdmissionNumberSetupDone = () => {
     }
   };
 
+  const separatorOptions = [
+    { value: "/", label: "/" },
+    { value: "-", label: "-" },
+    { value: "_", label: "_" },
+    { value: ".", label: "." },
+  ];
+  if (separator && !separatorOptions.some(o => o.value === separator)) separatorOptions.push({ value: separator, label: separator });
+
+  const disabled = !isEditing;
+
   return (
     <div className="w-full">
-      <div
-        className={cn(
-          "mx-auto flex w-full items-center justify-center pb-20 md:w-151",
-          !isEditing && "mx-auto flex w-full items-center justify-center md:max-w-200",
-        )}
-      >
-        <div className="flex w-full flex-col gap-6">
-          {isLoading && (
-            <div className="flex flex-col gap-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="bg-bg-input-soft h-15 w-full" />
-              ))}
-            </div>
-          )}
-          {!isLoading && isError && (
-            <div className="flex h-80 w-full items-center justify-center">
-              <ErrorComponent
-                title="Could not get Admission Numbers"
-                description={`${error.message || "This is our problem, we are looking into it so as to serve you better"}`}
-                buttonText="Go to the Home page"
-              />
-            </div>
-          )}
-          {!isLoading && !isError && (
-            <>
-              <div className="mb-5 flex w-full items-start justify-between">
-                <div className="text-text-default text-xl font-semibold">Admission Number</div>
+      {isLoading && (
+        <div className="flex flex-col gap-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 w-full rounded-xl" />
+          ))}
+        </div>
+      )}
+      {!isLoading && isError && (
+        <div className="flex h-80 w-full items-center justify-center">
+          <ErrorComponent
+            title="Could not get Admission Numbers"
+            description={`${error.message || "This is our problem, we are looking into it so as to serve you better"}`}
+            buttonText="Go to the Home page"
+          />
+        </div>
+      )}
+      {!isLoading && !isError && (
+        <section className={CARD}>
+          <CardHeader
+            title="Admission numbers"
+            subtitle="Given to each new student automatically. Change the parts and watch the example update."
+            action={
+              !isEditing && (
+                <PermissionCheck permissionUtility={canManageSettings}>
+                  <Button type="button" onClick={handleEdit} className={OUTLINE_BTN}>
+                    <Edit fill="var(--color-icon-default-muted)" /> Edit
+                  </Button>
+                </PermissionCheck>
+              )
+            }
+          />
 
-                {!isEditing ? (
-                  <PermissionCheck permissionUtility={canManageSettings}>
-                    <Button
-                      type="button"
-                      onClick={handleEdit}
-                      className="bg-bg-state-secondary! border-border-darker hover:bg-bg-none! text-text-default flex h-7! items-center justify-center rounded-md border p-2"
-                    >
-                      <Edit fill="var(--color-icon-default-muted)" /> Edit
-                    </Button>
-                  </PermissionCheck>
-                ) : null}
-              </div>
+          <div className="flex flex-col items-center gap-1 rounded-2xl bg-[#EAFBF1] px-4 py-8 text-center dark:bg-[#12301f]">
+            <span className="text-sm text-[#1B7A4B]">Example of the next admission number</span>
+            <span className="text-3xl font-bold tracking-wide break-all text-[#0F5A36] md:text-5xl dark:text-[#7be0a8]">{preview}</span>
+          </div>
 
-              <div className="flex flex-col gap-2">
-                <Label className="text-text-default text-sm font-medium">Admission Number Prefix</Label>
-                {isEditing ? (
-                  <Input
-                    value={prefix}
-                    onChange={e => setPrefix(e.target.value)}
-                    className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
-                    placeholder="e.g. ADM-"
-                  />
-                ) : (
-                  <div className="bg-bg-input-soft text-text-default flex h-9 items-center rounded-md px-3 text-sm">
-                    {admissionResponse?.data?.prefix || "-—"}
-                  </div>
-                )}
-                <div className="text-text-muted text-xs">Common formats: ADM-, STD-, PUP-</div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <Label className="text-text-default text-sm font-medium">Number Format</Label>
-                <div className="bg-bg-input-soft text-text-default flex h-9 items-center rounded-md px-3 text-sm">{currentYear}</div>
-                <div className="text-text-muted text-xs">The current year, automatically included in the admission number</div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <Label className="text-text-default text-sm font-medium">Starting Number</Label>
-                {isEditing ? (
-                  <Input
-                    value={startingNumber}
-                    onChange={e => setStartingNumber(e.target.value)}
-                    type="number"
-                    className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
-                    placeholder="1"
-                  />
-                ) : (
-                  <div className="bg-bg-input-soft text-text-default flex h-9 items-center rounded-md px-3 text-sm">
-                    {admissionResponse?.data?.startingNumber || "-—"}
-                  </div>
-                )}
-                <div className="text-text-muted text-xs">The first admission number to use</div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <Label className="text-text-default text-sm font-medium">Padding</Label>
-                {isEditing ? (
-                  <Select value={padding} onValueChange={setPadding}>
-                    <SelectTrigger className="bg-bg-input-soft! h-9! w-full rounded-md border-none">
-                      <SelectValue>
-                        <span className="text-text-default text-sm">{padding ? `${padding} Digits` : "Select padding"}</span>
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent className="bg-bg-card border-border-default">
-                      {DIGITS.map(dgt => (
-                        <SelectItem key={dgt} value={String(dgt)} className="text-text-default text-sm font-medium">
-                          {dgt} Digits
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <div className="bg-bg-input-soft text-text-default flex h-9 items-center rounded-md px-3 text-sm">
-                    {admissionResponse?.data?.padding ? `${admissionResponse?.data?.padding} Digits` : "-—"}
-                  </div>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <Label className="text-text-default text-sm font-medium">Separator</Label>
-                {isEditing ? (
-                  <Input
-                    value={separator}
-                    onChange={e => setSeparator(e.target.value)}
-                    className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
-                    placeholder="e.g. - or /"
-                  />
-                ) : (
-                  <div className="bg-bg-input-soft text-text-default flex h-9 items-center rounded-md px-3 text-sm">
-                    {admissionResponse?.data?.separator || "-—"}
-                  </div>
-                )}
-                <div className="text-text-muted text-xs">Character used between parts of the admission number, e.g. - or /</div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <Label className="text-text-default text-sm font-medium">Include Class of Entry</Label>
-                {isEditing ? (
-                  <Select value={includeClassOfEntry} onValueChange={setIncludeClassOfEntry}>
-                    <SelectTrigger className="bg-bg-input-soft! h-9! w-full rounded-md border-none">
-                      <SelectValue placeholder="Select option">
-                        <span className="text-text-default text-sm">
-                          {includeClassOfEntry ? (includeClassOfEntry === "true" ? "Yes" : "No") : "Select option"}
-                        </span>
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent className="bg-bg-card border-border-default">
-                      <SelectItem value="true" className="text-text-default text-sm font-medium">
-                        Yes
-                      </SelectItem>
-                      <SelectItem value="false" className="text-text-default text-sm font-medium">
-                        No
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <div className="bg-bg-input-soft text-text-default flex h-9 items-center rounded-md px-3 text-sm">
-                    {admissionResponse?.data?.includeClassOfEntry !== undefined
-                      ? admissionResponse?.data?.includeClassOfEntry
-                        ? "Yes"
-                        : "No"
-                      : "-—"}
-                  </div>
-                )}
-                <div className="text-text-muted text-xs">Whether the student&apos;s class of entry appears in the admission number</div>
-              </div>
-
-              {isEditing && (
-                <div className="border-border-default bg-bg-basic-blue-subtle flex w-full items-center gap-2 rounded-md border px-3 py-2.5">
-                  <div className="bg-bg-basic-blue-accent border-border-default h-6 w-1 border-2" />
-                  <div className="text-text-subtle text-sm">Next Admission Number: {preview}</div>
-                </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            <FieldBlock label="Starts with" hint="Short school code, e.g. ZOK or ADM">
+              {isEditing ? (
+                <Input value={prefix} onChange={e => setPrefix(e.target.value)} className={FIELD} placeholder="e.g. ADM" />
+              ) : (
+                <div className={READ_FIELD}>{prefix || "—"}</div>
               )}
-            </>
-          )}
-        </div>
-      </div>
+            </FieldBlock>
 
-      {isEditing && (
-        <div className="border-border-default bg-bg-default fixed right-0 bottom-0 left-0 z-10 flex justify-between border-t px-4 py-3 md:left-(--sidebar-w) md:px-36">
-          <Button type="button" onClick={handleCancel} disabled={isSaving} className="bg-bg-state-soft! text-text-subtle h-7! rounded-md">
-            Cancel
-          </Button>
-          <PermissionCheck permissionUtility={canManageSettings}>
-            <Button
-              type="button"
-              onClick={handleSave}
-              disabled={isSaving}
-              className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default h-7! rounded-md"
-            >
-              {isSaving && <Spinner className="text-text-white-default" />}
-              Save changes
-            </Button>
-          </PermissionCheck>
-        </div>
+            <FieldBlock label="Next number" hint="Counts up from here">
+              {isEditing ? (
+                <Input value={startingNumber} onChange={e => setStartingNumber(e.target.value)} type="number" className={FIELD} placeholder="1" />
+              ) : (
+                <div className={READ_FIELD}>{startingNumber || "—"}</div>
+              )}
+            </FieldBlock>
+
+            <FieldBlock label="Separator" hint="Character between the parts of the number">
+              <Segmented label="Separator" options={separatorOptions} value={separator} onChange={setSeparator} disabled={disabled} />
+            </FieldBlock>
+
+            <FieldBlock label="Number length">
+              <Segmented
+                label="Number length"
+                options={DIGITS.map(d => ({ value: String(d), label: `${d} digits` }))}
+                value={padding}
+                onChange={setPadding}
+                disabled={disabled}
+              />
+            </FieldBlock>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <ToggleRow title="Include the year they joined" hint={`Adds ${currentYear} — always included`}>
+              <Toggle withBorder={false} checked readOnly disabled />
+            </ToggleRow>
+            <ToggleRow title="Include the class they joined" hint="Adds e.g. JSS1">
+              <Toggle
+                withBorder={false}
+                checked={includeClassOfEntry === "true"}
+                disabled={disabled}
+                onChange={e => setIncludeClassOfEntry((e.target as HTMLInputElement).checked ? "true" : "false")}
+              />
+            </ToggleRow>
+          </div>
+
+          {isEditing && (
+            <div className="border-border-default flex items-center justify-end gap-2 border-t pt-4">
+              <Button type="button" onClick={handleCancel} disabled={isSaving} className={OUTLINE_BTN}>
+                Cancel
+              </Button>
+              <PermissionCheck permissionUtility={canManageSettings}>
+                <Button type="button" onClick={handleSave} disabled={isSaving} className={PINK_BTN}>
+                  {isSaving && <Spinner className="size-4" />}
+                  Save changes
+                </Button>
+              </PermissionCheck>
+            </div>
+          )}
+        </section>
       )}
     </div>
   );

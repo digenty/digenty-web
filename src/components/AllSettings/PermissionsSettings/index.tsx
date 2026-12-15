@@ -1,61 +1,65 @@
 "use client";
 
+import { PageTrail } from "@/components/PageTrail";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { SettingsSideNav } from "../SettingsSideNav";
 import { RolesAndPermissions } from "./RolesAndPermissions";
 import { Staffs } from "./Staffs";
-import { useRouter, useSearchParams } from "next/navigation";
 
 const tabs = [
   { label: "Staff", value: "staff" },
-  { label: "Roles & Permissions", value: "roles-and-permissions" },
+  { label: "What each role can do", value: "roles-and-permissions" },
 ];
-export const PermissonsSettings = () => {
-  const router = useRouter();
-  const params = useSearchParams();
-  const activeTab = params.get("tab") ?? "staff";
 
-  useEffect(() => {
-    if (!activeTab) {
-      router.push(`/staff/settings/permissions?tab=staff`);
-    }
-  }, [activeTab, router]);
+export const PermissonsSettings = () => {
+  const params = useSearchParams();
+  const activeTab = params.get("tab") === "roles-and-permissions" ? "roles-and-permissions" : "staff";
 
   useBreadcrumb([
     { label: "Settings", url: "/staff/settings" },
-    { label: "Permissions", url: "/staff/settings/permissions" },
+    { label: "Staff & access", url: "/staff/settings/permissions" },
     { label: tabs.find(tab => tab.value === activeTab)?.label || "Staff", url: "" },
   ]);
 
   return (
-    <div>
-      <div className="text-text-default px-4 py-4 text-xl font-semibold md:px-8">Permissions</div>
-      <div className="px-4 md:px-8">
-        <div className="border-border-default flex w-full items-center justify-evenly gap-6 border-b md:max-w-80 md:flex-none md:justify-normal">
-          {tabs.map(tab => {
-            const isActive = activeTab === tab.value;
-            return (
-              <div
-                role="button"
-                onClick={() => {
-                  router.push(`/staff/settings/permissions?tab=${tab.value}`);
-                }}
-                key={tab.value}
-                className={cn(
-                  "w-full cursor-pointer py-2.5 text-center transition-all duration-150",
-                  isActive && "border-border-informative border-b-[1.5px]",
-                )}
-              >
-                <span className={cn("text-sm font-medium", isActive ? "text-text-informative" : "text-text-muted")}>{tab.label}</span>
-              </div>
-            );
-          })}
+    <div className="flex flex-col gap-5 px-4 py-5 md:px-8 md:py-8">
+      <div className="flex flex-col gap-1">
+        <PageTrail items={[{ label: "Settings", href: "/staff/settings" }, { label: "Staff & access" }]} />
+        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Staff &amp; access</h1>
+        <p className="text-text-muted max-w-xl text-sm">Invite staff and decide, in plain terms, what each role can see and change.</p>
+      </div>
+
+      <div className="grid items-start gap-4 lg:grid-cols-[256px_minmax(0,1fr)]">
+        <SettingsSideNav />
+        <div className="flex min-w-0 flex-col gap-4">
+          <div role="tablist" className="hide-scrollbar flex w-full items-center gap-2 overflow-x-auto">
+            {tabs.map(tab => {
+              const isActive = activeTab === tab.value;
+              return (
+                <Link
+                  key={tab.value}
+                  href={`/staff/settings/permissions?tab=${tab.value}`}
+                  role="tab"
+                  aria-selected={isActive}
+                  className={cn(
+                    "h-10 shrink-0 rounded-xl border px-4 text-sm leading-10 font-medium whitespace-nowrap transition-colors",
+                    isActive
+                      ? "border-[#DCE8FF] bg-[#DCE8FF] text-[#1c1b29]"
+                      : "border-border-default bg-bg-default text-text-muted hover:text-text-default",
+                  )}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </div>
+
+          {activeTab === "staff" && <Staffs />}
+          {activeTab === "roles-and-permissions" && <RolesAndPermissions />}
         </div>
-
-        {activeTab === "staff" && <Staffs />}
-
-        {activeTab === "roles-and-permissions" && <RolesAndPermissions />}
       </div>
     </div>
   );

@@ -1,18 +1,16 @@
 "use client";
 
-import { SettingsResult } from "@/components/AllSettings/ResultSettings";
+import { ResultSettingsPage } from "@/components/AllSettings/ResultSettings/ResultSettingsPage";
 import { ModulePermissionsWrapper } from "@/components/ModulePermissionsWrapper";
 import { canViewSettings } from "@/lib/permissions/settings";
-import React from "react";
+import { Suspense } from "react";
 
-function SettingsResultPage() {
+export default function SettingsResultPage() {
   return (
     <ModulePermissionsWrapper permissionUtility={canViewSettings}>
-      <div>
-        <SettingsResult />
-      </div>
+      <Suspense fallback={null}>
+        <ResultSettingsPage />
+      </Suspense>
     </ModulePermissionsWrapper>
   );
 }
-
-export default SettingsResultPage;

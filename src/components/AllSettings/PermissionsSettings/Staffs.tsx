@@ -46,7 +46,7 @@ const STORAGE_KEY = "settings:staffs-view";
 // Wait for the saved view to be read before mounting, so the first fetch already uses the restored filters.
 export const Staffs = () => {
   const { loaded, value } = usePersistedLoad<SavedView>(STORAGE_KEY);
-  if (!loaded) return <Skeleton className="bg-bg-input-soft! mt-6 h-screen w-full" />;
+  if (!loaded) return <Skeleton className="h-96 w-full rounded-2xl" />;
   return <StaffsView saved={value} />;
 };
 
@@ -108,7 +108,7 @@ const StaffsView = ({ saved }: { saved?: SavedView }) => {
   const dataForDesktop = data?.pages[page - 1]?.content ?? [];
 
   return (
-    <div>
+    <div className="border-border-default bg-bg-default shadow-light rounded-2xl border p-4 md:p-6">
       {openExport && branches && (
         <SettingPermissionModalExport
           open={openExport}
@@ -127,10 +127,17 @@ const StaffsView = ({ saved }: { saved?: SavedView }) => {
 
       <MakeBranchAdminModal />
 
-      <div className="flex flex-col gap-3 py-6 md:flex-row md:items-center md:justify-between md:gap-0">
-        <div className="flex items-center gap-1">
+      <div className="mb-4">
+        <h2 className="text-lg font-semibold md:text-xl">
+          Staff {data?.pages[0]?.totalElements !== undefined && <span className="text-text-muted font-normal">{data.pages[0].totalElements}</span>}
+        </h2>
+        <p className="text-text-muted text-sm">People who can sign in to your school.</p>
+      </div>
+
+      <div className="flex flex-col gap-3 pb-4 md:flex-row md:items-center md:justify-between md:gap-3">
+        <div className="flex items-center gap-2">
           <SearchInput
-            className="bg-bg-input-soft! rounded-lg border-none md:w-70.5"
+            className="bg-bg-default! border-border-default h-10 rounded-xl border md:w-72"
             value={searchQuery}
             onChange={evt => {
               setSearchQuery(evt.target.value);
@@ -138,11 +145,11 @@ const StaffsView = ({ saved }: { saved?: SavedView }) => {
           />
 
           {loadingBranches || !branches ? (
-            <Skeleton className="bg-bg-state-soft h-8 w-22 rounded-full" />
+            <Skeleton className="h-10 w-24 rounded-xl" />
           ) : (
             <DropdownMenu open={openFilter} onOpenChange={setOpenFilter}>
               <DropdownMenuTrigger asChild>
-                <Badge className="border-border-darker bg-bg-state-secondary text-text-muted hidden cursor-pointer items-center rounded-full border border-dashed md:flex">
+                <Badge className="border-border-default bg-bg-default text-text-default hidden h-10 cursor-pointer items-center rounded-xl border px-3 text-sm font-medium md:flex">
                   <Image src="/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} className="size-7 p-1.5" />
                   {branchSelected?.name || "Branch"}
                 </Badge>
@@ -170,14 +177,14 @@ const StaffsView = ({ saved }: { saved?: SavedView }) => {
         </div>
 
         <div className="flex items-center justify-between gap-1">
-          <Button onClick={() => setOpenFilter(true)} className="bg-bg-state-soft block size-7 rounded-md p-1.5 md:hidden">
+          <Button onClick={() => setOpenFilter(true)} className="bg-bg-default border-border-default block size-10 rounded-xl border p-2.5 md:hidden">
             <Image src="/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} />
           </Button>
 
           <PermissionCheck permissionUtility={canManageSettings}>
             <Button
               onClick={() => setOpenExport(true)}
-              className="border-border-darker text-text-default hidden h-8 items-center rounded-md border px-2.5 text-sm font-medium md:flex"
+              className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! hidden h-10 items-center gap-2 rounded-xl border px-4 text-sm font-medium md:flex"
             >
               <ShareBox fill="var(--color-icon-default-muted)" /> Export
             </Button>
@@ -186,7 +193,7 @@ const StaffsView = ({ saved }: { saved?: SavedView }) => {
           <PermissionCheck permissionUtility={canManageSettings}>
             <Button
               onClick={() => router.push("/staff/settings/permissions/upload-staff")}
-              className="bg-bg-state-secondary border-border-darker shadow-light hidden h-8 gap-2 rounded-md border px-2.5! md:flex"
+              className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! hidden h-10 gap-2 rounded-xl border px-4 text-sm font-medium md:flex"
             >
               <Import fill="var(--color-icon-default-muted)" className="size-[15px]" />
               <span className="text-text-default font-medium">Import</span>
@@ -197,16 +204,16 @@ const StaffsView = ({ saved }: { saved?: SavedView }) => {
             <PermissionCheck permissionUtility={canManageSettings}>
               <Button
                 onClick={() => router.push("/staff/settings/permissions/add-staff")}
-                className="bg-bg-state-primary hover:bg-bg-state-primary/90! text-text-white-default flex h-8 w-31 items-center gap-1 rounded-md"
+                className="flex h-10 items-center gap-1 rounded-xl bg-[#FFB8E8]! px-4 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
               >
-                <PlusIcon className="text-icon-white-default size-4" />
+                <PlusIcon className="size-4" />
                 Add Staff
               </Button>
             </PermissionCheck>
 
             <Button
               onClick={() => setOpenAction(true)}
-              className="bg-bg-state-soft text-text-muted flex h-7 w-7 cursor-pointer p-0! text-center focus-visible:ring-0! md:hidden"
+              className="bg-bg-default border-border-default text-text-muted flex size-10 cursor-pointer rounded-xl border p-0! text-center focus-visible:ring-0! md:hidden"
             >
               <Ellipsis className="size-5" />
             </Button>
@@ -261,7 +268,7 @@ const StaffsView = ({ saved }: { saved?: SavedView }) => {
           />
         </div>
       )}
-      {isPending && <Skeleton className="bg-bg-input-soft h-100 w-full" />}
+      {isPending && <Skeleton className="h-100 w-full rounded-2xl" />}
 
       {!isPending && !isError && staff.length === 0 && (
         <div className="flex h-80 items-center justify-center">
@@ -276,7 +283,7 @@ const StaffsView = ({ saved }: { saved?: SavedView }) => {
 
       {!isPending && !isError && staff.length > 0 && (
         <div>
-          <div className="hidden py-4 md:block">
+          <div className="border-border-default bg-bg-default shadow-light hidden overflow-hidden rounded-2xl border p-3 md:block md:p-4">
             <DataTable
               columns={StaffColumns}
               data={dataForDesktop}
@@ -298,7 +305,10 @@ const StaffsView = ({ saved }: { saved?: SavedView }) => {
             })}
 
             {hasNextPage && (
-              <Button onClick={() => fetchNextPage()} className="bg-bg-state-soft text-text-subtle w-fit self-center px-10">
+              <Button
+                onClick={() => fetchNextPage()}
+                className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 w-fit self-center rounded-xl border px-4 px-10 text-sm font-medium"
+              >
                 Load More
               </Button>
             )}

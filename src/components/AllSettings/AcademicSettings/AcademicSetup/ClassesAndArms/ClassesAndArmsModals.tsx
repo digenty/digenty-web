@@ -56,7 +56,7 @@ export const DeleteClass = ({ setOpenDeleteModal, open, classId }: DeleteClassPr
       <Button
         disabled={!confirmed}
         onClick={handleDelete}
-        className="bg-bg-state-destructive! hover:bg-bg-state-destructive-hover! text-text-white-default! disabled:bg-bg-state-destructive-hover! h-7! cursor-pointer disabled:cursor-not-allowed"
+        className="bg-bg-state-destructive! hover:bg-bg-state-destructive-hover! text-text-white-default! disabled:bg-bg-state-destructive-hover! h-10! cursor-pointer rounded-xl! px-4 disabled:cursor-not-allowed"
       >
         {isPending && <Spinner className="text-text-white-default size-4" />}
         Delete Class
@@ -71,7 +71,7 @@ export const DeleteClass = ({ setOpenDeleteModal, open, classId }: DeleteClassPr
           <div className="flex flex-col gap-6 p-6">
             <div className="text-text-subtle text-sm">Are you sure you want to permanently delete this class? This action cannot be undone.</div>
 
-            <div className="border-border-default bg-bg-basic-orange-subtle flex items-center gap-3 rounded-md p-3">
+            <div className="border-border-default bg-bg-basic-orange-subtle flex items-center gap-3 rounded-xl p-3">
               <AlertFill fill="var(--color-bg-basic-orange-accent)" className="size-13" />
 
               <div className="text-text-subtle text-sm">
@@ -94,7 +94,7 @@ export const DeleteClass = ({ setOpenDeleteModal, open, classId }: DeleteClassPr
           <div className="flex flex-col gap-6 p-6">
             <div className="text-text-subtle">Are you sure you want to permanently delete this class? This action cannot be undone.</div>
 
-            <div className="border-border-default bg-bg-basic-orange-subtle flex items-center gap-3 rounded-md p-3">
+            <div className="border-border-default bg-bg-basic-orange-subtle flex items-center gap-3 rounded-xl p-3">
               <AlertFill fill="var(--color-bg-basic-orange-accent)" className="size-13" />
 
               <div className="text-text-subtle text-sm">
@@ -115,7 +115,9 @@ export const DeleteClass = ({ setOpenDeleteModal, open, classId }: DeleteClassPr
           <DrawerFooter className="border-border-default border-t">
             <div className="flex justify-between">
               <DrawerClose asChild>
-                <Button className="bg-bg-state-soft text-text-subtle rounded-md! px-4 py-2 text-sm font-medium">Cancel</Button>
+                <Button className="bg-bg-default! border-border-default text-text-default h-10 rounded-xl! border px-4 text-sm font-medium">
+                  Cancel
+                </Button>
               </DrawerClose>
 
               {deleteButton}

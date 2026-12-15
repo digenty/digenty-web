@@ -1,6 +1,7 @@
 "use client";
 
-import { DeleteBin, School, SchoolFill } from "@digenty/icons";
+import { DeleteBin, SchoolFill } from "@digenty/icons";
+import { StaffShell } from "../StaffShell";
 import { BranchWithClassLevels, Role } from "@/api/types";
 import Accordion from "@/components/Accordion";
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
@@ -21,7 +22,7 @@ import { applyConflictFieldError } from "@/lib/formErrors";
 import { cn } from "@/lib/utils";
 import { staffSchema } from "@/schema/staff";
 import { useFormik } from "formik";
-import { MailIcon, PlusIcon, Trash2 } from "lucide-react";
+import { MailIcon, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getApiErrorReason } from "@/lib/apiError";
@@ -142,15 +143,9 @@ export const AddStaff = () => {
   });
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="bg-bg-card-subtle border-border-default border-b p-3">
-        <div className="justify-left mx-auto flex w-full items-center md:max-w-225">
-          <div className="text-text-default text-md text-left font-semibold">Add Staff</div>
-        </div>
-      </div>
-
-      <div className="mx-auto flex w-full items-center justify-center md:max-w-225">
-        <div className="flex w-full flex-col gap-6 px-3">
+    <StaffShell title="Add staff" subtitle="Invite someone to sign in. They will get an email to set up their account.">
+      <section className="border-border-default bg-bg-default shadow-light flex flex-col gap-5 rounded-2xl border p-4 md:p-6">
+        <div className="flex w-full flex-col gap-6">
           <div className="grid w-full grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="firstName" className="text-text-default text-sm font-medium">
@@ -165,7 +160,7 @@ export const AddStaff = () => {
                 value={formik.values.firstName}
                 type="text"
                 className={cn(
-                  "text-text-muted bg-bg-input-soft! border-none text-sm font-normal",
+                  "text-text-default bg-bg-default! border-border-default h-11 rounded-xl border text-sm font-normal",
                   formik.errors.firstName && formik.touched.firstName && "border-border-destructive border",
                 )}
               />
@@ -186,7 +181,7 @@ export const AddStaff = () => {
                 value={formik.values.lastName}
                 type="text"
                 className={cn(
-                  "text-text-muted bg-bg-input-soft! border-none text-sm font-normal",
+                  "text-text-default bg-bg-default! border-border-default h-11 rounded-xl border text-sm font-normal",
                   formik.errors.lastName && formik.touched.lastName && "border-border-destructive border",
                 )}
               />
@@ -206,7 +201,7 @@ export const AddStaff = () => {
                 value={formik.values.email}
                 type="email"
                 className={cn(
-                  "text-text-muted bg-bg-input-soft! border-none text-sm font-normal",
+                  "text-text-default bg-bg-default! border-border-default h-11 rounded-xl border text-sm font-normal",
                   formik.errors.email && formik.touched.email && "border-border-destructive border",
                 )}
               />
@@ -225,7 +220,7 @@ export const AddStaff = () => {
                 value={formik.values.phoneNumber}
                 type="text"
                 className={cn(
-                  "text-text-muted bg-bg-input-soft! border-none text-sm font-normal",
+                  "text-text-default bg-bg-default! border-border-default h-11 rounded-xl border text-sm font-normal",
                   formik.errors.phoneNumber && formik.touched.phoneNumber && "border-border-destructive border",
                 )}
               />
@@ -236,16 +231,19 @@ export const AddStaff = () => {
           </div>
           <div className="border-border-default border-b" />
 
-          <h3 className="text-text-default text-lg font-semibold">Branch Assignment</h3>
+          <div>
+            <h3 className="text-text-default text-lg font-semibold md:text-xl">Branch &amp; role</h3>
+            <p className="text-text-muted text-sm">Where this person works and what they can do there.</p>
+          </div>
           {loadingBranches ? (
-            <Skeleton className="bg-bg-input-soft h-80 w-full" />
+            <Skeleton className="h-80 w-full rounded-2xl" />
           ) : (
             <div className="space-y-6">
               {assignments.map((assignment, assignmentIndex) => (
                 <div key={assignmentIndex} className="flex items-center gap-2">
                   <Accordion
                     defaultOpen={assignmentIndex === 0}
-                    className="border-border-default flex-1 rounded-md border"
+                    className="border-border-default flex-1 rounded-xl border"
                     title={
                       <div className="flex w-full items-center justify-between pr-4">
                         <div className="flex items-center gap-2">
@@ -267,7 +265,7 @@ export const AddStaff = () => {
                             updateBranch(assignmentIndex, Number(value));
                           }}
                         >
-                          <SelectTrigger className="text-text-default bg-bg-input-soft! h-8! w-full border-none text-sm font-normal">
+                          <SelectTrigger className="text-text-default bg-bg-default! border-border-default h-11! w-full rounded-xl border text-sm font-normal">
                             <SelectValue placeholder="Branch" />
                             {/* <span>{assignment.branchId}</span> */}
                           </SelectTrigger>
@@ -295,7 +293,7 @@ export const AddStaff = () => {
                                       </Button>
                                     )}
                                   </div>
-                                  <SelectTrigger className="bg-bg-input-soft! text-text-default h-8 w-full border-none text-sm">
+                                  <SelectTrigger className="bg-bg-default! border-border-default text-text-default h-11 w-full rounded-xl border text-sm">
                                     <SelectValue placeholder="Select Role">{roleValue.roleName}</SelectValue>
                                   </SelectTrigger>
                                   <SelectContent className="bg-bg-card border-border-default">
@@ -365,24 +363,26 @@ export const AddStaff = () => {
               </Button>
             </div>
           </div> */}
-
-          <div className="border-border-default border-t p-3">
-            <div className="mx-auto flex h-15! w-full items-center justify-center md:max-w-225">
-              <div className="flex w-full items-center justify-between">
-                <Button onClick={() => router.back()} className="bg-bg-state-soft text-text-subtle h-7">
-                  Cancel
-                </Button>
-                <Button
-                  onClick={() => formik.handleSubmit()}
-                  className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default h-7"
-                >
-                  {isPending ? <Spinner className="text-text-white-default" /> : <MailIcon className="text-icon-white-default" />} Send Invite
-                </Button>
-              </div>
-            </div>
-          </div>
         </div>
+      </section>
+
+      <div className="flex items-center justify-end gap-2">
+        <Button
+          onClick={() => router.back()}
+          disabled={isPending}
+          className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium"
+        >
+          Cancel
+        </Button>
+        <Button
+          type="button"
+          onClick={() => formik.handleSubmit()}
+          disabled={isPending}
+          className="h-10 rounded-xl bg-[#FFB8E8]! px-4 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
+        >
+          {isPending ? <Spinner className="size-4" /> : <MailIcon className="size-4" />} Send invite
+        </Button>
       </div>
-    </div>
+    </StaffShell>
   );
 };

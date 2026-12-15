@@ -1,13 +1,12 @@
 "use client";
 
-import { AddFill, Map } from "@digenty/icons";
+import { AddFill, Map, School } from "@digenty/icons";
 import { AcademicSession, Level, NewBranchForm, Term } from "@/api/types";
 import { DateRangePicker } from "@/components/DatePicker";
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
 
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { toast } from "@/components/Toast";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -22,10 +21,9 @@ import { useAddLevel, useDeleteLevel } from "@/hooks/queryHooks/useLevel";
 import { useGetTerms } from "@/hooks/queryHooks/useTerm";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
 import { canManageSettings } from "@/lib/permissions/settings";
-import { getAcademicYears } from "@/lib/utils";
+import { cn, getAcademicYears } from "@/lib/utils";
 import { LEVELS } from "@/store/classes";
-import { format, parseISO } from "date-fns";
-import { Edit2 } from "lucide-react";
+import { addMonths, addYears, differenceInCalendarDays, differenceInCalendarMonths, endOfMonth, format, parseISO, startOfMonth } from "date-fns";
 import { useEffect, useState } from "react";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { viewStudentsAction } from "@/lib/academicStructureCache";
@@ -43,12 +41,65 @@ const emptyNewBranch = (): NewBranchForm => ({
   isSubmitting: false,
 });
 
-const ViewField = ({ label, value }: { label: string; value: string }) => (
-  <div className="flex flex-col gap-1">
-    <Label className="text-text-default text-sm font-medium">{label}</Label>
-    <div className="text-text-default bg-bg-input-soft rounded-md p-2 text-sm font-medium">{value || "—"}</div>
-  </div>
-);
+const CARD = "border-border-default bg-bg-default shadow-light rounded-2xl border p-4 md:p-6";
+const OUTLINE_BTN =
+  "bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium";
+const PINK_BTN = "h-10 rounded-xl bg-[#FFB8E8]! px-4 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!";
+const FIELD_TRIGGER = "bg-bg-default! border-border-default h-10! w-full rounded-xl border";
+const DATE_FIELD = "bg-bg-default! border-border-default text-text-default h-10! rounded-xl border";
+
+type TermView = { key: "FIRST" | "SECOND" | "THIRD"; label: string; start?: Date; end?: Date; tone: string; problem?: string };
+
+const fmt = (d?: Date) => (d ? format(d, "d MMM yyyy") : "");
+
+/** Flags a term whose end is before its start, or that starts before the previous term has ended. */
+const findProblems = (terms: TermView[]) =>
+  terms.map((t, i) => {
+    if (!t.start || !t.end) return { ...t, problem: "Dates not set" };
+    if (t.end < t.start) return { ...t, problem: "Ends before it starts" };
+    const prev = terms[i - 1];
+    if (prev?.end && t.start < prev.end) return { ...t, problem: `Starts before ${prev.label.toLowerCase()} ends` };
+    return t;
+  });
+
+const Timeline = ({ terms }: { terms: TermView[] }) => {
+  const dated = terms.filter(t => t.start && t.end && !t.problem);
+  if (!dated.length) return null;
+  const from = startOfMonth(new Date(Math.min(...dated.map(t => t.start!.getTime()))));
+  const latest = new Date(Math.max(...dated.map(t => t.end!.getTime())));
+  const to = endOfMonth(latest > addMonths(from, 11) ? latest : addMonths(from, 11));
+  const span = to.getTime() - from.getTime();
+  const pct = (d: Date) => ((d.getTime() - from.getTime()) / span) * 100;
+  const months = Math.max(1, differenceInCalendarMonths(to, from) + 1);
+  const step = Math.max(2, Math.ceil(months / 6));
+  const ticks: Date[] = [];
+  for (let i = 0; i <= months; i += step) ticks.push(addMonths(from, i));
+
+  return (
+    <div className="mt-5">
+      <div className="relative h-16 overflow-hidden rounded-xl bg-[#F6F8FC] dark:bg-white/5">
+        {dated.map(t => (
+          <div
+            key={t.key}
+            title={`${t.label}: ${fmt(t.start)} – ${fmt(t.end)}`}
+            className={cn("absolute top-2 bottom-2 flex flex-col justify-center overflow-hidden rounded-lg px-3 text-[#1c1b29]", t.tone)}
+            style={{ left: `${pct(t.start!)}%`, width: `${Math.max(pct(t.end!) - pct(t.start!), 5)}%` }}
+          >
+            <span className="truncate text-xs leading-tight font-semibold">{t.label}</span>
+            <span className="truncate text-[11px] leading-tight">
+              {format(t.start!, "MMM")} – {format(t.end!, "MMM")}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="text-text-muted mt-2 flex justify-between text-xs">
+        {ticks.map(d => (
+          <span key={d.toISOString()}>{format(d, "MMM yyyy")}</span>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 interface BranchLevelSelectorProps {
   level: Level;
@@ -69,7 +120,7 @@ const BranchLevelSelector = ({ level, branchLevels, isBusy, onToggle, onSaveLeve
   const hasChanges = toAdd.length > 0 || toRemove.length > 0;
 
   return (
-    <div className="border-border-darker rounded-md border p-3">
+    <div className="border-border-default rounded-xl border p-3">
       <div className="text-text-default mb-3 text-sm font-medium">Select Levels</div>
       <div className="flex flex-wrap gap-3">
         {LEVELS.map(lvlOption => {
@@ -78,7 +129,7 @@ const BranchLevelSelector = ({ level, branchLevels, isBusy, onToggle, onSaveLeve
             <div
               key={lvlOption.value}
               onClick={() => onToggle(level.branchId, lvlOption.value)}
-              className="bg-bg-card text-text-default border-border-darker flex h-8 cursor-pointer items-center gap-3 rounded-md border p-2.5 text-sm shadow-xs md:h-9"
+              className="bg-bg-default text-text-default border-border-default flex h-9 cursor-pointer items-center gap-3 rounded-xl border px-3 text-sm"
             >
               <Checkbox checked={checked} onCheckedChange={() => onToggle(level.branchId, lvlOption.value)} />
               <span className="capitalize">{lvlOption.label.toLowerCase()}</span>
@@ -94,7 +145,7 @@ const BranchLevelSelector = ({ level, branchLevels, isBusy, onToggle, onSaveLeve
               type="button"
               disabled={isBusy}
               onClick={() => onSaveLevels(level, toAdd, toRemove)}
-              className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7! w-fit"
+              className="h-9! w-fit rounded-xl bg-[#FFB8E8]! text-[#1c1b29]! hover:bg-[#ffa6e2]!"
             >
               {isBusy && <Spinner className="text-text-white-default size-3" />}
               Save Levels
@@ -107,22 +158,26 @@ const BranchLevelSelector = ({ level, branchLevels, isBusy, onToggle, onSaveLeve
 };
 
 const BranchLevelView = ({ level }: BranchLevelViewProps) => (
-  <div className="border-border-darker rounded-md border p-3">
-    <div className="text-text-default mb-3 text-sm font-medium">Levels</div>
-    <div className="flex flex-wrap gap-3">
-      {level.classLevels.map(lvl => (
-        <div
-          key={lvl.id}
-          className="bg-bg-card text-text-default border-border-darker flex h-8 items-center rounded-md border p-2.5 text-sm shadow-xs md:h-9"
-        >
-          <span className="capitalize">{lvl.levelName.replaceAll("_", " ").toLowerCase()}</span>
-        </div>
-      ))}
-    </div>
+  <div className="flex flex-wrap gap-1.5">
+    {level.classLevels.map(lvl => (
+      <span key={lvl.id} className="rounded-full bg-[#E8EEFF] px-2.5 py-1 text-xs font-medium text-[#3730A3] capitalize">
+        {lvl.levelName.replaceAll("_", " ").toLowerCase()}
+      </span>
+    ))}
+    {level.classLevels.length === 0 && <span className="text-text-muted text-sm">No levels yet</span>}
   </div>
 );
 
-export const SchoolSectionAndTerm = ({ session, isLoadingSession }: { session: AcademicSession | undefined; isLoadingSession: boolean }) => {
+export const SchoolSectionAndTerm = ({
+  session,
+  isLoadingSession,
+  mode = "terms",
+}: {
+  session: AcademicSession | undefined;
+  isLoadingSession: boolean;
+  /** "terms" shows the school year and term cards; "branches" shows only the branches and their levels. */
+  mode?: "terms" | "branches";
+}) => {
   const user = useLoggedInUser();
   const schoolId = user?.schoolId;
   const canRemoveLevels = canManageClassesAndSubjects(user?.permissions);
@@ -245,31 +300,54 @@ export const SchoolSectionAndTerm = ({ session, isLoadingSession }: { session: A
     setIsEditing(false);
   };
 
-  const handleSave = async () => {
-    if (!session?.id) return;
+  type TermDates = { fs?: Date; fe?: Date; ss?: Date; se?: Date; ts?: Date; te?: Date };
+
+  const persist = async (d: TermDates, successDescription = "Academic session updated successfully.") => {
+    if (!session?.id) return false;
     setIsSaving(true);
+    const iso = (x?: Date) => (x ? format(x, "yyyy-MM-dd") : "");
     try {
       await updateAcademic({
         payload: {
           name: sessionName,
           currentTerm,
-          firstTermStartDate: firstTermStart ? format(firstTermStart, "yyyy-MM-dd") : "",
-          firstTermEndDate: firstTermEnd ? format(firstTermEnd, "yyyy-MM-dd") : "",
-          secondTermStartDate: secondTermStart ? format(secondTermStart, "yyyy-MM-dd") : "",
-          secondTermEndDate: secondTermEnd ? format(secondTermEnd, "yyyy-MM-dd") : "",
-          thirdTermStartDate: thirdTermStart ? format(thirdTermStart, "yyyy-MM-dd") : "",
-          thirdTermEndDate: thirdTermEnd ? format(thirdTermEnd, "yyyy-MM-dd") : "",
+          firstTermStartDate: iso(d.fs),
+          firstTermEndDate: iso(d.fe),
+          secondTermStartDate: iso(d.ss),
+          secondTermEndDate: iso(d.se),
+          thirdTermStartDate: iso(d.ts),
+          thirdTermEndDate: iso(d.te),
         },
         sessionId: session.id,
       });
-      toast({ title: "Session updated", description: "Academic session updated successfully.", type: "success" });
-      setIsEditing(false);
+      toast({ title: "Session updated", description: successDescription, type: "success" });
+      return true;
     } catch (error: unknown) {
       const message = getApiErrorMessage(error, "Something went wrong. Please try again.");
       toast({ title: "Failed to update", description: message, type: "error" });
+      return false;
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleSave = async () => {
+    const ok = await persist({ fs: firstTermStart, fe: firstTermEnd, ss: secondTermStart, se: secondTermEnd, ts: thirdTermStart, te: thirdTermEnd });
+    if (ok) setIsEditing(false);
+  };
+
+  const handleMoveToNextYear = async () => {
+    const shifted = termViews.map(t => (t.problem ? { ...t, start: t.start && addYears(t.start, 1), end: t.end && addYears(t.end, 1) } : t));
+    const [f, sec, th] = shifted;
+    const ok = await persist(
+      { fs: f.start, fe: f.end, ss: sec.start, se: sec.end, ts: th.start, te: th.end },
+      "The flagged terms were moved forward by one year.",
+    );
+    if (!ok) return;
+    setSecondTermStart(sec.start);
+    setSecondTermEnd(sec.end);
+    setThirdTermStart(th.start);
+    setThirdTermEnd(th.end);
   };
 
   const toggleExistingBranchLevel = (branchId: number, levelValue: string) => {
@@ -363,166 +441,226 @@ export const SchoolSectionAndTerm = ({ session, isLoadingSession }: { session: A
 
   const handleCancelNewBranch = (id: string) => setNewBranches(prev => prev.filter(b => b.id !== id));
 
-  return (
-    <div>
-      <div className="mx-auto mb-10 flex w-full flex-col gap-4 pb-12 md:w-150">
-        <div className="flex items-center justify-between">
-          <div className="text-text-default text-lg font-semibold">Academic Session & Term</div>
-          {!isEditing && (
-            <PermissionCheck permissionUtility={canManageSettings}>
-              <Button
-                type="button"
-                onClick={handleEdit}
-                className="bg-bg-state-soft! hover:bg-bg-state-soft-hover! text-text-subtle border-border-darker flex h-7 items-center gap-1.5 border text-sm"
-              >
-                <Edit2 className="h-3.5 w-3.5" /> Edit
-              </Button>
-            </PermissionCheck>
-          )}
-        </div>
+  const termViews = findProblems([
+    { key: "FIRST", label: "First term", start: firstTermStart, end: firstTermEnd, tone: "bg-[#C7DCFF]" },
+    { key: "SECOND", label: "Second term", start: secondTermStart, end: secondTermEnd, tone: "bg-[#FFD166]" },
+    { key: "THIRD", label: "Third term", start: thirdTermStart, end: thirdTermEnd, tone: "bg-[#D6C2FF]" },
+  ] as TermView[]);
+  const problems = termViews.filter(t => t.problem);
+  const activeView = termViews.find(t => t.key === currentTerm);
+  const today = new Date();
 
-        {isLoadingSession ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="bg-bg-input-soft h-9 w-full" />
-            ))}
-          </div>
-        ) : (
-          <div className="border-border-default grid w-full grid-cols-1 items-start gap-6 border-b pb-6 md:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <Label className="text-text-default text-sm font-medium">Academic Session</Label>
-              {isEditing ? (
-                <Select value={sessionName} onValueChange={setSessionName}>
-                  <SelectTrigger className="bg-bg-input-soft! h-9! w-full border-none">
-                    <SelectValue>
-                      <span className="text-text-default text-sm font-medium">{sessionName || "Select session"}</span>
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent className="bg-bg-card border-border-default">
-                    {getAcademicYears(new Date().getFullYear() - 2).map(year => (
-                      <SelectItem key={year} value={year} className="text-text-default text-sm font-medium">
-                        {year}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <div className="bg-bg-input-soft text-text-default flex h-9 items-center rounded-md px-3 text-sm font-medium">
+  const dateFields: { label: string; date?: Date; set: (d?: Date) => void }[] = [
+    { label: "First term start date", date: firstTermStart, set: setFirstTermStart },
+    { label: "First term end date", date: firstTermEnd, set: setFirstTermEnd },
+    { label: "Second term start date", date: secondTermStart, set: setSecondTermStart },
+    { label: "Second term end date", date: secondTermEnd, set: setSecondTermEnd },
+    { label: "Third term start date", date: thirdTermStart, set: setThirdTermStart },
+    { label: "Third term end date", date: thirdTermEnd, set: setThirdTermEnd },
+  ];
+
+  // The flagged terms can be fixed in one click when moving them forward a year clears every problem.
+  const shiftedProblems = findProblems(
+    termViews.map(t => (t.problem ? { ...t, start: t.start && addYears(t.start, 1), end: t.end && addYears(t.end, 1) } : t)),
+  );
+  const canAutoFix = problems.length > 0 && problems.every(p => p.start && p.end) && shiftedProblems.every(t => !t.problem);
+  const fixYear = canAutoFix ? termViews.find(t => t.problem)?.start && addYears(termViews.find(t => t.problem)!.start!, 1).getFullYear() : null;
+  const problemNames = problems.map(p => p.label.toLowerCase().replace(" term", ""));
+  const firstReason = problems[0]?.problem?.toLowerCase().replace(/^starts /, "") ?? "";
+  const problemTitle = canAutoFix
+    ? `${problemNames.join(" and ")} term${problems.length > 1 ? "s are" : " is"} dated ${problems[0].start?.getFullYear()} — ${firstReason}.`
+    : "Check the term dates.";
+
+  return (
+    <div className="flex flex-col gap-4 pb-16">
+      {mode === "terms" && (
+        <>
+          <section className={CARD}>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h2 className="text-lg font-semibold">School year {sessionName || "—"}</h2>
+                <p className="text-text-muted text-sm capitalize">
+                  {currentTerm ? `${currentTerm.toLowerCase()} term is on now` : "No current term"}
+                  {activeView?.end ? ` · ends ${fmt(activeView.end)}` : ""}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="border-border-default bg-bg-default flex h-11 items-center rounded-xl border px-4 text-sm font-medium">
                   {sessionName || "—"}
                 </div>
-              )}
+                <PermissionCheck permissionUtility={canManageSettings}>
+                  <Button
+                    type="button"
+                    onClick={() => router.push("/staff/settings/academic/academic-setup?step=school-structure")}
+                    className={cn(OUTLINE_BTN, "h-11 whitespace-nowrap")}
+                  >
+                    Start next school year
+                  </Button>
+                </PermissionCheck>
+              </div>
             </div>
 
-            <div className="flex flex-col gap-2">
-              <Label className="text-text-default text-sm font-medium">
-                Current Term {isEditing && <span className="text-text-destructive">*</span>}
-              </Label>
-              {isEditing ? (
-                <Select value={currentTerm} onValueChange={handleTermChange}>
-                  <SelectTrigger className="bg-bg-input-soft! h-9! w-full border-none">
-                    <SelectValue>
-                      <span className="text-text-default text-sm font-medium capitalize">{currentTerm.toLowerCase() || "Select term"}</span>
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent className="bg-bg-card border-border-default">
-                    {terms.map((t: Term) => (
-                      <SelectItem key={t.termId} value={t.term} className="text-text-default text-sm font-semibold capitalize">
-                        {t.term.toLowerCase()}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <div className="bg-bg-input-soft text-text-default flex h-9 items-center rounded-md px-3 text-sm font-medium capitalize">
-                  {currentTerm.toLowerCase() || "—"}
+            {isLoadingSession ? (
+              <Skeleton className="bg-bg-input-soft mt-4 h-24 w-full rounded-xl" />
+            ) : isEditing ? (
+              <div className="mt-5 grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <Label className="text-text-default text-sm font-medium">Academic session</Label>
+                  <Select value={sessionName} onValueChange={setSessionName}>
+                    <SelectTrigger className={FIELD_TRIGGER}>
+                      <SelectValue>
+                        <span className="text-text-default text-sm font-medium">{sessionName || "Select session"}</span>
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent className="bg-bg-default border-border-default rounded-xl">
+                      {getAcademicYears(new Date().getFullYear() - 2).map(year => (
+                        <SelectItem key={year} value={year} className="text-text-default text-sm font-medium">
+                          {year}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
-              )}
-            </div>
 
-            {isEditing ? (
-              <>
-                <DateRangePicker
-                  label="First Term Start Date"
-                  date={firstTermStart}
-                  setDate={setFirstTermStart}
-                  className="bg-bg-input-soft! text-text-default h-9!"
-                />
-                <DateRangePicker
-                  label="First Term End Date"
-                  date={firstTermEnd}
-                  setDate={setFirstTermEnd}
-                  className="bg-bg-input-soft! text-text-default h-9!"
-                />
-                <DateRangePicker
-                  label="Second Term Start Date"
-                  date={secondTermStart}
-                  setDate={setSecondTermStart}
-                  className="bg-bg-input-soft! text-text-default h-9!"
-                />
-                <DateRangePicker
-                  label="Second Term End Date"
-                  date={secondTermEnd}
-                  setDate={setSecondTermEnd}
-                  className="bg-bg-input-soft! text-text-default h-9!"
-                />
-                <DateRangePicker
-                  label="Third Term Start Date"
-                  date={thirdTermStart}
-                  setDate={setThirdTermStart}
-                  className="bg-bg-input-soft! text-text-default h-9!"
-                />
-                <DateRangePicker
-                  label="Third Term End Date"
-                  date={thirdTermEnd}
-                  setDate={setThirdTermEnd}
-                  className="bg-bg-input-soft! text-text-default h-9!"
-                />
-              </>
+                <div className="flex flex-col gap-2">
+                  <Label className="text-text-default text-sm font-medium">
+                    Current term <span className="text-text-destructive">*</span>
+                  </Label>
+                  <Select value={currentTerm} onValueChange={handleTermChange}>
+                    <SelectTrigger className={FIELD_TRIGGER}>
+                      <SelectValue>
+                        <span className="text-text-default text-sm font-medium capitalize">{currentTerm.toLowerCase() || "Select term"}</span>
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent className="bg-bg-default border-border-default rounded-xl">
+                      {terms.map((t: Term) => (
+                        <SelectItem key={t.termId} value={t.term} className="text-text-default text-sm font-semibold capitalize">
+                          {t.term.toLowerCase()}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {dateFields.map(f => (
+                  <DateRangePicker key={f.label} label={f.label} date={f.date} setDate={f.set} className={DATE_FIELD} />
+                ))}
+              </div>
             ) : (
               <>
-                <ViewField label="First Term Start Date" value={firstTermStart ? format(firstTermStart, "yyyy/MM/dd") : ""} />
-                <ViewField label="First Term End Date" value={firstTermEnd ? format(firstTermEnd, "yyyy/MM/dd") : ""} />
-                <ViewField label="Second Term Start Date" value={secondTermStart ? format(secondTermStart, "yyyy/MM/dd") : ""} />
-                <ViewField label="Second Term End Date" value={secondTermEnd ? format(secondTermEnd, "yyyy/MM/dd") : ""} />
-                <ViewField label="Third Term Start Date" value={thirdTermStart ? format(thirdTermStart, "yyyy/MM/dd") : ""} />
-                <ViewField label="Third Term End Date" value={thirdTermEnd ? format(thirdTermEnd, "yyyy/MM/dd") : ""} />
+                {problems.length > 0 && (
+                  <div className="mt-4 flex flex-col gap-3 rounded-xl bg-[#FFF1F1] p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 gap-3">
+                      <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[#E5392B]" />
+                      <div className="min-w-0 text-[#8A1C14]">
+                        <p className="font-semibold">{problemTitle}</p>
+                        <p className="text-sm">
+                          {canAutoFix
+                            ? `They probably should be in ${fixYear}. We can move them for you; nothing else changes.`
+                            : problems.map(p => `${p.label}: ${p.problem?.toLowerCase()}`).join(" · ") +
+                              ". Parents and teachers will see the wrong calendar."}
+                        </p>
+                      </div>
+                    </div>
+                    <PermissionCheck permissionUtility={canManageSettings}>
+                      <Button
+                        type="button"
+                        onClick={canAutoFix ? handleMoveToNextYear : handleEdit}
+                        disabled={isBusy}
+                        className="h-11 w-fit shrink-0 rounded-xl bg-[#14142B]! px-5 text-sm font-semibold text-white! hover:bg-[#23233f]!"
+                      >
+                        {isSaving && <Spinner className="size-3" />}
+                        {canAutoFix ? `Move them to ${fixYear}` : "Fix term dates"}
+                      </Button>
+                    </PermissionCheck>
+                  </div>
+                )}
+                <Timeline terms={termViews} />
               </>
             )}
+          </section>
+
+          {!isEditing && !isLoadingSession && (
+            <div className="grid gap-4 md:grid-cols-3">
+              {termViews.map(t => {
+                const isNow = currentTerm === t.key;
+                const ended = !!t.end && t.end < today && !isNow;
+                const badge = t.problem
+                  ? { text: "Check dates", cls: "bg-[#FFF1F1] text-[#C0261D]" }
+                  : isNow
+                    ? { text: "On now", cls: "bg-[#E3F6EA] text-[#1B7A4B]" }
+                    : ended
+                      ? { text: "Ended", cls: "bg-bg-state-soft text-text-muted" }
+                      : { text: "Upcoming", cls: "bg-[#E8EEFF] text-[#3730A3]" };
+                const weeks = t.start && t.end && t.end >= t.start ? Math.ceil((differenceInCalendarDays(t.end, t.start) + 1) / 7) : null;
+                return (
+                  <section key={t.key} className={cn(CARD, "flex flex-col gap-3", t.problem && "border-2 border-[#F5A9A3]")}>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-lg font-semibold">{t.label}</h3>
+                      <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", badge.cls)}>{badge.text}</span>
+                    </div>
+                    <div>
+                      <p className="text-text-muted text-sm">Term runs</p>
+                      <p className="font-semibold">{t.start && t.end ? `${fmt(t.start)} – ${fmt(t.end)}` : "Dates not set"}</p>
+                      {weeks !== null && <p className="text-text-muted text-sm">{weeks} weeks</p>}
+                    </div>
+                    <PermissionCheck permissionUtility={canManageSettings}>
+                      <Button type="button" onClick={handleEdit} className={cn(OUTLINE_BTN, "mt-auto w-full")}>
+                        Change dates
+                      </Button>
+                    </PermissionCheck>
+                  </section>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+
+      {mode === "branches" && (
+        <section className={CARD}>
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold">Branches &amp; levels</h2>
+              <p className="text-text-muted text-sm">The levels each branch teaches.</p>
+            </div>
+            {!isEditing && (
+              <PermissionCheck permissionUtility={canManageSettings}>
+                <Button type="button" onClick={handleEdit} className={cn(OUTLINE_BTN, "w-fit")}>
+                  Edit levels
+                </Button>
+              </PermissionCheck>
+            )}
           </div>
-        )}
 
-        <div className="text-text-default text-lg font-semibold">Branches & Levels</div>
+          {isLoadingLevels && <Skeleton className="bg-bg-input-soft h-40 w-full rounded-xl" />}
 
-        {isLoadingLevels && <Skeleton className="bg-bg-input-soft h-50 w-full" />}
+          {isLevelError && (
+            <div className="flex h-80 items-center justify-center">
+              <ErrorComponent
+                title="Could not get Branch"
+                description="This is our problem, we are looking into it so as to serve you better"
+                buttonText="Go to the Home page"
+                url="/staff/"
+              />
+            </div>
+          )}
 
-        {isLevelError && (
-          <div className="flex h-80 items-center justify-center">
-            <ErrorComponent
-              title="Could not get Branch"
-              description="This is our problem, we are looking into it so as to serve you better"
-              buttonText="Go to the Home page"
-              url="/staff/"
-            />
-          </div>
-        )}
+          {!isLoadingLevels && !isLevelError && levels.length === 0 && (
+            <div className="flex h-80 items-center justify-center">
+              <ErrorComponent title="No Branch" description="No Branch has been added yet" buttonText="Add a branch" url="/staff/settings/general" />
+            </div>
+          )}
 
-        {!isLoadingLevels && !isLevelError && levels.length === 0 && (
-          <div className="flex h-80 items-center justify-center">
-            <ErrorComponent title="No Branch" description="No Branch has been added yet" buttonText="Add a branch" url="/staff/settings/general" />
-          </div>
-        )}
-
-        {!isLoadingLevels && !isLevelError && levels.length > 0 && (
-          <div className="flex flex-col gap-6">
-            {levels.map((level: Level, index: number) => (
-              <div key={level.branchId} className="bg-bg-state-soft rounded-md p-1">
-                <div className="flex items-center px-5 py-2">
-                  <Badge className="bg-bg-badge-default! text-text-subtle rounded-md">Branch {index + 1}</Badge>
-                </div>
-                <div className="bg-bg-card flex flex-col gap-4 rounded-md px-5 py-6">
-                  <div className="flex flex-col gap-2">
-                    <Label className="text-text-default text-sm font-medium">Branch Name</Label>
-                    <div className="bg-bg-input-soft text-text-muted rounded-md p-2 text-sm">{level.branchName}</div>
+          {!isLoadingLevels && !isLevelError && levels.length > 0 && (
+            <div className="flex flex-col gap-3">
+              {levels.map((level: Level) => (
+                <div key={level.branchId} className="border-border-default flex flex-col gap-3 rounded-xl border p-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF1F8] [&_svg]:size-5">
+                      <School fill="#1c1b29" />
+                    </span>
+                    <div className="font-semibold">{level.branchName}</div>
                   </div>
                   {isEditing ? (
                     <BranchLevelSelector
@@ -536,20 +674,18 @@ export const SchoolSectionAndTerm = ({ session, isLoadingSession }: { session: A
                     <BranchLevelView level={level} />
                   )}
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
 
-        {isEditing && newBranches.length > 0 && (
-          <div className="flex flex-col gap-6">
-            {newBranches.map(branch => (
-              <div key={branch.id} className="bg-bg-state-soft rounded-md p-1">
-                <div className="bg-bg-card flex flex-col gap-4 rounded-md px-5 py-6">
+          {isEditing && newBranches.length > 0 && (
+            <div className="mt-3 flex flex-col gap-3">
+              {newBranches.map(branch => (
+                <div key={branch.id} className="border-border-default flex flex-col gap-4 rounded-xl border p-4">
                   <div className="flex flex-col gap-2">
-                    <Label className="text-text-default text-sm font-medium">Branch Name</Label>
+                    <Label className="text-text-default text-sm font-medium">Branch name</Label>
                     <Input
-                      className="bg-bg-input-soft! text-text-muted rounded-md border-none"
+                      className="bg-bg-default! border-border-default h-10 rounded-xl border"
                       placeholder="e.g Lawanson Branch"
                       value={branch.branchName}
                       onChange={e => updateNewBranch(branch.id, "branchName", e.target.value)}
@@ -557,25 +693,25 @@ export const SchoolSectionAndTerm = ({ session, isLoadingSession }: { session: A
                   </div>
                   <div className="flex flex-col gap-2">
                     <Label className="text-text-default text-sm font-medium">
-                      <Map fill="var(--color-icon-default-muted)" /> Branch Address
+                      <Map fill="var(--color-icon-default-muted)" /> Branch address
                     </Label>
                     <Input
-                      className="bg-bg-input-soft! text-text-muted rounded-md border-none"
+                      className="bg-bg-default! border-border-default h-10 rounded-xl border"
                       placeholder="e.g 11 example street"
                       value={branch.address}
                       onChange={e => updateNewBranch(branch.id, "address", e.target.value)}
                     />
                   </div>
-                  <div className="border-border-darker rounded-md border p-3">
-                    <div className="text-text-default mb-3 text-sm font-medium">Select Levels</div>
-                    <div className="flex flex-wrap gap-3">
+                  <div className="border-border-default rounded-xl border p-3">
+                    <div className="text-text-default mb-3 text-sm font-medium">Select levels</div>
+                    <div className="flex flex-wrap gap-2">
                       {LEVELS.map(lvlOption => {
                         const selected = branch.levels.includes(lvlOption.value);
                         return (
                           <div
                             key={lvlOption.value}
                             onClick={() => toggleNewBranchLevel(branch.id, lvlOption.value)}
-                            className="bg-bg-card text-text-default border-border-darker flex h-8 cursor-pointer items-center gap-3 rounded-md border p-2.5 text-sm shadow-xs md:h-9"
+                            className="bg-bg-default text-text-default border-border-default flex h-9 cursor-pointer items-center gap-3 rounded-xl border px-3 text-sm"
                           >
                             <Checkbox checked={selected} onCheckedChange={() => toggleNewBranchLevel(branch.id, lvlOption.value)} />
                             <span>{lvlOption.label}</span>
@@ -584,58 +720,40 @@ export const SchoolSectionAndTerm = ({ session, isLoadingSession }: { session: A
                       })}
                     </div>
                   </div>
-                </div>
-                <div className="flex items-center justify-between px-2 py-2">
-                  <Button
-                    type="button"
-                    onClick={() => handleCancelNewBranch(branch.id)}
-                    disabled={branch.isSubmitting}
-                    className="bg-bg-state-soft! hover:bg-bg-state-soft-hover! text-text-muted h-7! w-fit"
-                  >
-                    Cancel
-                  </Button>
-                  <PermissionCheck permissionUtility={canManageSettings}>
-                    <Button
-                      type="button"
-                      onClick={() => handleAddBranch(branch.id)}
-                      disabled={branch.isSubmitting}
-                      className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7! w-fit"
-                    >
-                      {branch.isSubmitting && <Spinner className="text-text-white-default size-3" />}
-                      Add
+                  <div className="flex items-center justify-between">
+                    <Button type="button" onClick={() => handleCancelNewBranch(branch.id)} disabled={branch.isSubmitting} className={OUTLINE_BTN}>
+                      Cancel
                     </Button>
-                  </PermissionCheck>
+                    <PermissionCheck permissionUtility={canManageSettings}>
+                      <Button type="button" onClick={() => handleAddBranch(branch.id)} disabled={branch.isSubmitting} className={PINK_BTN}>
+                        {branch.isSubmitting && <Spinner className="size-3" />}
+                        Add
+                      </Button>
+                    </PermissionCheck>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
 
-        {isEditing && (
-          <PermissionCheck permissionUtility={canManageSettings}>
-            <Button
-              type="button"
-              onClick={() => setNewBranches(prev => [...prev, emptyNewBranch()])}
-              className="text-text-subtle bg-bg-state-soft! hover:bg-bg-state-soft-hover! w-fit text-sm"
-            >
-              <AddFill fill="var(--color-icon-default-muted)" className="size-3" /> Add Branch
-            </Button>
-          </PermissionCheck>
-        )}
-      </div>
+          {isEditing && (
+            <PermissionCheck permissionUtility={canManageSettings}>
+              <Button type="button" onClick={() => setNewBranches(prev => [...prev, emptyNewBranch()])} className={cn(OUTLINE_BTN, "mt-3 w-fit")}>
+                <AddFill fill="var(--color-icon-default-muted)" className="size-3" /> Add branch
+              </Button>
+            </PermissionCheck>
+          )}
+        </section>
+      )}
 
       {isEditing && (
-        <div className="border-border-default bg-bg-default fixed right-0 bottom-0 left-0 z-10 flex justify-between border-t px-4 py-3 md:left-(--sidebar-w) md:px-36">
-          <Button onClick={handleCancel} disabled={isBusy} className="bg-bg-state-soft! text-text-subtle h-7! rounded-md">
+        <div className="border-border-default bg-bg-default fixed right-0 bottom-0 left-0 z-10 flex justify-between border-t px-4 py-3 md:left-(--sidebar-w) md:px-8">
+          <Button onClick={handleCancel} disabled={isBusy} className={OUTLINE_BTN}>
             Cancel
           </Button>
           <PermissionCheck permissionUtility={canManageSettings}>
-            <Button
-              onClick={handleSave}
-              disabled={isBusy}
-              className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7! rounded-md"
-            >
-              {isSaving && <Spinner className="text-text-white-default size-4" />}
+            <Button onClick={handleSave} disabled={isBusy} className={PINK_BTN}>
+              {isSaving && <Spinner className="size-4" />}
               Save changes
             </Button>
           </PermissionCheck>

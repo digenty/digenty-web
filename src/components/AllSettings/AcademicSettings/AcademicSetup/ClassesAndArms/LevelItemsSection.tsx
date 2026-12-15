@@ -68,7 +68,7 @@ export const LevelItemsSection = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="bg-bg-input-soft flex h-9 items-center gap-2 rounded-md p-2">
+      <div className="bg-bg-default border-border-default flex h-11 items-center gap-2 rounded-xl border px-2">
         <Input
           type="text"
           value={inputValue}
@@ -80,7 +80,7 @@ export const LevelItemsSection = ({
             }
           }}
           placeholder={placeholder}
-          className="text-text-default h-7! w-full rounded-md border-none text-sm font-normal"
+          className="text-text-default h-8! w-full rounded-md border-none bg-transparent text-sm font-normal shadow-none"
         />
         {inputValue.trim() && (
           <PermissionCheck permissionUtility={canManageSettings}>
@@ -88,9 +88,9 @@ export const LevelItemsSection = ({
               type="button"
               onClick={handleAdd}
               disabled={isAdding}
-              className="text-text-white-default! bg-bg-state-primary! hover:bg-bg-state-primary-hover! h-6! shrink-0 rounded-md px-2 text-xs"
+              className="h-8! shrink-0 rounded-lg bg-[#FFB8E8]! px-3 text-xs font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
             >
-              {isAdding ? <Spinner className="text-text-white-default size-3" /> : "Add"}
+              {isAdding ? <Spinner className="size-3" /> : "Add"}
             </Button>
           </PermissionCheck>
         )}
@@ -102,10 +102,7 @@ export const LevelItemsSection = ({
             editingName === name ? (
               <div
                 key={name}
-                className={cn(
-                  "bg-bg-card border-border-informative flex items-center gap-1.5 rounded-md border px-1.5 py-0.5",
-                  twoPerRow && "w-full",
-                )}
+                className={cn("bg-bg-default border-border-informative flex h-9 items-center gap-1.5 rounded-xl border px-3", twoPerRow && "w-full")}
               >
                 <Input
                   autoFocus
@@ -122,7 +119,7 @@ export const LevelItemsSection = ({
                       setEditingName(null);
                     }
                   }}
-                  className={cn("text-text-default h-5! rounded-none border-none bg-transparent p-0 text-xs", twoPerRow ? "w-full" : "w-24")}
+                  className={cn("text-text-default h-5! rounded-none border-none bg-transparent p-0 text-sm", twoPerRow ? "w-full" : "w-24")}
                 />
                 <PermissionCheck permissionUtility={canManageSettings}>
                   <button type="button" onClick={saveEdit} disabled={renamingName === name} className="shrink-0 cursor-pointer disabled:opacity-50">
@@ -138,13 +135,7 @@ export const LevelItemsSection = ({
                 </button>
               </div>
             ) : (
-              <div
-                key={name}
-                className={cn(
-                  "bg-bg-state-primary/10 border-border-default flex items-center gap-2 rounded-md border px-1.5 py-0.5",
-                  twoPerRow && "w-full",
-                )}
-              >
+              <div key={name} className={cn("flex h-9 items-center gap-2 rounded-xl bg-[#EDE4FF] px-3 text-[#4A2FA0]", twoPerRow && "w-full")}>
                 <PermissionCheck permissionUtility={canManageSettings}>
                   <Tooltip
                     description="Remove"
@@ -164,7 +155,7 @@ export const LevelItemsSection = ({
                     }
                   />
                 </PermissionCheck>
-                <span className={cn("text-text-default text-xs", twoPerRow && "flex-1 truncate")}>{toTitleCase(name)}</span>
+                <span className={cn("text-sm font-medium", twoPerRow && "flex-1 truncate")}>{toTitleCase(name)}</span>
                 {onRename && (
                   <PermissionCheck permissionUtility={canManageSettings}>
                     <Tooltip
@@ -190,7 +181,7 @@ export const LevelItemsSection = ({
         </div>
       ) : globalOptions.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <span className="text-text-muted text-xs">Suggestions — click to add</span>
+          <span className="text-text-muted text-xs font-medium">Suggestions — click to add</span>
           <div className="flex flex-wrap gap-2">
             {globalOptions.map(name => (
               <PermissionCheck key={name} permissionUtility={canManageSettings}>
@@ -198,7 +189,7 @@ export const LevelItemsSection = ({
                   type="button"
                   onClick={() => onAdd([name])}
                   disabled={isAdding || !!deletingName}
-                  className="border-border-default text-text-default hover:bg-bg-state-soft cursor-pointer rounded-md border px-1.5 py-0.5 text-xs transition-colors disabled:opacity-50"
+                  className="border-border-default bg-bg-default text-text-default hover:bg-bg-state-soft cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors disabled:opacity-50"
                 >
                   {toTitleCase(name)}
                 </button>

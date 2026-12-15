@@ -1,21 +1,20 @@
 "use client";
 
-import { Cash, DeleteBin, Edit, Flag, LightBulb, Mail, Map, Phone, School, Timee, User } from "@digenty/icons";
+import { DeleteBin, School } from "@digenty/icons";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canManageSettings } from "@/lib/permissions/settings";
 import { toast } from "@/components/Toast";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import { useAddBranch, useGetBranches, useUpdateBranch } from "@/hooks/queryHooks/useBranch";
 import { useGetSchoolDetails, usePutSchool } from "@/hooks/queryHooks/useSchool";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
 import { PlusIcon } from "lucide-react";
 import React, { useEffect, useState, useRef } from "react";
-import { SchoolData } from "./types";
+
 import { DeleteBranchModal } from "./DeleteBranchModal";
 import { uploadImage } from "@/app/actions/upload-image";
 import { useGetCountries } from "@/hooks/queryHooks/useCountry";
@@ -26,6 +25,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Country } from "@/components/StudentAndParent/types";
 import { Branch, BranchWithClassLevels } from "@/api/types";
 import { Avatar } from "@/components/Avatar";
+import { PageTrail } from "@/components/PageTrail";
+import { SettingsSideNav } from "../SettingsSideNav";
 import { SearchableSelect } from "@/components/StudentAndParent/SearchableSelect";
 import { getApiErrorReason } from "@/lib/apiError";
 
@@ -44,6 +45,64 @@ type Timezone = {
   tzName: string;
   zoneName: string;
 };
+
+const OUTLINE_BTN =
+  "bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-9 rounded-xl border px-3 text-sm font-medium";
+const PINK_BTN = "bg-[#FFB8E8]! text-[#1c1b29]! hover:bg-[#ffa6e2]! h-9 rounded-xl px-4 text-sm font-medium";
+const FIELD = "bg-bg-default! border-border-default text-text-default h-10 rounded-xl border text-sm";
+const CARD = "border-border-default bg-bg-default shadow-light rounded-2xl border p-4 md:p-6";
+
+const SaveCancel = ({ onSave, onCancel, saving }: { onSave: () => void; onCancel: () => void; saving?: boolean }) => (
+  <div className="flex items-center gap-2">
+    <Button className={OUTLINE_BTN} onClick={onCancel}>
+      Cancel
+    </Button>
+    <Button className={PINK_BTN} onClick={onSave} disabled={saving}>
+      {saving && <Spinner className="size-3" />} Save
+    </Button>
+  </div>
+);
+
+// One label/value line with an Edit (or pink Add when empty) button. `form` is the inline editor shown below while editing.
+const Row = ({
+  label,
+  value,
+  onEdit,
+  editing,
+  form,
+  last,
+  empty,
+}: {
+  label: string;
+  value?: string | null;
+  onEdit?: () => void;
+  editing?: boolean;
+  form?: React.ReactNode;
+  last?: boolean;
+  empty?: string;
+}) => (
+  <div className={`flex flex-col gap-3 py-4 ${last ? "" : "border-border-default border-b"}`}>
+    <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <div className="text-text-muted text-xs">{label}</div>
+        <div className={`truncate text-base ${value ? "text-text-default font-medium" : "text-text-muted"}`}>{value || empty || "Not added yet"}</div>
+      </div>
+      {onEdit && (
+        <PermissionCheck permissionUtility={canManageSettings}>
+          <Button
+            onClick={onEdit}
+            className={
+              value ? OUTLINE_BTN : "h-9 rounded-xl border border-[#F3B9E3] bg-[#FFF0FB]! px-3 text-sm font-medium text-[#1c1b29] hover:bg-[#FFE3F7]!"
+            }
+          >
+            {value ? "Edit" : "Add"}
+          </Button>
+        </PermissionCheck>
+      )}
+    </div>
+    {editing && form}
+  </div>
+);
 
 export const General = () => {
   const user = useLoggedInUser();
@@ -219,465 +278,312 @@ export const General = () => {
     }
   };
 
+  const initials = (schoolName || "S")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(w => w[0]?.toUpperCase())
+    .join("");
+
+  const levelsByBranch = new globalThis.Map<number, string[]>(
+    branches.map((b: BranchWithClassLevels) => [b.branch.id, (b.classLevels ?? []).map(l => l.levelName)] as [number, string[]]),
+  );
+
+  const BranchForm = (
+    <div className="border-border-default flex flex-col gap-4 rounded-xl border p-4">
+      <div className="flex flex-col gap-2">
+        <Label className="text-text-default text-sm font-medium">Branch name</Label>
+        <Input className={FIELD} value={branchName} onChange={e => setBranchName(e.target.value)} placeholder="Branch name" />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label className="text-text-default text-sm font-medium">Branch address</Label>
+        <Input className={FIELD} value={branchAddress} onChange={e => setBranchAddress(e.target.value)} placeholder="Branch address" />
+      </div>
+      <SaveCancel onSave={handleSaveBranch} onCancel={resetBranchForm} saving={isSavingBranch} />
+    </div>
+  );
+
+  const motto_ = motto.trim();
+  const missingContact = !motto_ || !phoneNumber.trim();
+
   return (
-    <div className="p-4 md:p-8">
-      <div className="text-text-default mb-8 text-xl font-semibold">General Settings</div>
-      <div className="flex w-full flex-col md:max-w-150">
-        <div className="text-text-default mb-4 text-sm font-medium">School Logo</div>
-        <div className="border-border-default flex items-center gap-4 border-b pb-4">
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/png,image/jpeg"
-            className="hidden"
-            onChange={handleFileChange}
-            aria-label="Upload school logo"
-          />
-          <Avatar className="border-border-default size-10 border" url={logoUrl || "/images/profile-picture.png"} />
-          <PermissionCheck permissionUtility={canManageSettings}>
-            <Button
-              onClick={handleUploadClick}
-              disabled={isUploading}
-              className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! rounded-md border text-sm font-medium shadow"
-            >
-              {isUploading && <Spinner className="size-3" />}
-              Upload
-            </Button>
-          </PermissionCheck>
-          <div className="text-text-muted text-xs">JPG or PNG. 1MB Max.</div>
-        </div>
+    <div className="flex flex-col gap-5 px-4 py-5 md:px-8 md:py-8">
+      <div className="flex flex-col gap-1">
+        <PageTrail items={[{ label: "Settings", href: "/staff/settings" }, { label: "School profile" }]} />
+        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">School profile</h1>
+        <p className="text-text-muted text-sm">The basics parents see on report cards and invoices.</p>
+      </div>
 
-        <div className="flex flex-col pt-4">
-          <div className="border-border-default flex flex-col gap-4 border-b pb-4">
-            <div className="flex items-center justify-between">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <User fill="var(--color-icon-default-muted)" />
-                  <div className="text-text-default text-sm font-medium">Admin Name</div>
-                </div>
-                <div className="text-text-muted text-sm">{firstName || lastName ? `${firstName} ${lastName}`.trim() : "—-"}</div>
+      <div className="grid items-start gap-4 lg:grid-cols-[256px_minmax(0,1fr)] xl:grid-cols-[256px_minmax(0,1fr)_340px]">
+        <SettingsSideNav />
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <section className={CARD}>
+            <h2 className="mb-4 text-lg font-semibold">School details</h2>
+
+            <div className="flex items-center gap-4 pb-2">
+              <input
+                ref={inputRef}
+                type="file"
+                accept="image/png,image/jpeg"
+                className="hidden"
+                onChange={handleFileChange}
+                aria-label="Upload school logo"
+              />
+              {logoUrl ? (
+                <Avatar className="border-border-default size-16 shrink-0 rounded-2xl border" url={logoUrl} />
+              ) : (
+                <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-[#C7DCFF] text-xl font-bold text-[#1c1b29]">
+                  {initials}
+                </span>
+              )}
+              <div className="flex min-w-0 flex-col items-start gap-1.5">
+                <PermissionCheck permissionUtility={canManageSettings}>
+                  <Button onClick={handleUploadClick} disabled={isUploading} className={OUTLINE_BTN}>
+                    {isUploading && <Spinner className="size-3" />}
+                    Upload logo
+                  </Button>
+                </PermissionCheck>
+                <p className="text-text-muted text-xs">JPG or PNG, up to 1 MB. Shows on report cards and invoices.</p>
               </div>
-              <PermissionCheck permissionUtility={canManageSettings}>
-                <Button
-                  onClick={() => setEdit("editName")}
-                  className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! rounded-md border text-sm font-medium shadow"
-                >
-                  <Edit fill="var(--color-icon-default-muted)" /> Edit
-                </Button>
-              </PermissionCheck>
             </div>
 
-            {edit === "editName" && (
-              <div className="flex flex-col gap-2">
-                <div className="flex flex-col gap-2">
-                  <Label className="text-text-default text-sm font-medium">First Name</Label>
-                  <Input
-                    className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
-                    value={firstName}
-                    onChange={e => setFirstName(e.target.value)}
-                    placeholder="First name"
-                  />
+            <Row
+              label="School name"
+              value={schoolName}
+              onEdit={() => setEdit("editSchoolName")}
+              editing={edit === "editSchoolName"}
+              form={
+                <div className="flex flex-col gap-3">
+                  <Input className={FIELD} value={schoolName} onChange={e => setSchoolName(e.target.value)} placeholder="School name" />
+                  <SaveCancel onSave={() => handleSaveSchool({ schoolName })} onCancel={() => setEdit(null)} saving={isSavingSchool} />
                 </div>
-                <div className="flex flex-col gap-4">
-                  <Label className="text-text-default text-sm font-medium">Last Name</Label>
-                  <Input
-                    className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
-                    value={lastName}
-                    onChange={e => setLastName(e.target.value)}
-                    placeholder="Last name"
-                  />
-                </div>
-                <div className="flex items-center gap-4">
-                  <Button
-                    className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! w-fit rounded-md border text-sm font-medium"
-                    onClick={() => setEdit(null)}
-                  >
-                    Cancel
-                  </Button>
-
-                  <Button
-                    className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7!"
-                    onClick={() => handleSaveSchool({ firstName, lastName })}
-                  >
-                    {isSavingSchool && <Spinner className="text-text-white-default size-3" />} Save
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="border-border-default flex flex-col gap-4 border-b py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <School fill="var(--color-icon-default-muted)" />
-                  <div className="text-text-default text-sm font-medium">School name</div>
-                </div>
-                <div className="text-text-muted text-sm">{schoolName || "—-"}</div>
-              </div>
-              <PermissionCheck permissionUtility={canManageSettings}>
-                <Button
-                  onClick={() => setEdit("editSchoolName")}
-                  className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! rounded-md border text-sm font-medium shadow"
-                >
-                  <Edit fill="var(--color-icon-default-muted)" /> Edit
-                </Button>
-              </PermissionCheck>
-            </div>
-            {edit === "editSchoolName" && (
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-col gap-2">
-                  <Label className="text-text-default text-sm font-medium">School name</Label>
-                  <Input
-                    className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
-                    value={schoolName}
-                    onChange={e => setSchoolName(e.target.value)}
-                    placeholder="School name"
-                  />
-                </div>
-                <div className="flex items-center gap-4">
-                  <Button
-                    className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! w-fit rounded-md border text-sm font-medium"
-                    onClick={() => setEdit(null)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! flex h-7! items-center gap-1"
-                    onClick={() => handleSaveSchool({ schoolName })}
-                    disabled={isSavingSchool}
-                  >
-                    {isSavingSchool && <Spinner className="text-text-white-default size-3" />} Save
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="border-border-default border-b py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <LightBulb fill="var(--color-icon-default-muted)" />
-                  <div className="text-text-default text-sm font-medium">Motto</div>
-                </div>
-                <div className="text-text-muted text-sm">{motto || "-—"}</div>
-              </div>
-              <PermissionCheck permissionUtility={canManageSettings}>
-                <Button
-                  onClick={() => setEdit("motto")}
-                  className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! rounded-md border text-sm font-medium shadow"
-                >
-                  <Edit fill="var(--color-icon-default-muted)" /> Edit
-                </Button>
-              </PermissionCheck>
-            </div>
-            {edit === "motto" && (
-              <div className="mt-4 flex flex-col gap-4">
-                <div className="flex flex-col gap-2">
-                  <Label className="text-text-default text-sm font-medium">Motto</Label>
-                  <Input
-                    className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
-                    value={motto}
-                    onChange={e => setMotto(e.target.value)}
-                    placeholder="Your school motto"
-                  />
-                </div>
-                <div className="flex items-center gap-4">
-                  <Button
-                    className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! w-fit rounded-md border text-sm font-medium"
-                    onClick={() => setEdit(null)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7!"
-                    onClick={() => handleSaveSchool({ motto })}
-                    disabled={isSavingSchool}
-                  >
-                    {isSavingSchool && <Spinner className="text-text-white-default size-3" />} Save
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="border-border-default border-b py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <Phone fill="var(--color-icon-default-muted)" />
-                  <div className="text-text-default text-sm font-medium">Phone Number</div>
-                </div>
-                <div className="text-text-muted text-sm">{phoneNumber || "-—"}</div>
-              </div>
-              <PermissionCheck permissionUtility={canManageSettings}>
-                <Button
-                  onClick={() => setEdit("editPhoneNum")}
-                  className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! rounded-md border text-sm font-medium shadow"
-                >
-                  <Edit fill="var(--color-icon-default-muted)" /> Edit
-                </Button>
-              </PermissionCheck>
-            </div>
-            {edit === "editPhoneNum" && (
-              <div className="mt-4 flex flex-col gap-4">
-                <div className="flex flex-col gap-2">
-                  <Label className="text-text-default text-sm font-medium">Phone Number</Label>
-                  <Input
-                    className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
-                    value={phoneNumber}
-                    onChange={e => setPhoneNumber(e.target.value)}
-                    placeholder="e.g. 09040000000"
-                  />
-                </div>
-                <div className="flex items-center gap-4">
-                  <Button
-                    className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! w-fit rounded-md border text-sm font-medium"
-                    onClick={() => setEdit(null)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7!"
-                    onClick={() => handleSaveSchool({ phoneNumber: toPhonePayload(phoneNumber) })}
-                    disabled={isSavingSchool}
-                  >
-                    {isSavingSchool && <Spinner className="text-text-white-default size-3" />} Save
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="border-border-default flex items-center justify-between border-b py-4">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <Mail fill="var(--color-icon-default-muted)" />
-                <div className="text-text-default text-sm font-medium">Email Address</div>
-              </div>
-              <div className="text-text-muted text-sm">{school?.email || "—-"}</div>
-            </div>
-          </div>
-
-          <div className="border-border-default flex items-center justify-between border-b py-4">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <Flag fill="var(--color-icon-default-muted)" />
-                <div className="text-text-default text-sm font-medium">Country</div>
-              </div>
-              <div className="text-text-muted text-sm">{selectedCountry?.name || "-—"}</div>
-            </div>
-            <SearchableSelect
-              options={countries.map((country: Country) => ({
-                label: country.name,
-                value: country.name,
-                flag: country.flag,
-              }))}
-              value={countryName}
-              onValueChange={val => {
-                setCountryName(val);
-                handleSaveSchool({ country: val });
-              }}
-              placeholder="Select country"
-              searchPlaceholder="Search country..."
-              className="w-auto"
+              }
             />
-          </div>
-
-          <div className="border-border-default flex h-20 items-center justify-between border-b py-4">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <Cash fill="var(--color-icon-default-muted)" />
-                <div className="text-text-default text-sm font-medium">Currency</div>
-              </div>
-            </div>
-            <SearchableSelect
-              options={uniqueCurrencies}
-              value={currency}
-              onValueChange={val => {
-                setCurrency(val);
-                handleSaveSchool({ currency: val });
-              }}
-              placeholder="Select currency"
-              searchPlaceholder="Search currency..."
-              className="w-auto"
+            <Row
+              label="Motto"
+              value={motto_}
+              onEdit={() => setEdit("motto")}
+              editing={edit === "motto"}
+              form={
+                <div className="flex flex-col gap-3">
+                  <Input className={FIELD} value={motto} onChange={e => setMotto(e.target.value)} placeholder="Your school motto" />
+                  <SaveCancel onSave={() => handleSaveSchool({ motto })} onCancel={() => setEdit(null)} saving={isSavingSchool} />
+                </div>
+              }
             />
-          </div>
-
-          <div className="border-border-default flex h-20 items-center justify-between border-b py-4">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <Timee fill="var(--color-icon-default-muted)" />
-                <div className="text-text-default text-sm font-medium">Time Zone</div>
-              </div>
-            </div>
-            <SearchableSelect
-              options={uniqueTimezones}
-              value={timezone}
-              onValueChange={val => {
-                setTimezone(val);
-                handleSaveSchool({ timezone: val });
-              }}
-              placeholder="Select Time Zone"
-              searchPlaceholder="Search time zone..."
-              className="w-auto"
+            <Row
+              label="Phone number"
+              value={phoneNumber.trim()}
+              onEdit={() => setEdit("editPhoneNum")}
+              editing={edit === "editPhoneNum"}
+              form={
+                <div className="flex flex-col gap-3">
+                  <Input className={FIELD} value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} placeholder="e.g. 09040000000" />
+                  <SaveCancel
+                    onSave={() => handleSaveSchool({ phoneNumber: toPhonePayload(phoneNumber) })}
+                    onCancel={() => setEdit(null)}
+                    saving={isSavingSchool}
+                  />
+                </div>
+              }
             />
-          </div>
-
-          <div className="text-text-default border-border-default flex h-16 items-center border-b py-4 text-lg font-semibold">Branch Information</div>
-
-          {isLoadingBranch ? (
-            <Skeleton className="bg-bg-input-soft h-50 w-full" />
-          ) : (
-            <>
-              {" "}
-              {branchList.map((branch: Branch, index: number) => (
-                <div key={branch.id} className="border-border-default border-b py-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex flex-col gap-2">
-                      <Badge className="border-border-default bg-bg-badge-default! text-text-subtle h-6 rounded-md border py-1 text-xs">
-                        Branch {index + 1}
-                      </Badge>
-                      <div className="flex items-center gap-2">
-                        <School fill="var(--color-icon-default-muted)" />
-                        <div className="text-text-muted text-sm">{branch.name}</div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Map fill="var(--color-icon-default-muted)" />
-                        <div className="text-text-muted text-sm">{branch.address || "—-"}</div>
-                      </div>
-                    </div>
-                    <PermissionCheck permissionUtility={canManageSettings}>
-                      <Button
-                        onClick={() => {
-                          setActiveBranchId(branch.id);
-                          setBranchName(branch.name || "");
-                          setBranchAddress(branch.address ?? "");
-                          setEdit("editBranch");
-                        }}
-                        className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! rounded-md border text-sm font-medium shadow"
-                      >
-                        <Edit fill="var(--color-icon-default-muted)" /> Edit
-                      </Button>
-                    </PermissionCheck>
+            <Row label="Email address" value={school?.email} empty="—" />
+            <Row
+              label="School owner / admin"
+              value={`${firstName} ${lastName}`.trim()}
+              onEdit={() => setEdit("editName")}
+              editing={edit === "editName"}
+              last
+              form={
+                <div className="flex flex-col gap-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Input className={FIELD} value={firstName} onChange={e => setFirstName(e.target.value)} placeholder="First name" />
+                    <Input className={FIELD} value={lastName} onChange={e => setLastName(e.target.value)} placeholder="Last name" />
                   </div>
-
-                  {edit === "editBranch" && activeBranchId === branch.id && (
-                    <div className="flex flex-col gap-4 py-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <Badge className="border-border-default bg-bg-badge-default! text-text-subtle w-20! rounded-md border p-1 text-xs">
-                          Branch {index + 1}
-                        </Badge>
-                        <PermissionCheck permissionUtility={canManageSettings}>
-                          <Button
-                            onClick={() => setDeleteBranchOpen(true)}
-                            className="bg-bg-state-ghost! hover:bg-bg-state-ghost-hover! text-text-default flex items-center gap-1 border-none text-xs font-medium"
-                          >
-                            <DeleteBin fill="var(--color-icon-default-muted)" /> Delete Branch
-                          </Button>
-                        </PermissionCheck>
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <Label className="text-text-default flex items-center gap-2 text-sm font-medium">
-                          <School fill="var(--color-icon-default-muted)" /> Branch Name
-                        </Label>
-                        <Input
-                          className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
-                          value={branchName}
-                          onChange={e => setBranchName(e.target.value)}
-                          placeholder="Branch name"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <Label className="text-text-default flex items-center gap-2 text-sm font-medium">
-                          <Map fill="var(--color-icon-default-muted)" /> Branch Address
-                        </Label>
-                        <Input
-                          className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
-                          value={branchAddress}
-                          onChange={e => setBranchAddress(e.target.value)}
-                          placeholder="Branch address"
-                        />
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <Button
-                          className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! w-fit rounded-md border text-sm font-medium"
-                          onClick={resetBranchForm}
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7!"
-                          onClick={handleSaveBranch}
-                          disabled={isSavingBranch}
-                        >
-                          {isSavingSchool && <Spinner className="text-text-white-default size-3" />} Save
-                        </Button>
-                      </div>
-                    </div>
-                  )}
+                  <SaveCancel onSave={() => handleSaveSchool({ firstName, lastName })} onCancel={() => setEdit(null)} saving={isSavingSchool} />
                 </div>
-              ))}
-            </>
-          )}
+              }
+            />
+          </section>
 
-          {edit === "newBranch" && (
-            <div className="border-border-default flex flex-col gap-4 border-b py-4">
-              <div className="flex flex-col gap-2">
-                <Label className="text-text-default flex items-center gap-2 text-sm font-medium">
-                  <School fill="var(--color-icon-default-muted)" /> Branch Name
-                </Label>
-                <Input
-                  className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
-                  value={branchName}
-                  onChange={e => setBranchName(e.target.value)}
-                  placeholder="Branch name"
+          <section className={CARD}>
+            <h2 className="text-lg font-semibold">Location &amp; money</h2>
+            <p className="text-text-muted mb-4 text-sm">Used for currency on fees and the time reminders are sent.</p>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex min-w-0 flex-col gap-2">
+                <Label className="text-text-default text-sm font-medium">Country</Label>
+                <SearchableSelect
+                  options={countries.map((country: Country) => ({
+                    label: country.name,
+                    value: country.name,
+                    flag: country.flag,
+                  }))}
+                  value={countryName}
+                  onValueChange={val => {
+                    setCountryName(val);
+                    handleSaveSchool({ country: val });
+                  }}
+                  placeholder="Select country"
+                  searchPlaceholder="Search country..."
+                  className="h-10 w-full rounded-xl"
                 />
               </div>
-              <div className="flex flex-col gap-2">
-                <Label className="text-text-default flex items-center gap-2 text-sm font-medium">
-                  <Map fill="var(--color-icon-default-muted)" /> Branch Address
-                </Label>
-                <Input
-                  className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
-                  value={branchAddress}
-                  onChange={e => setBranchAddress(e.target.value)}
-                  placeholder="Branch address"
+              <div className="flex min-w-0 flex-col gap-2">
+                <Label className="text-text-default text-sm font-medium">Currency</Label>
+                <SearchableSelect
+                  options={uniqueCurrencies}
+                  value={currency}
+                  onValueChange={val => {
+                    setCurrency(val);
+                    handleSaveSchool({ currency: val });
+                  }}
+                  placeholder="Select currency"
+                  searchPlaceholder="Search currency..."
+                  className="h-10 w-full rounded-xl"
                 />
-              </div>
-              <div className="flex items-center gap-4">
-                <Button
-                  className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! w-fit rounded-md border text-sm font-medium"
-                  onClick={resetBranchForm}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7!"
-                  onClick={handleSaveBranch}
-                  disabled={isSavingBranch}
-                >
-                  {isSavingBranch && <Spinner className="text-text-white-default size-3" />} Save
-                </Button>
               </div>
             </div>
-          )}
 
-          <PermissionCheck permissionUtility={canManageSettings}>
-            <Button
-              className="bg-bg-state-soft text-text-default mt-4 h-8! self-start"
-              onClick={() => {
-                setActiveBranchId(null);
-                setBranchName("");
-                setBranchAddress("");
-                setEdit("newBranch");
-              }}
-            >
-              <PlusIcon className="text-icon-default-muted size-4" /> Add Branch
-            </Button>
-          </PermissionCheck>
+            <div className="mt-4 flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <Label className="text-text-default text-sm font-medium">Time zone</Label>
+                {(!school?.timezone || timezone === "Select") && (
+                  <span className="rounded-full bg-[#FFF1D6] px-2 py-0.5 text-xs font-medium text-[#B4500A]">Not set</span>
+                )}
+              </div>
+              <SearchableSelect
+                options={uniqueTimezones}
+                value={timezone}
+                onValueChange={val => {
+                  setTimezone(val);
+                  handleSaveSchool({ timezone: val });
+                }}
+                placeholder="Choose… (we suggest Lagos, WAT)"
+                searchPlaceholder="Search time zone..."
+                className="h-10 w-full rounded-xl"
+              />
+            </div>
+          </section>
+
+          <section className={CARD}>
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold">Branches</h2>
+                <p className="text-text-muted text-sm">Each campus or site of your school.</p>
+              </div>
+              <PermissionCheck permissionUtility={canManageSettings}>
+                <Button
+                  className={`${PINK_BTN} shrink-0`}
+                  onClick={() => {
+                    setActiveBranchId(null);
+                    setBranchName("");
+                    setBranchAddress("");
+                    setEdit("newBranch");
+                  }}
+                >
+                  <PlusIcon className="size-4" /> Add branch
+                </Button>
+              </PermissionCheck>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              {isLoadingBranch ? (
+                <Skeleton className="bg-bg-input-soft h-24 w-full rounded-xl" />
+              ) : (
+                branchList.map((branch: Branch, index: number) => (
+                  <div key={branch.id} className="border-border-default flex flex-col gap-4 rounded-xl border p-4">
+                    <div className="flex items-start gap-3">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF1F8] [&_svg]:size-5">
+                        <School fill="#1c1b29" />
+                      </span>
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <div className="font-semibold">{branch.name || `Branch ${index + 1}`}</div>
+                        <div className="text-text-muted truncate text-sm">{branch.address || "No address yet — add one"}</div>
+                        {(levelsByBranch.get(branch.id) ?? []).length > 0 && (
+                          <div className="mt-1 flex flex-wrap gap-1.5">
+                            {(levelsByBranch.get(branch.id) ?? []).map(level => (
+                              <span key={level} className="rounded-full bg-[#E8EEFF] px-2.5 py-0.5 text-xs font-medium text-[#3730A3] capitalize">
+                                {level.toLowerCase().replace(/_/g, " ")}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <PermissionCheck permissionUtility={canManageSettings}>
+                        <Button
+                          onClick={() => {
+                            setActiveBranchId(branch.id);
+                            setBranchName(branch.name || "");
+                            setBranchAddress(branch.address ?? "");
+                            setEdit("editBranch");
+                          }}
+                          className={OUTLINE_BTN}
+                        >
+                          Edit
+                        </Button>
+                      </PermissionCheck>
+                    </div>
+
+                    {edit === "editBranch" && activeBranchId === branch.id && (
+                      <div className="flex flex-col gap-3">
+                        <div className="flex justify-end">
+                          <PermissionCheck permissionUtility={canManageSettings}>
+                            <Button
+                              onClick={() => setDeleteBranchOpen(true)}
+                              className="bg-bg-default! hover:bg-bg-state-ghost-hover! text-text-destructive flex h-9 items-center gap-1 rounded-xl border-none text-sm font-medium"
+                            >
+                              <DeleteBin fill="var(--color-icon-destructive)" /> Delete branch
+                            </Button>
+                          </PermissionCheck>
+                        </div>
+                        {BranchForm}
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+
+              {edit === "newBranch" && BranchForm}
+            </div>
+          </section>
         </div>
+
+        <aside className="xl:sticky xl:top-4">
+          <section className={CARD}>
+            <h2 className="text-lg font-semibold">How parents see it</h2>
+            <p className="text-text-muted mb-4 text-sm">The top of every report card and invoice.</p>
+
+            <div className="border-border-default bg-bg-state-soft/40 flex flex-col gap-4 rounded-2xl border p-4">
+              <div className="flex items-center gap-3">
+                {logoUrl ? (
+                  <Avatar className="border-border-default size-12 shrink-0 rounded-xl border" url={logoUrl} />
+                ) : (
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#C7DCFF] text-base font-bold text-[#1c1b29]">
+                    {initials}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <p className="truncate font-bold tracking-wide uppercase">{schoolName || "Your school"}</p>
+                  <p className={`truncate text-xs italic ${motto_ ? "text-text-default" : "text-text-muted"}`}>
+                    {motto_ || "Your motto will appear here"}
+                  </p>
+                </div>
+              </div>
+              <p className="text-text-muted truncate text-xs">
+                {school?.email || "email"} · {phoneNumber.trim() || "phone number"}
+              </p>
+            </div>
+
+            {missingContact && (
+              <p className="mt-4 rounded-xl bg-[#FFF8E6] p-3 text-sm text-[#9A4A0A]">
+                Add {[!motto_ && "a motto", !phoneNumber.trim() && "a phone number"].filter(Boolean).join(" and ")} so parents can reach you from an
+                invoice.
+              </p>
+            )}
+          </section>
+        </aside>
       </div>
 
       <DeleteBranchModal

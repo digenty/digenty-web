@@ -1,9 +1,10 @@
 "use client";
 
 import { DeleteBin, School, SchoolFill } from "@digenty/icons";
+import { StaffShell } from "../StaffShell";
 import { BranchWithClassLevels, Role, StaffBranch } from "@/api/types";
 import Accordion from "@/components/Accordion";
-import { AddStaffPayload, UpdateStaffPayload } from "@/components/AllSettings/types";
+import { AddStaffPayload } from "@/components/AllSettings/types";
 
 import { StaffInputValues } from "@/components/StudentAndParent/types";
 import { toast } from "@/components/Toast";
@@ -21,7 +22,7 @@ import { applyConflictFieldError } from "@/lib/formErrors";
 import { cn } from "@/lib/utils";
 import { staffSchema } from "@/schema/staff";
 import { useFormik } from "formik";
-import { MailIcon, PlusIcon, Trash2 } from "lucide-react";
+import { PlusIcon, Trash2 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Tabs } from "@/components/Tabs";
@@ -169,24 +170,18 @@ export const EditStaff = () => {
   });
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="bg-bg-card-subtle border-border-default border-b p-3">
-        <div className="justify-left mx-auto flex w-full items-center md:max-w-225">
-          <div className="text-text-default text-md text-left font-semibold">Edit Staff</div>
-        </div>
-      </div>
-
-      <div className="mx-auto flex w-full items-center justify-center md:max-w-225">
-        <div className="flex w-full flex-col gap-6 px-3">
+    <StaffShell title="Edit staff" subtitle="Update this person's details, branches, roles and teaching assignments.">
+      <section className="border-border-default bg-bg-default shadow-light flex flex-col gap-5 rounded-2xl border p-4 md:p-6">
+        <div className="flex w-full flex-col gap-6">
           {loadingStaffDetails || loadingRoles || loadingBranches ? (
             <div className="flex flex-col gap-6">
-              <Skeleton className="bg-bg-input-soft h-12 w-full" />
-              <Skeleton className="bg-bg-input-soft h-12 w-full" />
+              <Skeleton className="h-12 w-full rounded-xl" />
+              <Skeleton className="h-12 w-full rounded-xl" />
               <div className="grid grid-cols-2 gap-6">
-                <Skeleton className="bg-bg-input-soft h-12 w-full" />
-                <Skeleton className="bg-bg-input-soft h-12 w-full" />
+                <Skeleton className="h-12 w-full rounded-xl" />
+                <Skeleton className="h-12 w-full rounded-xl" />
               </div>
-              <Skeleton className="bg-bg-input-soft h-40 w-full" />
+              <Skeleton className="h-40 w-full rounded-2xl" />
             </div>
           ) : (
             <>
@@ -204,7 +199,7 @@ export const EditStaff = () => {
                     value={formik.values.firstName}
                     type="text"
                     className={cn(
-                      "text-text-muted bg-bg-input-soft! border-none text-sm font-normal",
+                      "text-text-default bg-bg-default! border-border-default h-11 rounded-xl border text-sm font-normal",
                       formik.errors.firstName && formik.touched.firstName && "border-border-destructive border",
                     )}
                   />
@@ -225,7 +220,7 @@ export const EditStaff = () => {
                     value={formik.values.lastName}
                     type="text"
                     className={cn(
-                      "text-text-muted bg-bg-input-soft! border-none text-sm font-normal",
+                      "text-text-default bg-bg-default! border-border-default h-11 rounded-xl border text-sm font-normal",
                       formik.errors.lastName && formik.touched.lastName && "border-border-destructive border",
                     )}
                   />
@@ -245,7 +240,7 @@ export const EditStaff = () => {
                     value={formik.values.email}
                     type="email"
                     className={cn(
-                      "text-text-muted bg-bg-input-soft! border-none text-sm font-normal",
+                      "text-text-default bg-bg-default! border-border-default h-11 rounded-xl border text-sm font-normal",
                       formik.errors.email && formik.touched.email && "border-border-destructive border",
                     )}
                   />
@@ -264,7 +259,7 @@ export const EditStaff = () => {
                     value={formik.values.phoneNumber}
                     type="text"
                     className={cn(
-                      "text-text-muted bg-bg-input-soft! border-none text-sm font-normal",
+                      "text-text-default bg-bg-default! border-border-default h-11 rounded-xl border text-sm font-normal",
                       formik.errors.phoneNumber && formik.touched.phoneNumber && "border-border-destructive border",
                     )}
                   />
@@ -284,14 +279,14 @@ export const EditStaff = () => {
                       content: (
                         <div className="mt-6 flex flex-col gap-6">
                           {loadingBranches ? (
-                            <Skeleton className="bg-bg-input-soft h-80 w-full" />
+                            <Skeleton className="h-80 w-full rounded-2xl" />
                           ) : (
                             <div className="space-y-6">
                               {assignments.map((assignment, assignmentIndex) => (
                                 <div key={assignmentIndex} className="flex items-center gap-2">
                                   <Accordion
                                     defaultOpen={assignmentIndex === 0}
-                                    className="border-border-default flex-1 rounded-md border"
+                                    className="border-border-default flex-1 rounded-xl border"
                                     title={
                                       <div className="flex w-full items-center justify-between pr-4">
                                         <div className="flex items-center gap-2">
@@ -311,7 +306,7 @@ export const EditStaff = () => {
                                             updateBranch(assignmentIndex, Number(value));
                                           }}
                                         >
-                                          <SelectTrigger className="text-text-default bg-bg-input-soft! h-8! w-full border-none text-sm font-normal">
+                                          <SelectTrigger className="text-text-default bg-bg-default! border-border-default h-11! w-full rounded-xl border text-sm font-normal">
                                             <SelectValue placeholder="Branch" />
                                           </SelectTrigger>
                                           <SelectContent className="bg-bg-card border-none">
@@ -339,7 +334,7 @@ export const EditStaff = () => {
                                                   </Button>
                                                 )}
                                               </div>
-                                              <SelectTrigger className="bg-bg-input-soft! text-text-default h-8 w-full border-none text-sm">
+                                              <SelectTrigger className="bg-bg-default! border-border-default text-text-default h-11 w-full rounded-xl border text-sm">
                                                 <SelectValue placeholder="Select Role">{roleValue.roleName}</SelectValue>
                                               </SelectTrigger>
                                               <SelectContent className="bg-bg-card border-border-default">
@@ -359,7 +354,7 @@ export const EditStaff = () => {
                                       </div>
 
                                       <Button
-                                        className="text-text-subtle bg-bg-state-soft! hover:bg-bg-state-soft-hover! mt-2 flex h-7! w-fit items-center justify-start gap-2 rounded font-medium"
+                                        className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! mt-2 flex h-10 w-fit items-center justify-start gap-2 rounded-xl border px-4 text-sm font-medium"
                                         onClick={() => addRole(assignmentIndex)}
                                       >
                                         <PlusIcon className="text-icon-default-muted" />
@@ -386,14 +381,14 @@ export const EditStaff = () => {
                             </div>
                           )}
 
-                          <div className="border-border-darker bg-bg-state-secondary flex items-center justify-center rounded-md border border-dashed p-6">
+                          <div className="border-border-darker bg-bg-default flex items-center justify-center rounded-2xl border border-dashed p-6">
                             <div className="flex flex-col items-center gap-2">
                               <div className="text-text-default flex items-center gap-1 text-xs">
                                 <School fill="var(--color-icon-default-muted)" /> Add another branch assignment
                               </div>
                               <Button
                                 onClick={addAssignment}
-                                className="bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! text-text-default flex h-6! w-fit items-center justify-center text-xs font-medium shadow"
+                                className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! flex h-10 w-fit items-center justify-center rounded-xl border px-4 text-sm font-medium"
                               >
                                 <PlusIcon className="text-icon-default-muted" /> Add Branch
                               </Button>
@@ -422,20 +417,25 @@ export const EditStaff = () => {
             </>
           )}
         </div>
-      </div>
+      </section>
 
-      <div className="border-border-default bg-bg-default sticky bottom-0 mx-auto flex w-full justify-between border-t px-4 py-3 md:px-36">
-        <Button onClick={() => router.back()} disabled={isPending} className="bg-bg-state-soft! text-text-subtle h-7! rounded-md">
+      <div className="flex items-center justify-end gap-2">
+        <Button
+          onClick={() => router.back()}
+          disabled={isPending}
+          className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium"
+        >
           Cancel
         </Button>
         <Button
           type="button"
           onClick={() => formik.handleSubmit()}
-          className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default h-7"
+          disabled={isPending}
+          className="h-10 rounded-xl bg-[#FFB8E8]! px-4 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
         >
-          {isPending ? <Spinner className="text-text-white-default" /> : <MailIcon className="text-icon-white-default" />} Save changes
+          {isPending && <Spinner className="size-4" />} Save changes
         </Button>
       </div>
-    </div>
+    </StaffShell>
   );
 };

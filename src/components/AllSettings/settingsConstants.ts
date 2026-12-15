@@ -1,14 +1,36 @@
-import { Award, BankCard, Box3, FileList3, GraduationCap, Group, IdCard, School, Settings4, User } from "@digenty/icons";
+import { Award, Calendar, CalendarCheck, BankCard, FileList3, GraduationCap, Group, School } from "@digenty/icons";
 
 export const SETTINGS_NAV = [
-  { label: "General Settings", url: "/staff/settings/general", icon: School },
-  { label: "Academic Setup", url: "/staff/settings/academic", icon: GraduationCap },
-  { label: "Attendance", url: "/staff/settings/attendance", icon: Settings4 },
-  { label: "Result", url: "/staff/settings/result", icon: Award },
-  { label: "Subscription", url: "/staff/settings/subscription", icon: BankCard },
-  { label: "Invoice", url: "/staff/settings/invoice", icon: FileList3 },
-  { label: "Permissions", url: "/staff/settings/permissions", icon: Group },
+  { label: "School profile", url: "/staff/settings/general", icon: School },
+  { label: "School year & terms", url: "/staff/settings/academic", icon: Calendar },
+  { label: "Attendance", url: "/staff/settings/attendance", icon: CalendarCheck },
+  { label: "Classes & subjects", url: "/staff/settings/academic?view=structure", icon: GraduationCap },
+  { label: "Report cards", url: "/staff/settings/result", icon: Award },
+  { label: "ID & invoice numbers", url: "/staff/settings/invoice", icon: FileList3 },
+  { label: "Staff & access", url: "/staff/settings/permissions", icon: Group },
+  { label: "Plan & billing", url: "/staff/settings/subscription", icon: BankCard },
   // { label: "Stock", url: "/staff/settings/stock", icon: Box3 },
   // { label: "KYC", url: "/staff/settings/kyc", icon: IdCard },
   // { label: "Security", url: "/staff/settings/security", icon: Shield },
 ];
+
+/** True when `current` (pathname + ?view=) is the page a nav `url` points at. */
+export const isNavActive = (url: string, pathname: string, view: string | null) => {
+  const [path, query] = url.split("?");
+  const wantedView = query ? new URLSearchParams(query).get("view") : null;
+  if (pathname !== path && !pathname.startsWith(path + "/")) return false;
+  if (path === "/staff/settings/academic") return (wantedView ?? null) === (view ?? null);
+  return true;
+};
+
+// Fixed pastel fills so the dark icon stays readable in light and dark mode alike.
+export const NAV_META: Record<string, { description: string; tone: string }> = {
+  "/staff/settings/general": { description: "Name, logo, contacts, branches", tone: "bg-[#C7DCFF]" },
+  "/staff/settings/academic": { description: "Term dates, score entry, registers", tone: "bg-[#FFD166]" },
+  "/staff/settings/attendance": { description: "How often registers are taken", tone: "bg-[#A8EBC8]" },
+  "/staff/settings/academic?view=structure": { description: "Levels, classes, arms, subjects", tone: "bg-[#D6C2FF]" },
+  "/staff/settings/result": { description: "Scores, grades, skills, promotion", tone: "bg-[#FFB8E8]" },
+  "/staff/settings/invoice": { description: "Admission numbers, invoices, reminders", tone: "bg-[#A8EBC8]" },
+  "/staff/settings/permissions": { description: "Invite staff, what each role can do", tone: "bg-[#F6A5AC]" },
+  "/staff/settings/subscription": { description: "Your plan, student places, payments", tone: "bg-[#C7DCFF]" },
+};

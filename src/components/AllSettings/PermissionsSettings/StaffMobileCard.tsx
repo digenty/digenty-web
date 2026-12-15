@@ -7,7 +7,7 @@ import { getStatusBadge, staffStatusBadge } from "@/components/Status";
 import { Button } from "@/components/ui/button";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canManageSettings } from "@/lib/permissions/settings";
-import { Ellipsis, ShieldUser } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useStaffStore } from "@/store/staff";
@@ -22,8 +22,8 @@ export const StaffMobileCard = ({ staff }: { staff: Staff }) => {
     setStaffIdToDeactivate(staff.staffId);
   };
   return (
-    <div key={staff.staffId} className="border-border-default bg-bg-subtle rounded-md border">
-      <div className="border-border-default flex h-[38px] items-center justify-between border-b px-3 py-1.5">
+    <div key={staff.staffId} className="border-border-default bg-bg-default shadow-light overflow-hidden rounded-2xl border">
+      <div className="border-border-default flex h-12 items-center justify-between border-b px-4 py-1.5">
         <div className="flex items-center gap-2">
           <Avatar className="size-5" url="" />
           <span className="text-text-default text-sm font-medium">{staff.fullName}</span>
@@ -36,7 +36,7 @@ export const StaffMobileCard = ({ staff }: { staff: Staff }) => {
             <div className="flex flex-col items-center gap-2">
               <div
                 onClick={() => router.push(`/staff/settings/permissions/staff/${staff.staffId}`)}
-                className="text-text-default hover:bg-bg-muted border-border-darker flex h-8 w-full items-center justify-center gap-2 rounded-md border p-2 text-sm"
+                className="text-text-default hover:bg-bg-muted border-border-default flex h-10 w-full items-center justify-center gap-2 rounded-xl border p-2 text-sm"
               >
                 <Eye className="size-4" fill="var(--color-icon-default-subtle)" /> View Staff
               </div>
@@ -44,7 +44,7 @@ export const StaffMobileCard = ({ staff }: { staff: Staff }) => {
                 <div
                   role="button"
                   onClick={() => router.push(`/staff/settings/permissions/edit-staff/${staff.staffId}`)}
-                  className="text-text-default hover:bg-bg-muted border-border-darker flex h-8 w-full items-center justify-center gap-2 rounded-md border p-2 text-sm"
+                  className="text-text-default hover:bg-bg-muted border-border-default flex h-10 w-full items-center justify-center gap-2 rounded-xl border p-2 text-sm"
                 >
                   <Edit fill="var(--color-icon-default-subtle)" className="size-4" /> Edit Staff
                 </div>
@@ -55,7 +55,7 @@ export const StaffMobileCard = ({ staff }: { staff: Staff }) => {
                     setOpenMakeBranchAdmin(true);
                     setIsOpen(false);
                   }}
-                  className="text-text-default hover:bg-bg-muted border-border-darker flex h-8 w-full items-center justify-center gap-2 rounded-md border p-2 text-sm"
+                  className="text-text-default hover:bg-bg-muted border-border-default flex h-10 w-full items-center justify-center gap-2 rounded-xl border p-2 text-sm"
                 >
                   <ShieldUser className="text-icon-default-subtle size-4" /> Make Branch Admin
                 </div> */}
@@ -63,7 +63,7 @@ export const StaffMobileCard = ({ staff }: { staff: Staff }) => {
                 {staff.status !== "INACTIVE" && (
                   <div
                     onClick={handleDeactivate}
-                    className="hover:bg-bg-muted border-border-darker text-text-destructive flex h-8 w-full items-center justify-center gap-2 rounded-md border p-2 text-sm"
+                    className="hover:bg-bg-muted border-border-default text-text-destructive flex h-10 w-full items-center justify-center gap-2 rounded-xl border p-2 text-sm"
                   >
                     <UserForbid fill="var(--color-icon-destructive)" className="size-4" /> Deactivate Staff
                   </div>
@@ -75,19 +75,19 @@ export const StaffMobileCard = ({ staff }: { staff: Staff }) => {
       </div>
 
       <div className="">
-        <div className="border-border-default flex justify-between border-b px-3 py-2 text-sm">
+        <div className="border-border-default flex justify-between border-b px-4 py-2.5 text-sm">
           <span className="text-text-muted font-medium">Role</span>
           <span className="text-text-default text-sm font-medium">{staff.roleName ? staffStatusBadge(staff.roleName) : "--"}</span>
         </div>
       </div>
       <div className="">
-        <div className="border-border-default flex justify-between border-b px-3 py-2 text-sm">
+        <div className="border-border-default flex justify-between border-b px-4 py-2.5 text-sm">
           <span className="text-text-muted font-medium">Branch</span>
           <span className="text-text-default text-sm font-medium">{staff.branchName}</span>
         </div>
       </div>
 
-      <div className="flex justify-between px-3 py-2 text-sm">
+      <div className="flex justify-between px-4 py-2.5 text-sm">
         <span className="text-text-muted font-medium">Status</span>
         {staff.status ? getStatusBadge(staff.status.toLowerCase()) : "--"}
       </div>

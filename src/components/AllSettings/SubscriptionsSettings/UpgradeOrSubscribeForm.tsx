@@ -25,7 +25,7 @@ const isBillingCycle = (value: string | null): value is BillingCycle => value ==
 const CYCLES: BillingCycle[] = ["Termly", "Yearly"];
 
 const BillingCycleTabs = ({ value, onChange }: { value: BillingCycle; onChange: (v: BillingCycle) => void }) => (
-  <div className="bg-bg-state-soft flex items-center gap-1 rounded-full p-0.5">
+  <div className="flex items-center gap-1 rounded-2xl bg-[#F3F4F8] p-1.5 dark:bg-white/5">
     {CYCLES.map(cycle => (
       <button
         key={cycle}
@@ -154,20 +154,20 @@ export const UpgradeOrSubscribeForm = ({ isUpgrade }: UpgradeOrSubscribeFormProp
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
           {isUpgrade && currentSubscription && (
-            <div className="bg-bg-default border-border-default flex flex-col gap-1 rounded-xl border p-4 sm:p-5">
+            <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-1 rounded-2xl border p-4 sm:p-5">
               <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
                 <div className="flex flex-col gap-1">
                   <p className="text-text-muted text-xs">Your Current Plan</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-text-default text-sm font-medium">{currentSubscription.data?.planName} Plan</span>
-                    <Badge className="bg-bg-badge-green text-bg-basic-green-strong border-border-default h-5 rounded-md px-1.5 text-xs font-medium">
+                    <Badge className="h-6 rounded-full border-0 bg-[#E3F6EA] px-3 text-xs font-medium text-[#1B7A4B]">
                       {currentSubscription.data?.status}
                     </Badge>
                     <span className="text-text-muted text-xs">• {currentSubscription.data?.studentCapacity} students</span>
                   </div>
                 </div>
                 {currentSubscription.data?.endDate && (
-                  <Badge className="bg-bg-badge-rose text-bg-basic-rose-strong border-border-default h-5 shrink-0 rounded-md px-1.5 text-xs font-medium">
+                  <Badge className="h-6 shrink-0 rounded-full border-0 bg-[#FFE3E1] px-3 text-xs font-medium text-[#B42318]">
                     Expires {formatDate(currentSubscription.data?.endDate ?? "")}
                   </Badge>
                 )}
@@ -175,7 +175,7 @@ export const UpgradeOrSubscribeForm = ({ isUpgrade }: UpgradeOrSubscribeFormProp
             </div>
           )}
 
-          <div className="bg-bg-default border-border-default flex flex-col gap-6 rounded-xl border p-4 sm:p-6">
+          <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-6 rounded-2xl border p-4 md:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex flex-col gap-1">
                 <h3 className="text-text-default text-base font-semibold">Billing Period</h3>
@@ -265,7 +265,7 @@ const PlanRadio = ({ name, price, selected, onSelect, disabled, featureSummary, 
               selected ? "border-border-informative" : "border-border-strong",
             )}
           >
-            {selected && <span className="bg-bg-state-primary size-2 rounded-full" />}
+            {selected && <span className="size-2 rounded-full bg-[#E58BCB]" />}
           </span>
           <span className="text-text-default text-sm font-medium">{name} Plan</span>
         </div>
@@ -296,11 +296,11 @@ export const StudentCountConfigurator = ({ value, onChange, activeStudents }: St
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge className="bg-bg-subtle text-text-subtle border-border-default h-6 rounded-md px-2 text-xs font-medium">
+        <Badge className="text-text-default h-7 rounded-full border-0 bg-[#F3F4F8] px-3 text-xs font-medium dark:bg-white/10">
           <User3 fill="var(--color-icon-default-muted)" className="h-3 w-3" />
           {activeStudents.toLocaleString()} students
         </Badge>
-        <Badge className="bg-bg-subtle text-text-subtle border-border-default h-6 rounded-md px-2 text-xs font-medium">
+        <Badge className="text-text-default h-7 rounded-full border-0 bg-[#F3F4F8] px-3 text-xs font-medium dark:bg-white/10">
           <BuildingFill fill="var(--color-icon-default-muted)" className="h-3 w-3" />
           Active
         </Badge>
@@ -308,7 +308,7 @@ export const StudentCountConfigurator = ({ value, onChange, activeStudents }: St
 
       <label className="text-text-default text-xs font-medium">Number of Students</label>
       <div className="flex flex-wrap items-center gap-3">
-        <div className="bg-bg-subtle border-border-default flex h-10 w-full items-center overflow-hidden rounded-md border sm:max-w-72">
+        <div className="bg-bg-default border-border-default flex h-12 w-full items-center overflow-hidden rounded-xl border sm:max-w-80">
           <button
             type="button"
             onClick={e => {
@@ -359,16 +359,14 @@ export const StudentCountConfigurator = ({ value, onChange, activeStudents }: St
             if (activeStudents > 0) onChange(activeStudents);
           }}
           variant="ghost"
-          className="bg-bg-state-soft hover:bg-bg-state-soft-hover! text-text-subtle h-10 w-full rounded-md px-2.5! px-3 text-xs font-medium sm:w-auto"
+          className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-11 w-full rounded-xl border px-5 text-sm font-medium whitespace-nowrap sm:w-auto"
         >
           Auto-Fill Active Students
         </Button>
       </div>
-      <Badge className="bg-bg-badge-lime text-bg-basic-lime-strong border-border-default h-5 w-fit rounded-md px-1.5 text-xs font-medium">
-        {tier} Students Tier
-      </Badge>
+      <Badge className="h-6 w-fit rounded-full border-0 bg-[#EDE4FF] px-3 text-xs font-medium text-[#4A2FA0]">{tier} Students Tier</Badge>
 
-      <div className="bg-bg-badge-blue flex gap-2 rounded-md p-3">
+      <div className="flex gap-2 rounded-xl bg-[#E4ECFF] p-3 dark:bg-[#1c2740]">
         <Information fill="var(--color-icon-informative)" className="h-4 w-4 shrink-0" />
         <p className="text-text-subtle text-xs leading-relaxed">You&apos;re paying for the exact number of active students</p>
       </div>

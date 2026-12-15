@@ -42,6 +42,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Arm, ClassTeacherArm, StaffBranch } from "@/api/types";
 
 import { DeactivateStaffModal } from "./DeactivateStaffModal";
+import { StaffShell } from "../StaffShell";
 
 import { getStatusBadge } from "@/components/Status";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
@@ -114,9 +115,8 @@ export const StaffDetails = () => {
     (branch: StaffBranch) => branch.subjectTeachings.length > 0 || branch.classTeacherArms.length > 0,
   );
 
-  console.log("Staff Details Data:", data);
   return (
-    <>
+    <StaffShell title="Staff details" subtitle="Who this person is, where they work and what they can do.">
       {openDeactivation && (
         <DeactivateStaffModal open={openDeactivation} setOpen={setOpenDeactivation} deactivateStaff={deactivateStaff} deactivating={deactivating} />
       )}
@@ -131,16 +131,16 @@ export const StaffDetails = () => {
       )}
 
       {isPending && !isError && (
-        <div className="mx-auto flex w-full flex-col items-center justify-center gap-6 px-4 py-4 md:max-w-250 md:py-6">
-          <Skeleton className="bg-bg-input-soft h-80 w-full rounded-md" />
-          <Skeleton className="bg-bg-input-soft h-100 w-full rounded-md" />
+        <div className="flex w-full flex-col gap-4">
+          <Skeleton className="h-60 w-full rounded-2xl" />
+          <Skeleton className="h-80 w-full rounded-2xl" />
         </div>
       )}
 
       {data && !isPending && !isError && (
-        <div>
-          <div className="flex w-full items-center justify-center px-4 py-4 md:mx-auto md:max-w-250 md:px-8 md:py-6">
-            <div className="flex w-full flex-col gap-8">
+        <div className="flex flex-col gap-4">
+          <section className="border-border-default bg-bg-default shadow-light rounded-2xl border p-4 md:p-6">
+            <div className="flex w-full flex-col gap-6">
               <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-4">
                 <div className="flex items-center gap-2">
                   <Avatar className="size-14 md:size-26" />
@@ -151,10 +151,7 @@ export const StaffDetails = () => {
 
                       <div className="flex flex-wrap gap-2">
                         {getAllRoleNames(data?.data?.branches).map((role: string) => (
-                          <Badge
-                            key={role}
-                            className="bg-bg-badge-lime border-border-default text-bg-basic-lime-strong rounded-md border text-xs font-medium"
-                          >
+                          <Badge key={role} className="rounded-full border-0 bg-[#EDE4FF] px-2.5 text-xs font-medium text-[#4A2FA0]">
                             {role}
                           </Badge>
                         ))}
@@ -174,14 +171,14 @@ export const StaffDetails = () => {
                           setOpenDeactivation(true);
                           setStaffIdToDeactivate(data.data.staffId);
                         }}
-                        className="bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! text-text-default border-border-darker rounded-md border"
+                        className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium"
                       >
                         <UserForbid fill="var(--color-icon-default-muted)" className="size-4" /> Deactivate
                       </Button>
                     )}
                     <Button
                       onClick={() => router.push(`/staff/settings/permissions/edit-staff/${staffId}`)}
-                      className="bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! text-text-default border-border-darker rounded-md border"
+                      className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium"
                     >
                       <Edit fill="var(--color-icon-default-muted)" className="size-4" /> Edit Staff
                     </Button>
@@ -189,7 +186,7 @@ export const StaffDetails = () => {
                 </div>
               </div>
 
-              <div className="bg-bg-muted border-border-default rounded-md border px-2 text-sm md:px-6">
+              <div className="rounded-2xl bg-[#F6F8FC] px-4 text-sm md:px-6 dark:bg-white/5">
                 <div className="border-border-default flex items-center justify-between gap-2 border-b py-4">
                   <div className="flex w-1/2 flex-1 items-center gap-2">
                     <Building fill="var(--color-icon-default-muted)" />
@@ -215,13 +212,13 @@ export const StaffDetails = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </section>
 
           {hasExistingAssignments && (
-            <div className="flex flex-col gap-8 px-4 py-4 md:mx-auto md:max-w-250 md:px-8">
+            <div className="flex flex-col gap-4">
               {data.data.branches.map((branch: StaffBranch) => (
-                <div key={branch.branchId} className="border-border-default gap-4 rounded-md border py-4">
-                  <div className="border-border-default flex items-center justify-between gap-3 border-b px-4 pb-4">
+                <div key={branch.branchId} className="border-border-default bg-bg-default shadow-light gap-4 rounded-2xl border py-4 md:py-6">
+                  <div className="border-border-default flex items-center justify-between gap-3 border-b px-4 pb-4 md:px-6">
                     <div className="flex items-center gap-3">
                       <div className="bg-bg-badge-gray flex size-8 items-center justify-center rounded-sm p-1">
                         <BookOpen fill="var(--color-icon-default-muted)" className="" />
@@ -238,7 +235,7 @@ export const StaffDetails = () => {
                   </div>
 
                   {branch.subjectTeachings.length > 0 && (
-                    <div className="px-4">
+                    <div className="px-4 md:px-6">
                       <div className="flex items-center gap-3 py-4">
                         <div className="bg-bg-badge-sky flex size-8 items-center justify-center rounded-sm p-1">
                           <BookOpen fill="var(--color-bg-basic-sky-accent)" className="" />
@@ -248,11 +245,11 @@ export const StaffDetails = () => {
 
                       <div className="flex flex-col gap-4">
                         {branch.subjectTeachings.map(subject => (
-                          <div key={subject.subjectId} className="bg-bg-muted flex flex-col gap-2 rounded-md px-4 py-2">
+                          <div key={subject.subjectId} className="flex flex-col gap-2 rounded-xl bg-[#F6F8FC] px-4 py-3 dark:bg-white/5">
                             <div className="text-text-default text-sm font-medium capitalize">{subject.subjectName.toLowerCase()}</div>
                             <div className="flex flex-wrap gap-3">
                               {subject.arms.map((arm: Arm) => (
-                                <Badge key={arm.armId} className="text-text-subtle bg-bg-badge-default rounded-sm">
+                                <Badge key={arm.armId} className="rounded-full border-0 bg-[#E4ECFF] px-2.5 text-xs font-medium text-[#2A3FB5]">
                                   {arm.armName}
                                 </Badge>
                               ))}
@@ -264,7 +261,7 @@ export const StaffDetails = () => {
                   )}
 
                   {branch.classTeacherArms.length > 0 && (
-                    <div className="px-4">
+                    <div className="px-4 md:px-6">
                       <div className="flex items-center gap-4 py-4">
                         <div className="bg-bg-badge-gray flex size-8 items-center justify-center rounded-sm p-1">
                           <Group fill="var(--color-bg-basic-violet-accent)" className="" />
@@ -274,7 +271,10 @@ export const StaffDetails = () => {
 
                       <div className="flex flex-col gap-3">
                         {branch.classTeacherArms.map((classArm: ClassTeacherArm) => (
-                          <div key={classArm.armId} className="bg-bg-muted flex items-center justify-between gap-2 rounded-md px-4 py-2">
+                          <div
+                            key={classArm.armId}
+                            className="flex items-center justify-between gap-2 rounded-xl bg-[#F6F8FC] px-4 py-3 dark:bg-white/5"
+                          >
                             <div className="flex flex-col gap-2">
                               <div className="text-text-default text-sm font-medium capitalize">{classArm.armName.toLowerCase()}</div>
                               <div className="text-text-muted text-xs">
@@ -282,7 +282,7 @@ export const StaffDetails = () => {
                               </div>
                             </div>
                             <Badge
-                              className={`rounded-md border text-xs font-medium ${
+                              className={`rounded-full border text-xs font-medium ${
                                 classArm.active
                                   ? "text-bg-basic-green-strong bg-bg-badge-green border-border-default"
                                   : "text-text-subtle bg-bg-badge-default border-border-default"
@@ -297,7 +297,7 @@ export const StaffDetails = () => {
                   )}
 
                   {branch.permissions.length > 0 && (
-                    <div className="px-4">
+                    <div className="px-4 md:px-6">
                       <div className="flex items-center gap-3 py-4">
                         <div className="bg-bg-badge-emerald flex size-8 items-center justify-center rounded-sm p-1">
                           <Shield fill="var(--color-bg-basic-emerald-accent)" className="" />
@@ -309,7 +309,7 @@ export const StaffDetails = () => {
                         {branch.permissions.map((permission, idx) => {
                           const Icon = permissionIcons[permission.moduleName as keyof typeof permissionIcons];
                           return (
-                            <div key={idx} className="bg-bg-muted flex flex-col gap-2 rounded-md px-4 py-3">
+                            <div key={idx} className="flex flex-col gap-2 rounded-xl bg-[#F6F8FC] px-4 py-3 dark:bg-white/5">
                               <div className="flex items-center gap-2">
                                 <div className="bg-bg-badge-gray flex size-5 items-center justify-center rounded-sm p-1">
                                   {Icon && <Icon fill="var(--color-icon-default-subtle)" className="size-3" />}
@@ -319,7 +319,10 @@ export const StaffDetails = () => {
                               </div>
                               <div className="flex flex-wrap gap-3">
                                 {permission.permissions.map((perm, permIdx) => (
-                                  <Badge key={permIdx} className="text-text-subtle bg-bg-badge-default rounded-sm capitalize">
+                                  <Badge
+                                    key={permIdx}
+                                    className="rounded-full border-0 bg-[#E4ECFF] px-2.5 text-xs font-medium text-[#2A3FB5] capitalize"
+                                  >
                                     {perm}
                                   </Badge>
                                 ))}
@@ -336,7 +339,7 @@ export const StaffDetails = () => {
           )}
 
           {!hasExistingAssignments && (
-            <div className="flex w-full items-center justify-center py-20 pb-40">
+            <div className="flex w-full items-center justify-center py-12">
               <ErrorComponent
                 title="No Subject/Class Assignments"
                 description={
@@ -349,6 +352,6 @@ export const StaffDetails = () => {
           )}
         </div>
       )}
-    </>
+    </StaffShell>
   );
 };

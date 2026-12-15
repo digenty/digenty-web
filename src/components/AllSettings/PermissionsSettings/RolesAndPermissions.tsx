@@ -57,7 +57,7 @@ export const RolesAndPermissions = () => {
   };
 
   return (
-    <div className="my-6 flex flex-col gap-6">
+    <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-5 rounded-2xl border p-4 md:p-6">
       {deleteModal && (
         <>
           {isMobile ? (
@@ -86,13 +86,15 @@ export const RolesAndPermissions = () => {
               <DrawerFooter className="border-border-default border-t">
                 <div className="flex justify-between">
                   <DrawerClose asChild>
-                    <Button className="bg-bg-state-soft text-text-subtle h-7 rounded-md! px-2 py-2 text-sm font-medium">Cancel</Button>
+                    <Button className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium">
+                      Cancel
+                    </Button>
                   </DrawerClose>
 
                   <Button
                     disabled={!isChecked}
                     onClick={deleteRole}
-                    className={`h-7 rounded-md text-sm font-medium ${
+                    className={`h-10 rounded-xl px-4 text-sm font-medium ${
                       isChecked
                         ? "bg-bg-state-destructive text-text-white-default hover:bg-bg-state-destructive-hover!"
                         : "bg-bg-state-soft text-text-subtle"
@@ -113,7 +115,7 @@ export const RolesAndPermissions = () => {
                 <Button
                   disabled={!isChecked}
                   onClick={deleteRole}
-                  className={`h-7 rounded-md text-sm font-medium ${
+                  className={`h-10 rounded-xl px-4 text-sm font-medium ${
                     isChecked
                       ? "bg-bg-state-destructive text-text-white-default hover:bg-bg-state-destructive-hover!"
                       : "bg-bg-state-soft text-text-subtle"
@@ -149,9 +151,14 @@ export const RolesAndPermissions = () => {
         </>
       )}
 
+      <div>
+        <h2 className="text-lg font-semibold md:text-xl">What each role can do</h2>
+        <p className="text-text-muted text-sm">Each role is a set of permissions. Everyone with that role gets the same access.</p>
+      </div>
+
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <SearchInput
-          className="bg-bg-input-soft! rounded-lg border-none md:w-70.5"
+          className="bg-bg-default! border-border-default h-10 rounded-xl border md:w-72"
           value={searchQuery}
           onChange={evt => {
             setSearchQuery(evt.target.value);
@@ -161,10 +168,10 @@ export const RolesAndPermissions = () => {
         <PermissionCheck permissionUtility={canManageSettings}>
           <Button
             onClick={() => router.push("/staff/settings/permissions/add-role")}
-            className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8! self-start"
+            className="h-10 self-start rounded-xl bg-[#FFB8E8]! px-4 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
           >
-            <PlusIcon className="text-icon-white-default size-4" />
-            Add Role{" "}
+            <PlusIcon className="size-4" />
+            New role
           </Button>
         </PermissionCheck>
       </div>
@@ -178,7 +185,7 @@ export const RolesAndPermissions = () => {
           />
         </div>
       )}
-      {isPending && !data && <Skeleton className="bg-bg-input-soft h-100 w-full" />}
+      {isPending && !data && <Skeleton className="h-100 w-full rounded-2xl" />}
 
       {!isPending && !isError && data?.data.length === 0 && (
         <div className="flex h-80 items-center justify-center">
@@ -192,29 +199,32 @@ export const RolesAndPermissions = () => {
       )}
 
       {!isPending && !isError && data?.data.length > 0 && (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3">
           {data?.data.map((role: Role) => (
-            <div key={role.roleName} className="border-border-default flex items-center justify-between rounded-lg border px-6 py-4">
+            <div
+              key={role.roleName}
+              className="border-border-default flex items-center justify-between gap-3 rounded-2xl border bg-[#F6F8FC] px-4 py-4 md:px-6 dark:bg-white/5"
+            >
               <div className="flex flex-col gap-1">
-                <div className="text-text-default text-md font-medium">{role.roleName}</div>
-                <div className="text-text-muted text-xs">
-                  {role.totalUsers} User{role.totalUsers !== 1 ? "s" : ""}
-                </div>
+                <div className="text-text-default text-base font-semibold">{role.roleName}</div>
+                <span className="w-fit rounded-full bg-[#EDE4FF] px-2.5 py-0.5 text-xs font-medium text-[#4A2FA0]">
+                  {role.totalUsers} {role.totalUsers !== 1 ? "people" : "person"}
+                </span>
               </div>
               <PermissionCheck permissionUtility={canManageSettings}>
-                <div className="flex items-center">
+                <div className="flex items-center gap-2">
                   <Button
                     onClick={() => {
                       setRoleId(role.roleId);
                       setDeleteModal(true);
                     }}
-                    className="hover:bg-bg-none! border-none bg-none!"
+                    className="bg-bg-default! border-border-default hover:bg-bg-state-ghost-hover! size-10 rounded-xl border p-0"
                   >
                     <DeleteBin fill="var(--color-icon-default-muted)" />
                   </Button>
                   <Button
                     onClick={() => router.push(`/staff/settings/permissions/edit-role/${role.roleId}`)}
-                    className="hover:bg-bg-none! border-none bg-none!"
+                    className="bg-bg-default! border-border-default hover:bg-bg-state-ghost-hover! size-10 rounded-xl border p-0"
                   >
                     <Edit fill="var(--color-icon-default-muted)" />
                   </Button>

@@ -455,17 +455,20 @@ export const ClassEditSheet = ({
   const className = toTitleCase(classData?.data?.name ?? "");
   const exampleArmPrefix = className || "this class";
 
-  const contentNode = (
-    <div className={cn("flex w-full flex-col gap-6 py-6", isMobile ? "px-4" : "px-6")}>
-      <div className="text-text-default flex flex-col gap-2 text-xl font-semibold">
-        <span>Customize Class</span>
-        {level && <span className="text-text-muted text-sm font-normal">Level: {toTitleCase(level.levelName)}</span>}
-      </div>
+  const SECTION = "border-border-default bg-bg-default flex flex-col gap-4 rounded-2xl border p-4";
+  const SectionHead = ({ title, hint }: { title: string; hint?: string }) => (
+    <div>
+      <div className="text-text-default text-base font-semibold">{title}</div>
+      {hint && <div className="text-text-muted text-sm">{hint}</div>}
+    </div>
+  );
 
-      <div className="border-border-default border-b pb-6">
+  const contentNode = (
+    <div className={cn("flex w-full flex-col gap-4 py-5", isMobile ? "px-4" : "px-6")}>
+      <div className={SECTION}>
         <div className="space-y-2">
           <Label htmlFor="className" className="text-text-default text-sm font-medium">
-            Class Name
+            Class name
           </Label>
           <Input
             id="className"
@@ -475,8 +478,8 @@ export const ClassEditSheet = ({
             value={values.className}
             type="text"
             className={cn(
-              "text-text-muted bg-bg-input-soft! border-none text-sm font-normal capitalize",
-              errors.className && touched.className && "border-border-destructive border",
+              "text-text-default bg-bg-default! border-border-default h-10 rounded-xl border text-sm font-normal capitalize",
+              errors.className && touched.className && "border-border-destructive",
             )}
           />
           {touched.className && errors.className && typeof errors.className === "string" && (
@@ -485,109 +488,93 @@ export const ClassEditSheet = ({
         </div>
       </div>
 
-      <div className="flex flex-col gap-6">
-        {/* Departments */}
-        {(level?.levelType === "JUNIOR_SECONDARY" || level?.levelType === "SENIOR_SECONDARY") && (
-          <div className="flex flex-col gap-6">
-            <div className="text-text-default text-xl font-semibold">Departments</div>
-            <div className="flex items-start justify-between gap-2">
-              <div className="">
-                <div className="text-text-default text-sm font-medium">Enable Departments</div>
-                <div className="text-text-subtle text-sm">
-                  Departments split this class into separate academic paths, each with its own subjects. Example: Science and Arts.
-                </div>
-              </div>
-              <Toggle withBorder={false} checked={departmentsEnabled} onChange={e => setDepartmentsEnabled((e.target as HTMLInputElement).checked)} />
-            </div>
-            {departmentsEnabled && (
-              <>
-                <div className="border-border-default flex flex-col gap-3 border-b pb-6">
-                  <div className="text-text-default text-sm font-medium">Departments</div>
-                  <LevelItemsSection
-                    existingItems={departments}
-                    globalOptions={availableDepts}
-                    isLoadingOptions={isLoadingAllDepts}
-                    onAdd={addDepartment}
-                    onDelete={removeDepartment}
-                    isAdding={isAddingDepartment}
-                    deletingName={deletingDepartmentName}
-                    placeholder="Search or type new departments e.g Science, Arts"
-                  />
-                </div>
-
-                {departmentsDetails.length > 0 && (
-                  <>
-                    <div className="text-text-default text-sm font-medium">Department Subjects</div>
-                    {departmentsDetails.map((dept, index) => (
-                      <DepartmentSubjectsSection
-                        key={`${dept.departmentId}-${index}`}
-                        dept={dept}
-                        levelId={level.id}
-                        branchId={branchId}
-                        branchSpecific={branchSpecific}
-                      />
-                    ))}
-                  </>
-                )}
-              </>
-            )}
-          </div>
-        )}
-
-        {/* Subjects */}
-        {!departmentsEnabled && (
-          <div className="flex flex-col gap-4">
-            <div className="text-text-default text-xl font-semibold">Subjects</div>
-            <LevelItemsSection
-              existingItems={subjects}
-              globalOptions={availableSubjects}
-              isLoadingOptions={isLoadingAllSubjects}
-              onAdd={addSubject}
-              onDelete={removeSubject}
-              onRename={handleRenameSubject}
-              isAdding={isAddingSubject}
-              deletingName={deletingSubjectName}
-              renamingName={renamingSubjectName}
-              placeholder="Search or type new subjects e.g Mathematics, English"
-              twoPerRow
+      {/* Departments */}
+      {(level?.levelType === "JUNIOR_SECONDARY" || level?.levelType === "SENIOR_SECONDARY") && (
+        <div className={SECTION}>
+          <div className="flex items-start justify-between gap-3">
+            <SectionHead
+              title="Departments"
+              hint="Split this class into separate academic paths, each with its own subjects. Example: Science and Arts."
             />
+            <Toggle withBorder={false} checked={departmentsEnabled} onChange={e => setDepartmentsEnabled((e.target as HTMLInputElement).checked)} />
           </div>
-        )}
+          {departmentsEnabled && (
+            <>
+              <LevelItemsSection
+                existingItems={departments}
+                globalOptions={availableDepts}
+                isLoadingOptions={isLoadingAllDepts}
+                onAdd={addDepartment}
+                onDelete={removeDepartment}
+                isAdding={isAddingDepartment}
+                deletingName={deletingDepartmentName}
+                placeholder="Search or type new departments e.g Science, Arts"
+              />
 
-        <div>
-          {/* Arms */}
-          <div className="space-y-6">
-            <div className={cn("border-border-default flex justify-between border-b pb-6", !armsEnabled && "border-none")}>
-              <div>
-                <div className="text-text-default text-sm font-medium">Enable Arms</div>
-                <span className="text-text-subtle text-sm">
-                  Arms split this class into smaller parallel groups. Example: {exampleArmPrefix}A, {exampleArmPrefix}B.
-                </span>
-              </div>
-              <Toggle withBorder={false} checked={armsEnabled} onChange={e => setArmsEnabled((e.target as HTMLInputElement).checked)} />
-            </div>
-            {armsEnabled && (
-              <div className="flex flex-col gap-2">
-                <Label className="text-text-default text-sm font-medium">Arms</Label>
-                <LevelItemsSection
-                  existingItems={arms}
-                  globalOptions={availableArms}
-                  isLoadingOptions={isLoadingAllArms}
-                  onAdd={addArm}
-                  onDelete={removeArm}
-                  isAdding={isAddingArm}
-                  deletingName={deletingArmName}
-                  placeholder="Search or type new arms e.g A, B or Gold, Silver"
-                />
-              </div>
-            )}
-          </div>
+              {departmentsDetails.length > 0 && (
+                <div className="border-border-default flex flex-col gap-5 border-t pt-4">
+                  <SectionHead title="Department subjects" />
+                  {departmentsDetails.map((dept, index) => (
+                    <DepartmentSubjectsSection
+                      key={`${dept.departmentId}-${index}`}
+                      dept={dept}
+                      levelId={level.id}
+                      branchId={branchId}
+                      branchSpecific={branchSpecific}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
         </div>
+      )}
 
-        {departmentsEnabled && armsDetails.length > 0 && departmentsDetails.length > 0 && (
-          <AssignArmsToDepartments arms={armsDetails} departments={departmentsDetails} levelId={level!.id} branchId={branchId} />
+      {/* Subjects */}
+      {!departmentsEnabled && (
+        <div className={SECTION}>
+          <SectionHead title="Subjects" hint="What this class studies. Subjects with the same name share one score sheet." />
+          <LevelItemsSection
+            existingItems={subjects}
+            globalOptions={availableSubjects}
+            isLoadingOptions={isLoadingAllSubjects}
+            onAdd={addSubject}
+            onDelete={removeSubject}
+            onRename={handleRenameSubject}
+            isAdding={isAddingSubject}
+            deletingName={deletingSubjectName}
+            renamingName={renamingSubjectName}
+            placeholder="Search or type new subjects e.g Mathematics, English"
+            twoPerRow
+          />
+        </div>
+      )}
+
+      {/* Arms */}
+      <div className={SECTION}>
+        <div className="flex items-start justify-between gap-3">
+          <SectionHead title="Arms" hint={`Split this class into smaller parallel groups. Example: ${exampleArmPrefix}A, ${exampleArmPrefix}B.`} />
+          <Toggle withBorder={false} checked={armsEnabled} onChange={e => setArmsEnabled((e.target as HTMLInputElement).checked)} />
+        </div>
+        {armsEnabled && (
+          <LevelItemsSection
+            existingItems={arms}
+            globalOptions={availableArms}
+            isLoadingOptions={isLoadingAllArms}
+            onAdd={addArm}
+            onDelete={removeArm}
+            isAdding={isAddingArm}
+            deletingName={deletingArmName}
+            placeholder="Search or type new arms e.g A, B or Gold, Silver"
+          />
         )}
       </div>
+
+      {departmentsEnabled && armsDetails.length > 0 && departmentsDetails.length > 0 && (
+        <div className={SECTION}>
+          <AssignArmsToDepartments arms={armsDetails} departments={departmentsDetails} levelId={level!.id} branchId={branchId} />
+        </div>
+      )}
     </div>
   );
   return (
@@ -595,24 +582,23 @@ export const ClassEditSheet = ({
       {!isMobile && (
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <div>
-            <SheetContent className="bg-bg-card border-border-default mt-4 mr-4 hidden overflow-y-auto rounded-md border md:block md:min-w-130">
-              <SheetHeader className="border-border-darker bg-bg-card-subtle rounded-t-md border-b px-4 py-3">
+            <SheetContent className="bg-bg-default border-border-default mt-4 mr-4 hidden overflow-y-auto rounded-2xl border md:block md:min-w-130">
+              <SheetHeader className="border-border-default border-b px-6 py-5">
                 <VisuallyHidden>
                   <SheetTitle>Edit {className}</SheetTitle>
                 </VisuallyHidden>
-                <div className="flex items-center justify-between">
-                  <div className="text-text-default text-md font-semibold">Edit {className}</div>
-                </div>
+                <div className="text-text-default text-xl font-semibold">Edit {className}</div>
+                {level && <div className="text-text-muted text-sm">Level: {toTitleCase(level.levelName)}</div>}
               </SheetHeader>
 
               {contentNode}
 
-              <SheetFooter className="border-border-default border-t pb-8">
+              <SheetFooter className="border-border-default bg-bg-default sticky bottom-0 border-t px-6 py-4">
                 <div className="flex items-center justify-between">
                   <SheetClose asChild>
                     <Button
                       variant="outline"
-                      className="bg-bg-state-soft! text-text-subtle hover:text-text-subtle! rounde-sm h-7 w-17 border-none px-2 py-1"
+                      className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-5 text-sm font-medium"
                     >
                       Close
                     </Button>
@@ -621,9 +607,9 @@ export const ClassEditSheet = ({
                     <Button
                       type="button"
                       onClick={() => formik.handleSubmit()}
-                      className="bg-bg-state-primary text-text-white-default hover:bg-bg-state-primary/90! flex h-7 w-17 items-center gap-1 rounded-sm px-2 py-1"
+                      className="flex h-10 items-center gap-1.5 rounded-xl bg-[#FFB8E8] px-6 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
                     >
-                      {isUpdatingClass && <Spinner className="text-text-white-default" />}
+                      {isUpdatingClass && <Spinner className="size-4" />}
                       Save
                     </Button>
                   </PermissionCheck>
@@ -638,12 +624,12 @@ export const ClassEditSheet = ({
       {isMobile && (
         <MobileDrawer open={sheetOpen} setIsOpen={setSheetOpen} title={`Edit ${className}`}>
           {contentNode}
-          <SheetFooter className="border-border-default border-t">
+          <SheetFooter className="border-border-default border-t px-4 py-3">
             <div className="flex items-center justify-between">
               <SheetClose asChild>
                 <Button
                   variant="outline"
-                  className="bg-bg-state-soft! text-text-subtle hover:text-text-subtle! rounde-sm h-7 w-17 border-none px-2 py-1"
+                  className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-5 text-sm font-medium"
                 >
                   Close
                 </Button>
@@ -651,9 +637,9 @@ export const ClassEditSheet = ({
               <Button
                 type="button"
                 onClick={() => formik.handleSubmit()}
-                className="bg-bg-state-primary text-text-white-default hover:bg-bg-state-primary/90! flex h-7 w-17 items-center gap-1 rounded-sm px-2 py-1"
+                className="flex h-10 items-center gap-1.5 rounded-xl bg-[#FFB8E8] px-6 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
               >
-                {isUpdatingClass && <Spinner className="text-text-white-default" />}
+                {isUpdatingClass && <Spinner className="size-4" />}
                 Save
               </Button>
             </div>
