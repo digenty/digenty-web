@@ -147,7 +147,7 @@ export const FeesHeader = ({
         }
         ActionButton={
           <Button
-            className="bg-bg-state-primary text-text-white-default hover:bg-bg-state-brand-hover! h-7!"
+            className="h-9! rounded-xl bg-[#FFB8E8] text-[#1c1b29] hover:bg-[#ffa6e2]!"
             onClick={() => {
               onExportConfirm?.();
               setIsOpen(false);
@@ -189,7 +189,7 @@ export const FeesHeader = ({
               <Button className="bg-bg-state-soft text-text-subtle h-7! rounded-md! px-4 py-2 text-sm font-medium">Cancel</Button>
             </DrawerClose>
             <Button
-              className="bg-bg-state-primary text-text-white-default hover:bg-bg-state-brand-hover! h-7!"
+              className="h-9! rounded-xl bg-[#FFB8E8] text-[#1c1b29] hover:bg-[#ffa6e2]!"
               onClick={() => {
                 onExportConfirm?.();
                 setIsOpen(false);
@@ -202,7 +202,7 @@ export const FeesHeader = ({
       </MobileDrawer>
 
       <div className="flex w-full items-center justify-between gap-4">
-        <h2 className="text-text-default text-base font-semibold md:text-lg">{title}</h2>
+        <h2 className="text-text-default text-lg font-semibold md:text-xl">{title}</h2>
 
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2">
@@ -211,7 +211,7 @@ export const FeesHeader = ({
             <div className="hidden gap-2 align-middle md:flex">
               {showBranchFilter && (
                 <Select value={branchSelected} onValueChange={setBranchSelected}>
-                  <SelectTrigger className="border-border-darker h-8! w-auto border">
+                  <SelectTrigger className="border-border-default bg-bg-default h-10! w-auto rounded-xl border px-3">
                     <SelectValue>
                       <Image src="/staff/icons/school.svg" alt="branch" width={14} height={14} />
                       <span className="text-text-default text-sm font-medium">{branchSelected}</span>
@@ -229,7 +229,7 @@ export const FeesHeader = ({
 
               {showTermFilter && (
                 <Select value={termSelected} onValueChange={setTermSelected}>
-                  <SelectTrigger className="border-border-darker h-8! w-auto border">
+                  <SelectTrigger className="border-border-default bg-bg-default h-10! w-auto rounded-xl border px-3">
                     <SelectValue>
                       <Calendar fill="var(--color-icon-black-muted)" className="size-4" />
                       <span className="text-text-default text-sm font-medium">{termSelected}</span>
@@ -323,7 +323,7 @@ export const FeesHeader = ({
         <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center">
           {showSearch && (
             <SearchInput
-              className="bg-bg-input-soft! w-full rounded-xl border-none md:w-80"
+              className="bg-bg-default! border-border-default h-10 w-full rounded-xl border md:w-80"
               value={search}
               onChange={e => onSearchChange?.(e.target.value)}
             />
@@ -336,7 +336,7 @@ export const FeesHeader = ({
             <PermissionCheck permissionUtility={canManageFees}>
               <Button
                 onClick={() => setIsOpen(true)}
-                className="bg-bg-state-secondary! border-border-default hover:bg-bg-state-secondary-hover! text-text-default h-7 rounded-md border text-sm font-normal md:h-8"
+                className="bg-bg-default! border-border-default hover:bg-bg-state-secondary-hover! text-text-default h-10 rounded-xl border px-4 text-sm font-medium"
               >
                 <ShareBox fill="var(--color-icon-default-muted)" /> Export
               </Button>
@@ -345,11 +345,8 @@ export const FeesHeader = ({
 
           {hasActiveSubscription && (
             <PermissionCheck permissionUtility={canManageFees}>
-              <Button
-                onClick={onAddClick}
-                className="text-tex-white-default bg-bg-state-primary text-text-white-default hover:bg-bg-state-primary-hover! h-7 rounded-md text-sm md:h-8"
-              >
-                <PlusIcon className="text-icon-white-default" /> {addButttonText}
+              <Button onClick={onAddClick} className="h-10 rounded-xl bg-[#FFB8E8] px-4 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!">
+                <PlusIcon className="size-4 text-[#1c1b29]" /> {addButttonText}
               </Button>
             </PermissionCheck>
           )}

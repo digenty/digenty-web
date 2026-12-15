@@ -104,6 +104,8 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
   const publish = usePublishAnnouncement();
   const schedule = useScheduleAnnouncement();
   const previewMutation = usePreviewAnnouncementAudience();
+  // Which button was pressed, so only that one shows a spinner (all of them are disabled while any is running).
+  const [action, setAction] = useState<"save" | "send" | "schedule" | null>(null);
   const saving = create.isPending || update.isPending || publish.isPending || schedule.isPending;
 
   useEffect(() => {
@@ -151,18 +153,14 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
     enabled: usesSelected,
   });
   const { data: staffData, isPending: loadingStaff } = useGetStaffs({ limit: 50, branchId: branchId ?? undefined, search: debouncedStaffSearch });
-  const parentOptions: RecipientOption[] = (parentsData?.pages[0]?.content ?? []).map(
-    (p: { id: number; firstName: string; middleName?: string; lastName: string; email?: string }) => ({
-      id: p.id,
-      name: [p.firstName, p.lastName].filter(Boolean).join(" "),
-      detail: p.email,
-    }),
-  );
-  const staffOptions: RecipientOption[] = (staffData?.pages[0]?.content ?? []).map((s: { staffId: number; fullName: string; roleName?: string }) => ({
-    id: s.staffId,
-    name: s.fullName,
-    detail: s.roleName,
-  }));
+  // parentUserIds / staffUserIds must be USER ids. GET /parents and GET /staffs do not return one yet (backend to add `userId`),
+  // so until they do this falls back to the record id, which is only right where the two happen to match.
+  const parentOptions: RecipientOption[] = (
+    (parentsData?.pages[0]?.content ?? []) as { id: number; userId?: number; firstName: string; lastName: string; email?: string }[]
+  ).map(p => ({ id: p.userId ?? p.id, name: [p.firstName, p.lastName].filter(Boolean).join(" "), detail: p.email }));
+  const staffOptions: RecipientOption[] = (
+    (staffData?.pages[0]?.content ?? []) as { staffId: number; userId?: number; fullName: string; roleName?: string }[]
+  ).map(s => ({ id: s.userId ?? s.staffId, name: s.fullName, detail: s.roleName }));
 
   const toggleRecipient = (kind: "parent" | "staff", option: RecipientOption, checked: boolean) => {
     const field = kind === "parent" ? "parentUserIds" : "staffUserIds";
@@ -198,6 +196,7 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
   };
 
   const handleSave = async () => {
+    setAction("save");
     try {
       if (editing) await update.mutateAsync({ id: announcementId!, ...request() });
       else await create.mutateAsync(request());
@@ -208,6 +207,7 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
   };
 
   const handleSend = async () => {
+    setAction("send");
     try {
       if (editing) {
         await update.mutateAsync({ id: announcementId!, ...request() });
@@ -222,6 +222,7 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
   };
 
   const handleSchedule = async () => {
+    setAction("schedule");
     try {
       const at = toApiLocalDateTime(scheduledAt);
       if (editing) {
@@ -336,6 +337,9 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
                   setFieldValue("branchId", v === ALL_BRANCHES ? null : Number(v));
                   setFieldValue("classIds", []);
                   setFieldValue("armIds", []);
+                  // People ticked under the old branch may not belong to the new one; the server rejects them ("not staff in this branch").
+                  setFieldValue("parentUserIds", []);
+                  setFieldValue("staffUserIds", []);
                 }}
               >
                 <SelectTrigger className="text-text-muted bg-bg-input-soft! w-full border-none text-sm font-normal">
@@ -455,7 +459,7 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
                 onClick={handleSave}
                 className="bg-bg-state-secondary border-border-darker text-text-default h-7! border text-sm font-medium"
               >
-                {saving && <Spinner />}
+                {saving && action === "save" && <Spinner />}
                 {editing ? "Save Changes" : "Save Draft"}
               </Button>
               {canSend && (
@@ -466,6 +470,7 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
                     onClick={handleSchedule}
                     className="bg-bg-state-secondary border-border-darker text-text-default h-7! border text-sm font-medium"
                   >
+                    {saving && action === "schedule" && <Spinner />}
                     Schedule
                   </Button>
                   <Button
@@ -473,7 +478,7 @@ export const AnnouncementForm = ({ announcementId }: { announcementId?: number }
                     disabled={problem || saving}
                     className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-7! text-sm"
                   >
-                    {saving && <Spinner className="text-text-white-default" />}
+                    {saving && action === "send" && <Spinner className="text-text-white-default" />}
                     Send Now
                   </Button>
                 </>

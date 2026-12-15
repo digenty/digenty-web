@@ -33,7 +33,7 @@ export const MyClasses = ({ isLoading, classes }: ClassProps) => {
       {isLoading ? (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="bg-bg-input-soft h-20 w-full rounded-xl" />
+            <Skeleton key={i} className="bg-bg-input-soft h-20 w-full rounded-2xl" />
           ))}
         </div>
       ) : (
@@ -41,10 +41,10 @@ export const MyClasses = ({ isLoading, classes }: ClassProps) => {
           {uniqueClasses?.map(cl => (
             <div
               key={cl.armId}
-              className="border-border-default bg-bg-default shadow-light hover:border-border-darker group flex items-center justify-between gap-3 rounded-xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+              className="border-border-default bg-bg-default shadow-light hover:border-border-darker group flex items-center justify-between gap-3 rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <span className="bg-bg-basic-sky-subtle border-bg-basic-sky-accent text-text-default flex size-10 shrink-0 items-center justify-center rounded-lg border text-sm font-semibold">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#DCE8FF] text-sm font-semibold text-[#2754a8]">
                   {cl.classArmName.trim().charAt(0).toUpperCase()}
                 </span>
                 <p className="text-text-default text-md truncate font-semibold">{cl.classArmName}</p>
@@ -55,7 +55,7 @@ export const MyClasses = ({ isLoading, classes }: ClassProps) => {
                 onClick={() =>
                   router.push(`/staff/classes-and-subjects/classes/overview/${cl.armId}?classArmName=${cl.classArmName.replaceAll(" ", "-")}`)
                 }
-                className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8 shrink-0 gap-1 rounded-lg px-3"
+                className="h-9 shrink-0 gap-1 rounded-xl bg-[#FFB8E8] px-3.5 text-[#1c1b29] hover:bg-[#ffa6e2]!"
               >
                 View Class
                 <ChevronRight className="size-4" />

@@ -1,4 +1,5 @@
 "use client";
+import { formatPersonName } from "@/lib/utils";
 
 import { DeleteBin, Edit, WarningIcon } from "@digenty/icons";
 import { useState } from "react";
@@ -21,11 +22,21 @@ import { Checkbox } from "../../../ui/checkbox";
 import { Skeleton } from "../../../ui/skeleton";
 import { Spinner } from "../../../ui/spinner";
 import { Biodata } from "./Biodata";
-import { LinkedStudentsTable } from "./LinkedStudentsTable";
+import { LinkedChildren } from "./LinkedChildren";
 import StatusBadge from "@/components/StatusBadge";
-import { Tooltip } from "@/components/Tooltip";
+import Link from "next/link";
+import { ArrowLeft, Phone } from "lucide-react";
+import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
+import { canManageStudentParentRecords } from "@/lib/permissions/students-and-parents";
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
 import { getErrorStateProps, getApiErrorReason } from "@/lib/apiError";
+
+const ProfileTile = ({ label, value, tone, capitalize }: { label: string; value: string; tone: string; capitalize?: boolean }) => (
+  <div className={`${tone} min-w-0 rounded-2xl px-4 py-3 text-[#1c1b29]`}>
+    <p className="truncate text-xs">{label}</p>
+    <p className={`mt-1 truncate text-lg font-semibold ${capitalize ? "capitalize" : ""}`}>{value}</p>
+  </div>
+);
 
 export const ParentProfile = () => {
   const pathname = usePathname();
@@ -103,47 +114,76 @@ export const ParentProfile = () => {
 
   return (
     <div className="base:px-20.5 mb-5 px-4 py-4">
-      <div className="mb-4 md:hidden">
-        <BackLink href="/staff/student-and-parent-record?tab=Parents" />
-      </div>
+      <Link
+        href="/staff/student-and-parent-record?tab=Parents"
+        className="text-text-muted hover:text-text-default flex w-fit items-center gap-1 text-sm"
+      >
+        <ArrowLeft className="size-3.5" /> Parent Records
+      </Link>
       <div>
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-0">
-          <div className="flex items-center gap-3.5">
-            <Avatar className="border-border-default size-12 border md:size-26.5" url={parent.image ?? ""} />
-            <div>
-              <div className="text-text-default flex items-center gap-2 text-lg font-semibold md:font-bold">
-                <span>
-                  {parent.firstName} {parent.lastName}
-                </span>
-                {parent.tags && parent.tags.slice(0, 2).map((tag, index) => tag && <StatusBadge key={`${tag}-${index}`} status={tag} />)}
-              </div>
-              <p className="text-text-subtle text-sm font-normal capitalize">{parent.relationship ? parent.relationship.toLowerCase() : "--"}</p>
-            </div>
-          </div>
+        <div className="mt-1 mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <h2 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">Parent Profile</h2>
 
-          <div className="border-border-default md:p-none flex items-center gap-1 border-t pt-3 md:border-none">
-            {/* <Tooltip
-              description="Delete Parent"
-              side="top"
-              Trigger={
-                <Button
-                  onClick={() => {
-                    setParentIds([parent.id]);
-                    setOpenDelete(true);
-                  }}
-                  className="bg-bg-state-secondary border-border-darker text-text-default size-9! rounded-md border text-sm"
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Phone numbers are hidden from view-only staff, so the call link is too. */}
+            <PermissionCheck permissionUtility={canManageStudentParentRecords}>
+              {parent.phoneNumber && (
+                <a
+                  href={`tel:${parent.phoneNumber.replace(/\s+/g, "")}`}
+                  className="bg-bg-state-secondary border-border-darker text-text-default hover:bg-bg-state-secondary-hover flex h-10 items-center gap-2 rounded-xl border px-4 text-sm font-medium"
                 >
-                  {deleting ? <Spinner /> : <DeleteBin fill="var(--color-icon-default-subtle)" className="size-4" />}
-                </Button>
-              }
-            /> */}
+                  <Phone className="size-4" /> Call
+                </a>
+              )}
+            </PermissionCheck>
+            <Button
+              onClick={() => {
+                setParentIds([parent.id]);
+                setOpenDelete(true);
+              }}
+              className="bg-bg-state-secondary border-border-darker text-text-destructive h-10 gap-2 rounded-xl border px-4 text-sm font-medium"
+            >
+              {deleting ? <Spinner /> : <DeleteBin fill="var(--color-icon-destructive)" className="size-4" />}
+              Delete
+            </Button>
 
             <Button
               onClick={() => router.push(`/staff/student-and-parent-record/parents/${parent.id}/edit`)}
-              className="bg-bg-state-secondary border-border-darker text-text-default rounded-md border text-sm"
+              className="h-10 gap-2 rounded-xl bg-[#FFB8E8] px-4 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
             >
-              <Edit fill="var(--color-icon-default-subtle)" className="size-4" /> Edit Parent Information
+              <Edit fill="#1c1b29" className="size-4" /> Edit profile
             </Button>
+          </div>
+        </div>
+
+        {/* Identity card */}
+        <div className="border-border-default bg-bg-default shadow-light mb-6 flex flex-col gap-5 rounded-2xl border p-5 md:p-6 lg:flex-row lg:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-4 md:gap-5">
+            {parent.image ? (
+              <Avatar className="size-16 md:size-24" url={parent.image} />
+            ) : (
+              <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-[#DCE8FF] text-xl font-semibold text-[#2754a8] md:size-24 md:text-3xl">
+                {`${parent.firstName?.[0] ?? ""}${parent.lastName?.[0] ?? ""}`.toUpperCase()}
+              </span>
+            )}
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-text-default text-xl font-semibold md:text-2xl">{formatPersonName(`${parent.firstName} ${parent.lastName}`)}</h3>
+                {parent.relationship && (
+                  <span className="bg-bg-basic-blue-subtle text-bg-basic-blue-strong rounded-full px-2.5 py-0.5 text-xs font-medium capitalize">
+                    {parent.relationship.toLowerCase()}
+                  </span>
+                )}
+                {parent.tags?.slice(0, 2).map((tag, index) => tag && <StatusBadge key={`${tag}-${index}`} status={tag} />)}
+              </div>
+              <p className="text-text-muted mt-1 text-sm">{parent.branch || "--"}</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 lg:w-120">
+            <ProfileTile tone="bg-[#FFE4F5]" label="Children linked" value={String(parent.linkedStudents?.length ?? 0)} />
+            <ProfileTile tone="bg-[#FFF3C9]" label="Gender" value={parent.gender ? parent.gender.toLowerCase() : "--"} capitalize />
+            <ProfileTile tone="bg-[#EBE3FF]" label="Nationality" value={parent.nationality || "--"} />
           </div>
         </div>
 
@@ -185,9 +225,9 @@ export const ParentProfile = () => {
         </Modal>
       </div>
 
-      <div className="space-y-6 md:space-y-8">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <LinkedChildren students={parent.linkedStudents ?? []} />
         <Biodata parent={parent} />
-        <LinkedStudentsTable students={parent.linkedStudents.map(({ id, fullName, image }) => ({ id, fullName, avatar: image }))} />
       </div>
     </div>
   );

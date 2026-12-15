@@ -62,7 +62,10 @@ export const ExpensesHeader = ({
   return (
     <div className="flex w-full items-center justify-between gap-2">
       <div className="flex items-center gap-3">
-        <h2 className="text-text-default text-xl font-semibold">{title}</h2>
+        <div>
+          <p className="text-text-muted text-xs">Finance / {title === "Expenses" ? "Expenses" : `Expenses / ${title}`}</p>
+          <h2 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">{title}</h2>
+        </div>
         {titleAdornment}
       </div>
 
@@ -70,7 +73,7 @@ export const ExpensesHeader = ({
         {showCategoriesLink && (
           <Button
             onClick={() => router.push("/staff/expense/expense-categories")}
-            className="border-border-darker text-text-default h-8! w-auto border text-sm font-medium"
+            className="border-border-default bg-bg-default text-text-default h-10! w-auto rounded-xl border px-3 text-sm font-medium"
           >
             <FolderReduce fill="var(--color-icon-black-muted)" className="size-4" />
             Expense Categories
@@ -82,7 +85,7 @@ export const ExpensesHeader = ({
             value={filters.branchId ? String(filters.branchId) : "ALL"}
             onValueChange={value => setFilters({ branchId: value === "ALL" ? undefined : Number(value) })}
           >
-            <SelectTrigger className="border-border-darker bg-bg-default! h-8! w-fit border focus-visible:ring-0">
+            <SelectTrigger className="border-border-default bg-bg-default! h-10! w-fit rounded-xl border px-3 focus-visible:ring-0">
               <School fill="var(--color-icon-default-muted)" className="size-4" />
               <span className="text-text-default text-sm font-medium">{selectedBranch?.name ?? "All Branches"}</span>
             </SelectTrigger>
@@ -104,7 +107,7 @@ export const ExpensesHeader = ({
             value={filters.termId ? String(filters.termId) : "ALL"}
             onValueChange={value => setFilters({ termId: value === "ALL" ? undefined : Number(value) })}
           >
-            <SelectTrigger className="border-border-darker bg-bg-default! h-8! w-fit border focus-visible:ring-0">
+            <SelectTrigger className="border-border-default bg-bg-default! h-10! w-fit rounded-xl border px-3 focus-visible:ring-0">
               <Calendar fill="var(--color-icon-default-muted)" className="size-4" />
               <span className="text-text-default text-sm font-medium capitalize">{termLabel}</span>
             </SelectTrigger>

@@ -62,13 +62,13 @@ export const StocksSearchAndFilter = ({ search, setSearch, statusFilter, setStat
           <SearchInput
             value={search}
             onChange={evt => setSearch(evt.target.value)}
-            className="border-border-default rounded-md border text-sm"
+            className="border-border-default bg-bg-default! h-10 rounded-xl border text-sm"
             placeholder="Search stocks"
           />
 
           <DropdownMenu open={openFilter} onOpenChange={setOpenFilter}>
             <DropdownMenuTrigger asChild>
-              <Badge className="border-border-darker bg-bg-state-secondary text-text-muted hidden h-8 cursor-pointer items-center rounded-full border border-dashed md:flex">
+              <Badge className="border-border-darker bg-bg-state-secondary text-text-muted hidden h-10 cursor-pointer items-center rounded-full border border-dashed px-3 md:flex">
                 <Filter className="size-4" fill="var(--color-icon-default-muted)" />
                 {statusOptions.find(opt => opt.value === (statusFilter ?? ""))?.label ?? "Status"}
               </Badge>
@@ -94,7 +94,7 @@ export const StocksSearchAndFilter = ({ search, setSearch, statusFilter, setStat
 
           <DropdownMenu open={openCategory} onOpenChange={setOpenCategory}>
             <DropdownMenuTrigger asChild>
-              <Badge className="border-border-darker bg-bg-state-secondary text-text-muted hidden h-8 cursor-pointer items-center rounded-full border border-dashed md:flex">
+              <Badge className="border-border-darker bg-bg-state-secondary text-text-muted hidden h-10 cursor-pointer items-center rounded-full border border-dashed px-3 md:flex">
                 <Filter className="size-4" fill="var(--color-icon-default-muted)" />
                 {categories.find(c => c.id === categoryFilter)?.name ?? "Category"}
               </Badge>
@@ -136,7 +136,7 @@ export const StocksSearchAndFilter = ({ search, setSearch, statusFilter, setStat
           <PermissionCheck permissionUtility={canManageStock}>
             <Button
               onClick={() => setOpenExport(true)}
-              className="border-border-darker text-text-default hidden h-8 items-center rounded-md border px-2.5 text-sm font-medium md:flex"
+              className="border-border-default bg-bg-default text-text-default hidden h-10 items-center rounded-xl border px-4 text-sm font-medium md:flex"
             >
               <ShareBox fill="var(--color-icon-default-muted)" /> Export
             </Button>
@@ -147,9 +147,9 @@ export const StocksSearchAndFilter = ({ search, setSearch, statusFilter, setStat
               <PermissionCheck permissionUtility={canManageStock}>
                 <Button
                   onClick={() => router.push("/staff/stock/add-stock")}
-                  className="bg-bg-state-primary hover:bg-bg-state-primary/90! text-text-white-default flex h-8 w-31 items-center gap-1 rounded-md"
+                  className="flex h-10 items-center gap-1 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!"
                 >
-                  <Plus className="text-texticon-white-default size-4" />
+                  <Plus fill="#1c1b29" className="size-4" />
                   Add Stock
                 </Button>
               </PermissionCheck>

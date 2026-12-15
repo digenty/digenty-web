@@ -21,9 +21,9 @@ export const EmptyFeeState = ({ title, description, buttonText, url }: { title: 
           <PermissionCheck permissionUtility={canManageFees}>
             <Button
               onClick={() => router.push(url ?? "/staff/fees/add")}
-              className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default rounded-sm px-4 py-2"
+              className="h-10 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!"
             >
-              <AddFill fill="var(--color-icon-white-default)" />
+              <AddFill fill="#1c1b29" />
               {buttonText}
             </Button>
           </PermissionCheck>

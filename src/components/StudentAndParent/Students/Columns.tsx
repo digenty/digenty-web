@@ -4,14 +4,13 @@ import { DeleteBin, Edit, UserMinus } from "@digenty/icons";
 import { Student } from "@/api/types";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
+import { cn, formatPersonName } from "@/lib/utils";
 import { useStudentStore } from "@/store/student";
 import { ColumnDef, Row } from "@tanstack/react-table";
-import { format } from "date-fns";
-import { ArrowRightIcon, CheckIcon, ChevronsUpDownIcon, EyeIcon, MoreHorizontalIcon } from "lucide-react";
+import { EyeIcon, MoreHorizontalIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Avatar } from "../../Avatar";
+import { PersonAvatar } from "../PersonAvatar";
 
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canManageStudentParentRecords } from "@/lib/permissions/students-and-parents";
@@ -54,7 +53,7 @@ const RenderOptions = (row: Row<Student>) => {
             <UserMinus fill="var(--color-icon-default-subtle)" className="size-4" />
             <span>Withdraw student</span>
           </DropdownMenuItem>
-          {/* <DropdownMenuItem
+          <DropdownMenuItem
             onClick={() => {
               setOpenDelete(true);
               setStudentIdsToDelete([row.original.id]);
@@ -63,43 +62,32 @@ const RenderOptions = (row: Row<Student>) => {
           >
             <DeleteBin fill="var(--color-icon-destructive)" className="size-4" />
             <span className="text-icon-destructive">Delete student profile</span>
-          </DropdownMenuItem> */}
+          </DropdownMenuItem>
         </PermissionCheck>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 };
 
-const filters = [{ value: "descending" }, { value: "ascending" }];
+const STATUS_STYLES: Record<string, { pill: string; dot: string }> = {
+  ACTIVE: { pill: "bg-bg-basic-green-subtle", dot: "bg-bg-basic-green-accent" },
+  INACTIVE: { pill: "bg-bg-state-soft", dot: "bg-bg-basic-gray-accent" },
+  GRADUATED: { pill: "bg-bg-basic-blue-subtle", dot: "bg-bg-basic-blue-accent" },
+  WITHDRAWN: { pill: "bg-bg-basic-orange-subtle", dot: "bg-bg-basic-orange-accent" },
+  SUSPENDED: { pill: "bg-bg-basic-red-subtle", dot: "bg-bg-basic-red-accent" },
+};
 
-const RenderDOBHeader = () => {
-  const [activeFilter, setActiveFilter] = useState("descending");
+const StatusPill = ({ status }: { status?: string }) => {
+  const style = STATUS_STYLES[status ?? ""] ?? STATUS_STYLES.INACTIVE;
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className="flex cursor-pointer items-center gap-1.5 focus-visible:ring-0 focus-visible:outline-none">
-        <span className="text-text-muted text-sm font-medium">Date of Birth</span>
-        <ChevronsUpDownIcon className="text-icon-default-muted size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="bg-bg-card border-border-default text-text-default px-3 py-2.5 shadow-sm">
-        {filters.map((filter, index) => (
-          <DropdownMenuItem
-            key={index}
-            className={cn("gap-2 px-0", activeFilter === filter.value ? "font-medium" : "font-normal")}
-            onClick={() => setActiveFilter(filter.value)}
-          >
-            <div className="w-1/4">{activeFilter === filter.value && <CheckIcon className="text-icon-default-subtle size-4" />}</div>
-
-            <div className="flex flex-1 items-center gap-1">
-              <span>{filter.value === "descending" ? "Oldest" : "Youngest"}</span>
-              <ArrowRightIcon className={"text-text-default"} />
-              <span>{filter.value === "descending" ? "Youngest" : "Oldest"}</span>
-            </div>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <span className={cn("text-text-default inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium capitalize", style.pill)}>
+      <span className={cn("size-1.5 rounded-full", style.dot)} />
+      {(status ?? "").toLowerCase()}
+    </span>
   );
 };
+
+const headerClass = "text-text-muted text-xs font-medium";
 
 export const columns: ColumnDef<Student>[] = [
   {
@@ -128,69 +116,78 @@ export const columns: ColumnDef<Student>[] = [
   },
   {
     accessorKey: "name",
-    header: () => <div className="text-text-muted text-sm font-medium">Name</div>,
+    header: () => <div className={headerClass}>Student</div>,
     cell: ({ row }) => (
-      <div className="flex items-center justify-between gap-4 lg:pr-10">
-        <div className="flex items-center gap-2">
-          <Avatar className="size-5" url={row.original.image ?? ""} />
-          <span className="text-text-default cursor-pointer pl-0 text-sm font-medium">
-            {row.original.firstName} {row.original.lastName}
-          </span>
+      <div className="flex items-center gap-3">
+        <PersonAvatar id={row.original.id} firstName={row.original.firstName} lastName={row.original.lastName} image={row.original.image} />
+        <div className="min-w-0">
+          <p className="text-text-default cursor-pointer truncate text-sm font-medium">
+            {formatPersonName(`${row.original.firstName} ${row.original.lastName}`)}
+          </p>
+          <p className="text-text-muted truncate text-xs">{row.original.admissionNumber}</p>
         </div>
-
-        {row.original.tags.length > 0 && row.original.tags && (
-          <div className="flex items-center gap-2">
-            {row.original.tags.slice(0, 3).map((tag, index) => (
-              <div key={`${tag}-${index}`}>
-                {tag && (
-                  <span
-                    className={cn("bg-bg-badge-cyan text-bg-basic-cyan-strong border-border-default rounded-lg border px-2 py-0.5 text-xs")}
-                    key={tag}
-                  >
-                    {tag}
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+        {row.original.tags
+          ?.filter(Boolean)
+          .slice(0, 2)
+          .map((tag, index) => (
+            <span
+              key={`${tag}-${index}`}
+              className="bg-bg-badge-cyan text-bg-basic-cyan-strong border-border-default rounded-lg border px-2 py-0.5 text-xs"
+            >
+              {tag}
+            </span>
+          ))}
       </div>
     ),
-    size: 600,
-  },
-  {
-    accessorKey: "gender",
-    header: () => <div className="text-text-muted text-sm font-medium">Gender</div>,
-    cell: ({ row }) => <span className="text-text-muted cursor-pointer text-sm font-normal capitalize">{row.original.gender.toLowerCase()}</span>,
-    size: 150,
+    size: 320,
   },
   {
     accessorKey: "class",
-    header: () => <div className="text-text-muted text-sm font-medium">Class</div>,
-    cell: ({ row }) => <span className="text-text-default cursor-pointer text-sm font-normal">{row.original.class}</span>,
-    size: 150,
+    header: () => <div className={headerClass}>Class</div>,
+    cell: ({ row }) => (
+      <span className="text-text-default cursor-pointer text-sm font-normal">
+        {row.original.class}
+        {row.original.arm ? ` ${row.original.arm}` : ""}
+      </span>
+    ),
+    size: 140,
   },
   {
-    accessorKey: "admissionNumber",
-    header: () => <div className="text-text-muted text-sm font-medium">Admission Number</div>,
-    cell: ({ row }) => <span className="text-text-muted cursor-pointer text-sm font-normal">{row.original.admissionNumber}</span>,
-    size: 150,
+    accessorKey: "gender",
+    header: () => <div className={headerClass}>Gender</div>,
+    cell: ({ row }) => <span className="text-text-muted cursor-pointer text-sm font-normal capitalize">{row.original.gender?.toLowerCase()}</span>,
+    size: 110,
   },
   {
-    accessorKey: "dob",
-    header: () => RenderDOBHeader(),
-    cell: ({ row }) => <span className="text-text-muted cursor-pointer text-sm font-normal">{format(row.original.dateOfBirth, "P")}</span>,
-    size: 150,
+    id: "parent",
+    header: () => <div className={headerClass}>Parent / Guardian</div>,
+    cell: ({ row }) => {
+      const parent = row.original.linkedParents?.[0];
+      if (!parent) return <span className="text-text-muted text-sm">—</span>;
+      return (
+        <div className="cursor-pointer">
+          <p className="text-text-default text-sm font-medium">{formatPersonName(parent.fullName)}</p>
+          {parent.relationship && <p className="text-text-muted text-xs capitalize">{parent.relationship.toLowerCase()}</p>}
+        </div>
+      );
+    },
+    size: 200,
   },
   {
-    accessorKey: "branch",
-    header: () => <div className="text-text-muted text-sm font-medium">Branch</div>,
-    cell: ({ row }) => <span className="text-text-muted cursor-pointer text-sm font-normal">{row.original.branch}</span>,
-    size: 150,
+    accessorKey: "phoneNumber",
+    header: () => <div className={headerClass}>Phone</div>,
+    cell: ({ row }) => <span className="text-text-default cursor-pointer text-sm font-normal">{row.original.phoneNumber || "—"}</span>,
+    size: 160,
+  },
+  {
+    accessorKey: "studentStatus",
+    header: () => <div className={headerClass}>Status</div>,
+    cell: ({ row }) => <StatusPill status={row.original.studentStatus} />,
+    size: 120,
   },
   {
     id: "actions",
-    header: () => <div className="text-text-muted cursor-pointer text-sm font-medium"></div>,
+    header: () => <div className={headerClass}></div>,
     cell: ({ row }) => RenderOptions(row),
   },
 ];

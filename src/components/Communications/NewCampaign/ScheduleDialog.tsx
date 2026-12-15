@@ -35,7 +35,7 @@ export const ScheduleDialog = ({ open, onClose, initialDate, initialTime, onConf
 
   return (
     <Dialog open={open} onOpenChange={isOpen => !isOpen && onClose()}>
-      <DialogContent className="bg-bg-card border-border-default sm:max-w-md">
+      <DialogContent className="bg-bg-default border-border-default rounded-2xl sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-text-default text-lg font-semibold">Schedule Campaign</DialogTitle>
         </DialogHeader>
@@ -47,13 +47,13 @@ export const ScheduleDialog = ({ open, onClose, initialDate, initialTime, onConf
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  className="bg-bg-input-soft! text-text-default flex h-9 w-full items-center justify-start gap-2 rounded-md border-none px-3 text-left text-sm font-normal"
+                  className="bg-bg-default! border-border-default text-text-default flex h-10 w-full items-center justify-start gap-2 rounded-xl border px-3 text-left text-sm font-normal"
                 >
                   <CalendarIcon className="text-icon-default-muted size-4" />
                   {date ? date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Pick a date"}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="bg-bg-card border-border-default w-auto p-0" align="start">
+              <PopoverContent className="bg-bg-default border-border-default w-auto rounded-xl p-0" align="start">
                 <Calendar mode="single" selected={date} onSelect={setDate} initialFocus />
               </PopoverContent>
             </Popover>
@@ -67,20 +67,20 @@ export const ScheduleDialog = ({ open, onClose, initialDate, initialTime, onConf
                 type="time"
                 value={time}
                 onChange={e => setTime(e.target.value)}
-                className="bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none pl-9 text-sm"
+                className="bg-bg-default! border-border-default text-text-default h-10 w-full rounded-xl border pl-9 text-sm"
               />
             </div>
           </div>
         </div>
 
         <DialogFooter className="gap-2">
-          <Button onClick={onClose} className="bg-bg-state-soft text-text-subtle h-8 rounded-md px-3 py-1.5 text-sm font-medium">
+          <Button onClick={onClose} className="bg-bg-default border-border-default text-text-default h-10 rounded-xl border px-4 text-sm font-medium">
             Cancel
           </Button>
           <Button
             onClick={handleConfirm}
             disabled={!date || !time}
-            className="bg-bg-state-primary hover:bg-bg-state-primary/90! text-text-white-default h-8 rounded-md px-3 py-1.5 text-sm font-medium"
+            className="h-10 rounded-xl bg-[#FFB8E8] px-4 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]! disabled:opacity-50"
           >
             Confirm Schedule
           </Button>

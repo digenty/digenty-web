@@ -3,6 +3,7 @@
 import { Calendar, Filter } from "@digenty/icons";
 import { Term } from "@/api/types";
 import { BackButton } from "@/components/BackButton";
+import { PageTrail } from "@/components/PageTrail";
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
 import { getErrorStateProps } from "@/lib/apiError";
 
@@ -68,7 +69,13 @@ const AllBranchesView = ({ saved }: { saved?: SavedView }) => {
       </div>
 
       <div className="flex items-center justify-between">
-        <div className="text-text-default text-xl font-semibold">All Branches</div>
+        <div className="min-w-0">
+          <PageTrail
+            items={[{ label: "Classes & Subjects", href: "/staff/classes-and-subjects" }, { label: "All Branches" }]}
+            className="mb-1 hidden md:flex"
+          />
+          <h2 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">All Branches</h2>
+        </div>
 
         <div>
           <div className="hidden md:block">

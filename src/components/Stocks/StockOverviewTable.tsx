@@ -163,13 +163,15 @@ export const StockOverviewTable = ({ branchId, search, statusFilter, categoryFil
                 router.push(`/staff/stock/${row.original.id}`);
               }}
               showPagination={useDefault}
+              headerBg
+              classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3" }}
             />
           </div>
 
           <div className="flex flex-col gap-4 md:hidden">
             {items.slice(0, visibleCount).map(stock => {
               return (
-                <div key={stock.id} className="border-border-default bg-bg-subtle rounded-md border">
+                <div key={stock.id} className="border-border-default bg-bg-default shadow-light rounded-2xl border">
                   <MobileDrawer open={drawerStock?.id === stock.id} setIsOpen={open => setDrawerStock(open ? stock : null)} title="Actions">
                     <div className="flex w-full flex-col gap-4 px-3 py-4">
                       <div className="flex flex-col items-center gap-2">

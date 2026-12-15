@@ -194,6 +194,8 @@ export const InvoiceOverviewTable = ({ invoices, loading, page, setPage, pageSiz
             clickHandler={row => router.push(`/staff/invoices/${row.original.invoiceId}`)}
             showPagination={true}
             loadingContent={loading}
+            headerBg
+            classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3" }}
           />
         )}
       </div>

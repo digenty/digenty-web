@@ -74,10 +74,7 @@ const ClassRow = ({
   onClick: () => void;
 }) => (
   <div
-    className={cn(
-      "hover:bg-bg-state-ghost-hover flex cursor-pointer items-center justify-between gap-2 px-3 py-2.5",
-      active && "bg-bg-state-active-soft",
-    )}
+    className={cn("hover:bg-bg-state-ghost-hover flex cursor-pointer items-center justify-between gap-2 px-3 py-2.5", active && "bg-[#DCE8FF]")}
     onClick={onClick}
   >
     <span className={cn("text-text-default text-sm capitalize", active && "font-medium")}>{label}</span>
@@ -410,9 +407,7 @@ const ModalBody = ({
               onClick={() => switchTab(tab.key)}
               className={cn(
                 "cursor-pointer rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-                activeTab === tab.key
-                  ? "bg-bg-state-ghost-hover text-text-default"
-                  : "text-text-muted hover:bg-bg-state-ghost-hover hover:text-text-default",
+                activeTab === tab.key ? "bg-[#DCE8FF] text-[#1c1b29]" : "text-text-muted hover:bg-bg-state-ghost-hover hover:text-text-default",
               )}
             >
               {tab.label}
@@ -422,7 +417,7 @@ const ModalBody = ({
 
         {/* Branch filter — filters student-tags by branch */}
         <Select value={filterBranchId} onValueChange={setFilterBranchId}>
-          <SelectTrigger className="border-border-default bg-bg-card text-text-muted h-auto w-auto gap-1.5 rounded-md border px-2.5 py-1 text-xs shadow-none">
+          <SelectTrigger className="border-border-default bg-bg-default text-text-muted h-auto w-auto gap-1.5 rounded-xl border px-3 py-2 text-xs shadow-none">
             <SelectValue placeholder="All Branches" />
           </SelectTrigger>
           <SelectContent className="bg-bg-card text-text-default border-border-default w-auto min-w-0 rounded-md border p-1 text-sm">
@@ -441,7 +436,7 @@ const ModalBody = ({
 
       {/* Search + controls */}
       <div className="flex flex-col gap-2 px-4 pb-2">
-        <div className="border-border-default bg-bg-input-soft relative flex items-center rounded-md border">
+        <div className="border-border-default bg-bg-default relative flex h-10 items-center rounded-xl border">
           <Search className="text-icon-default-muted absolute left-3 size-4 shrink-0" />
           <input
             ref={searchRef}
@@ -481,7 +476,7 @@ const ModalBody = ({
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2">
         {/* ── By Class (desktop) ── */}
         {activeTab === "by-class" && !isMobile && (
-          <div className="border-border-default overflow-x-auto rounded-lg border">
+          <div className="border-border-default overflow-x-auto rounded-xl border">
             <div className="flex min-w-[580px]">
               {/* Branches */}
               <div className="border-border-default min-w-[130px] border-r">
@@ -616,7 +611,7 @@ const ModalBody = ({
         )}
 
         {activeTab === "by-class" && isMobile && (
-          <div className="border-border-default overflow-hidden rounded-lg border">
+          <div className="border-border-default overflow-hidden rounded-xl border">
             {mobileDrillStep !== "branch" && (
               <div className="border-border-default flex items-center justify-between gap-2 border-b px-3 py-2">
                 <span className="text-text-muted truncate text-xs capitalize">{mobileBreadcrumbParts.join(" > ")}</span>
@@ -757,7 +752,7 @@ const ModalBody = ({
 
         {/* ── Student Tags ── */}
         {activeTab === "student-tags" && (
-          <div className="border-border-default rounded-lg border">
+          <div className="border-border-default rounded-xl border">
             <ClassColumnHeader title="Student Tags" />
             {loadingTagStudents ? (
               <ColumnSpinner />
@@ -773,7 +768,7 @@ const ModalBody = ({
 
         {/* ── Parent Tags ── */}
         {activeTab === "parent-tags" && (
-          <div className="border-border-default rounded-lg border">
+          <div className="border-border-default rounded-xl border">
             <ClassColumnHeader title="Parent Tags" />
             {loadingParentTags ? (
               <ColumnSpinner />
@@ -846,7 +841,7 @@ export const SelectRecipientsModal = ({ open, setOpen, selected, onConfirm }: Se
             <DrawerClose asChild>
               <Button
                 type="button"
-                className="bg-bg-state-soft! hover:bg-bg-state-soft! text-text-subtle h-7 border-none text-sm font-medium"
+                className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium"
                 onClick={handleCancel}
               >
                 Cancel
@@ -855,7 +850,7 @@ export const SelectRecipientsModal = ({ open, setOpen, selected, onConfirm }: Se
             <Button
               type="button"
               onClick={handleConfirm}
-              className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8 rounded-md px-4 text-sm font-medium"
+              className="h-10 rounded-xl bg-[#FFB8E8] px-4 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
             >
               {doneLabel}
             </Button>
@@ -874,7 +869,7 @@ export const SelectRecipientsModal = ({ open, setOpen, selected, onConfirm }: Se
       cancelButton={
         <Button
           type="button"
-          className="bg-bg-state-soft! hover:bg-bg-state-soft! text-text-subtle h-7 border-none text-sm font-medium"
+          className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium"
           onClick={handleCancel}
         >
           Cancel
@@ -884,7 +879,7 @@ export const SelectRecipientsModal = ({ open, setOpen, selected, onConfirm }: Se
         <Button
           type="button"
           onClick={handleConfirm}
-          className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8 rounded-md px-4 text-sm font-medium"
+          className="h-10 rounded-xl bg-[#FFB8E8] px-4 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
         >
           {doneLabel}
         </Button>

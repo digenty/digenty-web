@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar } from "@/components/Avatar";
+import { PersonAvatar } from "@/components/StudentAndParent/PersonAvatar";
 import { cn } from "@/lib/utils";
 import { ColumnDef, Row } from "@tanstack/react-table";
 import { CheckIcon, XIcon } from "lucide-react";
@@ -88,8 +88,12 @@ export const getColumns = (slots: SessionSlot[]): ColumnDef<StudentAttendance>[]
     header: () => <div className="text-text-muted text-sm font-medium">Student Name</div>,
     cell: ({ row }) => (
       <div className="flex items-center gap-1.5">
-        <Avatar className="size-5" />
-        <span className="text-text-default cursor-pointer text-sm">{row.original.studentName}</span>
+        <PersonAvatar
+          id={row.original.studentId}
+          firstName={row.original.studentName?.split(" ")[0]}
+          lastName={row.original.studentName?.split(" ").slice(1).join(" ")}
+        />
+        <span className="text-text-default cursor-pointer text-sm font-medium">{row.original.studentName}</span>
       </div>
     ),
     size: 900,

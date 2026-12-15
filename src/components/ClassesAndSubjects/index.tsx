@@ -1,5 +1,6 @@
 "use client";
 import { PillTabs } from "../PillTabs";
+import { BookOpen, CircleCheck, Clock, GraduationCap } from "lucide-react";
 import { useBreadcrumbStore } from "@/store/breadcrumb";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -15,6 +16,7 @@ import { AllClassesMain } from "./Classes/AllClasses";
 import { Button } from "../ui/button";
 import { AllBranches } from "./AllBranches/AllBranch";
 import { canViewClassesAndSubjects } from "@/lib/permissions/classes-and-subjects";
+import { PastelCard, PastelCards } from "../PastelCard";
 const tabs = [
   { id: "classes", label: "My Classes" },
   { id: "subjects", label: "My Subjects" },
@@ -34,6 +36,12 @@ const ClassesAndSubjects = () => {
   const hasClasses = classes.length > 0;
   const hasSubjects = subjectList.length > 0;
   const showTabs = hasClasses && hasSubjects;
+  const classCount = new Set(classes.map((c: { armId: number }) => c.armId)).size;
+  const reportStatuses: string[] = subjectList.flatMap((s: { classArmReportDtos?: { reportStatus: string }[] }) =>
+    (s.classArmReportDtos ?? []).map(r => r.reportStatus),
+  );
+  const pendingReports = reportStatuses.filter(status => status === "NOT_SUBMITTED" || status === "IN_PROGRESS").length;
+  const submittedReports = reportStatuses.filter(status => status === "SUBMITTED").length;
   const { isUserLoading, ...user } = useLoggedInUser();
 
   useEffect(() => {
@@ -74,7 +82,8 @@ const ClassesAndSubjects = () => {
       <div className="flex flex-col gap-6 px-4 py-6 md:px-8">
         <>
           <div className="space-y-1">
-            <h1 className="text-text-default text-xl font-semibold tracking-tight md:text-2xl">Classes &amp; Subjects</h1>
+            <p className="text-text-muted text-xs">Records / Classes &amp; Subjects</p>
+            <h1 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">Classes &amp; Subjects</h1>
             <p className="text-text-muted text-xs md:text-sm">
               {hasClasses && hasSubjects
                 ? "Your assigned classes and the subjects you teach."
@@ -86,6 +95,15 @@ const ClassesAndSubjects = () => {
             </p>
           </div>
 
+          {(hasClasses || hasSubjects) && (
+            <PastelCards>
+              <PastelCard tone="pink" title="My Classes" icon={<GraduationCap />} value={classCount} footer="Assigned to you" />
+              <PastelCard tone="yellow" title="My Subjects" icon={<BookOpen />} value={subjectList.length} footer="You teach" />
+              <PastelCard tone="blue" title="Pending reports" icon={<Clock />} value={pendingReports} footer="Scores to enter" />
+              <PastelCard tone="lilac" title="Submitted reports" icon={<CircleCheck />} value={submittedReports} footer="Awaiting approval" />
+            </PastelCards>
+          )}
+
           {/* Case 1: Class teacher with subjects — show tabs */}
           {showTabs && (
             <>
@@ -95,7 +113,7 @@ const ClassesAndSubjects = () => {
                   {user && user?.isAdmin && user?.adminBranchIds && user?.adminBranchIds?.length > 1 && (
                     <Button
                       onClick={() => router.push("/staff/classes-and-subjects/all-classes")}
-                      className="border-border-darker bg-bg-state-secondary hover:bg-bg-state-secondary-hover! text-text-default shadow-light h-8 rounded-lg border px-3"
+                      className="border-border-darker bg-bg-state-secondary hover:bg-bg-state-secondary-hover! text-text-default shadow-light h-10 rounded-xl border px-4"
                     >
                       View Branch Panel
                     </Button>
@@ -104,7 +122,7 @@ const ClassesAndSubjects = () => {
                   {user && user?.isMain && (
                     <Button
                       onClick={() => router.push("/staff/classes-and-subjects/all-branches")}
-                      className="border-border-darker bg-bg-state-secondary hover:bg-bg-state-secondary-hover! text-text-default shadow-light h-8 rounded-lg border px-3"
+                      className="border-border-darker bg-bg-state-secondary hover:bg-bg-state-secondary-hover! text-text-default shadow-light h-10 rounded-xl border px-4"
                     >
                       View All Branches
                     </Button>

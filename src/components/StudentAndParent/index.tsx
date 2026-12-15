@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "@digenty/icons";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
 import { SignupLinkButton } from "./SignupLink";
+import { RECORD_FILTERS_SLOT_ID } from "./constants";
 
 const tabs = [
   { id: "Students", label: "Students" },
@@ -45,7 +46,16 @@ const StudentAndParentRecord = () => {
         {/* Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <PillTabs tabs={tabs} activeId={activeTab} onChange={tab => router.push(`/staff/student-and-parent-record?tab=${tab}`)} />
-          {hasFullAccess && <SignupLinkButton />}
+          <div className="flex items-center gap-2">
+            {/* The Students tab portals its branch / class filters in here, next to the signup link. */}
+            <div id={RECORD_FILTERS_SLOT_ID} className="contents" />
+            {/* On the Parents tab this lives in the mobile actions drawer instead. */}
+            {hasFullAccess && (
+              <div className={activeTab === "Parents" ? "hidden md:block" : undefined}>
+                <SignupLinkButton />
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Separate the table components into two different files with their separate states, then render conditionally here */}

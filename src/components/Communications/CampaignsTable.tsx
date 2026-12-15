@@ -179,6 +179,8 @@ export const CampaignsTable = ({ search, status, channel, termId, page, onPageCh
           loadingContent={false}
           clickHandler={row => router.push(`/staff/communications/${row.original.id}`)}
           showPagination={true}
+          headerBg
+          classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3" }}
         />
       </div>
 

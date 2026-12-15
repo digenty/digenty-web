@@ -4,7 +4,7 @@ import { AdmissionFeeType } from "@/api/admission";
 import { DataTable } from "@/components/DataTable";
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
 import { Progress4 } from "@/components/Icons/Progress4";
-import { OverviewCard } from "@/components/OverviewCard";
+import { PastelCard } from "@/components/PastelCard";
 import { SearchInput } from "@/components/SearchInput";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -146,9 +146,9 @@ export const AdmissionPayments = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <OverviewCard title="Total Revenue" value={`₦${(summary?.totalRevenue ?? 0).toLocaleString()}`} Icon={TotalRevenueIcon} />
-        <OverviewCard title="Application Fee" value={`₦${(summary?.applicationFeeTotal ?? 0).toLocaleString()}`} Icon={AppFeeIcon} />
-        <OverviewCard title="Examination Fee" value={`₦${(summary?.examinationFeeTotal ?? 0).toLocaleString()}`} Icon={ExamFeeIcon} />
+        <PastelCard tone="pink" title="Total Revenue" value={`₦${(summary?.totalRevenue ?? 0).toLocaleString()}`} />
+        <PastelCard tone="yellow" title="Application Fee" value={`₦${(summary?.applicationFeeTotal ?? 0).toLocaleString()}`} />
+        <PastelCard tone="blue" title="Examination Fee" value={`₦${(summary?.examinationFeeTotal ?? 0).toLocaleString()}`} />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">

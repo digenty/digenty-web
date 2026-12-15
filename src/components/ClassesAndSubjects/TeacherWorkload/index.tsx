@@ -7,12 +7,14 @@ import { BackLink } from "@/components/BackLink";
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
 import { SearchInput } from "@/components/SearchInput";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageTrail } from "@/components/PageTrail";
+import { PastelCard, PastelCards } from "@/components/PastelCard";
 import { useGetBranches } from "@/hooks/queryHooks/useBranch";
 import { useGetTeacherWorkload } from "@/hooks/queryHooks/useTeacherWorkload";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import { getErrorStateProps } from "@/lib/apiError";
 import { cn } from "@/lib/utils";
-import { ChevronDown } from "lucide-react";
+import { BookOpen, ChartColumn, ChevronDown, CircleAlert, Users } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -136,7 +138,11 @@ export const TeacherWorkloadPage = () => {
         <div className="md:hidden">
           <BackLink href="/staff/classes-and-subjects" />
         </div>
-        <h1 className="text-text-default text-xl font-semibold tracking-tight md:text-2xl">Teacher Workload</h1>
+        <PageTrail
+          items={[{ label: "Classes & Subjects", href: "/staff/classes-and-subjects" }, { label: "Teacher Workload" }]}
+          className="hidden md:flex"
+        />
+        <h1 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">Teacher Workload</h1>
         <p className="text-text-muted text-sm">
           See how many subjects and classes each teacher has, so the work is shared fairly. Anything that still has no teacher is shown first.
         </p>
@@ -157,9 +163,22 @@ export const TeacherWorkloadPage = () => {
 
       {data && (
         <>
+          <PastelCards>
+            <PastelCard tone="pink" title="Teachers" icon={<Users />} value={teachers.length} footer="With assignments" />
+            <PastelCard
+              tone="yellow"
+              title="Average load"
+              icon={<ChartColumn />}
+              value={average.toFixed(1).replace(/\.0$/, "")}
+              footer="Subjects per teacher"
+            />
+            <PastelCard tone="blue" title="No class teacher" icon={<CircleAlert />} value={unassignedClasses.length} footer="Classes" />
+            <PastelCard tone="lilac" title="No subject teacher" icon={<BookOpen />} value={unassignedSubjects.length} footer="Subjects" />
+          </PastelCards>
+
           {/* 1. What needs doing, in plain sentences */}
           {allCovered ? (
-            <div className="bg-bg-badge-green border-border-default rounded-md border px-4 py-3">
+            <div className="bg-bg-badge-green border-border-default rounded-2xl border px-4 py-3">
               <p className="text-text-default text-sm font-semibold">Everything has a teacher</p>
               <p className="text-text-subtle text-xs">Every class has a class teacher and every subject is being taught.</p>
             </div>
@@ -172,7 +191,7 @@ export const TeacherWorkloadPage = () => {
 
               <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                 {unassignedClasses.length > 0 && (
-                  <div className="border-border-default bg-bg-subtle flex flex-col rounded-md border">
+                  <div className="border-border-default bg-bg-default shadow-light flex flex-col rounded-2xl border">
                     <div className="border-border-default flex items-center justify-between gap-2 border-b px-4 py-3">
                       <div>
                         <p className="text-text-default text-sm font-semibold">Classes without a class teacher</p>
@@ -196,7 +215,7 @@ export const TeacherWorkloadPage = () => {
                 )}
 
                 {unassignedSubjects.length > 0 && (
-                  <div className="border-border-default bg-bg-subtle flex flex-col rounded-md border">
+                  <div className="border-border-default bg-bg-default shadow-light flex flex-col rounded-2xl border">
                     <div className="border-border-default flex items-center justify-between gap-2 border-b px-4 py-3">
                       <div>
                         <p className="text-text-default text-sm font-semibold">Subjects nobody is teaching</p>
@@ -226,7 +245,7 @@ export const TeacherWorkloadPage = () => {
           )}
 
           {/* 2. The teachers */}
-          <div className="flex flex-col gap-4">
+          <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-4 rounded-2xl border p-3 md:p-5">
             <div className="flex flex-col gap-1">
               <h2 className="text-text-default text-base font-semibold">Your teachers ({teachers.length})</h2>
               <p className="text-text-muted text-xs">
@@ -240,7 +259,7 @@ export const TeacherWorkloadPage = () => {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search for a teacher by name"
-                className="bg-bg-input-soft w-full rounded-md border-none md:w-80"
+                className="bg-bg-default! border-border-default w-full rounded-xl border md:w-96"
               />
               {branches.length > 1 && (
                 <label className="text-text-subtle flex items-center gap-2 text-sm">
@@ -248,7 +267,7 @@ export const TeacherWorkloadPage = () => {
                   <select
                     value={branchId ?? ""}
                     onChange={e => setBranchId(e.target.value ? Number(e.target.value) : undefined)}
-                    className="border-border-darker text-text-default bg-bg-card h-8 rounded-md border px-2 text-sm"
+                    className="border-border-darker text-text-default bg-bg-card h-10 rounded-xl border px-3 text-sm"
                   >
                     <option value="">All branches</option>
                     {branches.map(b => (
@@ -268,8 +287,8 @@ export const TeacherWorkloadPage = () => {
                   type="button"
                   onClick={() => setFilter(f.value)}
                   className={cn(
-                    "h-8 rounded-md px-3 text-xs font-medium",
-                    filter === f.value ? "bg-bg-state-primary text-text-white-default" : "bg-bg-state-soft text-text-subtle",
+                    "h-9 rounded-full px-4 text-xs font-medium",
+                    filter === f.value ? "bg-[#FFB8E8] text-[#1c1b29]" : "bg-bg-state-soft text-text-subtle",
                   )}
                 >
                   {f.label} ({levelCounts[f.value]})
@@ -278,7 +297,7 @@ export const TeacherWorkloadPage = () => {
             </div>
 
             {visible.length === 0 ? (
-              <div className="text-text-muted border-border-default rounded-md border border-dashed py-12 text-center text-sm">
+              <div className="text-text-muted border-border-default rounded-2xl border border-dashed py-12 text-center text-sm">
                 {teachers.length === 0 ? "No teachers to show yet." : "No teacher matches what you picked. Try another filter or name."}
               </div>
             ) : (
@@ -292,7 +311,7 @@ export const TeacherWorkloadPage = () => {
                   const groups = groupByClass(teacher);
 
                   return (
-                    <div key={teacher.staffId} className="border-border-default bg-bg-subtle rounded-md border">
+                    <div key={teacher.staffId} className="border-border-default bg-bg-default rounded-2xl border">
                       <button
                         type="button"
                         onClick={() => setOpenId(isOpen ? null : teacher.staffId)}

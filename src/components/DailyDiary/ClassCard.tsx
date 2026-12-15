@@ -19,17 +19,17 @@ const statusTone = (status: ClassDiarySummary["status"]) => {
 };
 
 const CardShell = ({ children }: { children: React.ReactNode }) => (
-  <div className="border-border-default bg-bg-sidebar-subtle flex flex-col gap-4 rounded-lg border p-5 md:p-6">{children}</div>
+  <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-4 rounded-2xl border p-5">{children}</div>
 );
 
 const CardTitle = ({ item }: { item: ClassDiarySummary }) => (
   <div className="flex flex-col gap-1">
     <div className="flex items-center gap-2">
-      <p className="text-text-default truncate text-sm leading-5 font-medium">{item.armName}</p>
+      <p className="text-text-default truncate text-lg font-semibold">{item.armName}</p>
       <div className="flex-1" />
-      <DotBadge label={`${item.pupilCount} pupils`} dot="bg-bg-basic-gray-accent" className="bg-bg-card" />
+      <DotBadge label={`${item.pupilCount} pupils`} dot="bg-bg-basic-gray-accent" className="bg-bg-state-soft" />
     </div>
-    <p className="text-text-muted truncate text-xs leading-4">{[item.teacherName, item.branchName].filter(Boolean).join(" • ") || "—"}</p>
+    <p className="text-text-muted truncate text-sm">{[item.teacherName, item.branchName].filter(Boolean).join(" • ") || "—"}</p>
   </div>
 );
 
@@ -71,7 +71,7 @@ export const ClassCard = ({ item }: { item: ClassDiarySummary }) => {
       </div>
 
       {hasBeenPublished && item.batchId ? (
-        <Button variant="outline" onClick={openReport} className="border-border-darker text-text-default bg-bg-card w-full rounded-md">
+        <Button variant="outline" onClick={openReport} className="border-border-darker text-text-default bg-bg-card h-10 w-full rounded-xl">
           Open →
         </Button>
       ) : (
@@ -81,8 +81,8 @@ export const ClassCard = ({ item }: { item: ClassDiarySummary }) => {
             variant={item.status === "NOT_STARTED" ? "default" : "outline"}
             className={
               item.status === "NOT_STARTED"
-                ? "bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default w-full rounded-md"
-                : "border-border-darker text-text-default bg-bg-card w-full rounded-md"
+                ? "h-10 w-full rounded-xl bg-[#FFB8E8] text-[#1c1b29] hover:bg-[#ffa6e2]!"
+                : "border-border-darker text-text-default bg-bg-card h-10 w-full rounded-xl"
             }
           >
             Write report →
@@ -124,8 +124,8 @@ export const WeeklyClassCard = ({ item }: { item: WeeklyClassDiarySummary }) => 
         // variant={item.weeklyStatus ? "outline" : "default"}
         className={
           item.weeklyStatus
-            ? "border-border-default! text-text-default bg-bg-card w-full rounded-md border! outline-0!"
-            : "bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default w-full rounded-md"
+            ? "border-border-default! text-text-default bg-bg-card h-10 w-full rounded-xl border! outline-0!"
+            : "h-10 w-full rounded-xl bg-[#FFB8E8] text-[#1c1b29] hover:bg-[#ffa6e2]!"
         }
       >
         {item.weeklyStatus ? "Open →" : "Write weekly report →"}

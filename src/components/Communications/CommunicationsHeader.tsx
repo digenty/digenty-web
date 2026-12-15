@@ -34,13 +34,16 @@ export const CommunicationsHeader = ({ termId, onTermChange }: Props) => {
 
   return (
     <div className="flex w-full items-center justify-between">
-      <h2 className="text-text-default text-xl font-semibold">Overview</h2>
+      <div>
+        <p className="text-text-muted text-xs">Engage / Communications</p>
+        <h2 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">Communications</h2>
+      </div>
 
       {loadingTerms ? (
-        <Skeleton className="bg-bg-input-soft h-8 w-36" />
+        <Skeleton className="bg-bg-input-soft h-10 w-40 rounded-xl" />
       ) : (
         <Select value={termId ? String(termId) : undefined} onValueChange={value => onTermChange(Number(value))}>
-          <SelectTrigger className="border-border-darker h-8! w-auto border focus-visible:ring-0">
+          <SelectTrigger className="border-border-default bg-bg-default h-10! w-auto rounded-xl border px-3 focus-visible:ring-0">
             <div className="flex items-center gap-2">
               <Calendar fill="var(--color-icon-black-muted)" className="size-4" />
               <span className="text-text-default text-sm font-medium capitalize">

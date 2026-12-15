@@ -131,6 +131,8 @@ export const ExpensesTable = ({ filters, page, setPage, showCategory = true, sho
               setRowSelection={setRowSelection}
               onSelectRows={setSelectedRows}
               clickHandler={row => goToDetail(row.original.id)}
+              headerBg
+              classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3" }}
             />
           </div>
 
@@ -138,7 +140,7 @@ export const ExpensesTable = ({ filters, page, setPage, showCategory = true, sho
             {items.slice(0, visibleCount).map(expense => {
               const addedBy = expenseAddedByOf(expense);
               return (
-                <div key={expense.id} className="border-border-default bg-bg-subtle rounded-md border">
+                <div key={expense.id} className="border-border-default bg-bg-default shadow-light rounded-2xl border">
                   <MobileDrawer open={drawerExpense?.id === expense.id} setIsOpen={open => setDrawerExpense(open ? expense : null)} title="Actions">
                     <div className="flex w-full flex-col gap-4 px-3 py-4">
                       <div className="flex flex-col items-center gap-2">

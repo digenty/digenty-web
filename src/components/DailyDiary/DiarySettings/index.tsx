@@ -43,7 +43,7 @@ const SettingRow = ({ title, description, control }: { title: string; descriptio
 const SettingsSkeleton = () => (
   <div className="flex flex-col gap-5">
     {Array.from({ length: 4 }).map((_, index) => (
-      <Skeleton key={index} className="bg-bg-input-soft h-52 w-full rounded-lg" />
+      <Skeleton key={index} className="bg-bg-input-soft h-52 w-full rounded-2xl" />
     ))}
   </div>
 );
@@ -98,16 +98,16 @@ export const DiarySettings = () => {
       <div className="border-border-default bg-bg-default flex items-center gap-3 border-b px-4 py-3 md:px-8">
         <Button
           onClick={() => router.push("/staff/daily-diary")}
-          className="border-border-default text-text-default bg-bg-card h-8 shrink-0 gap-1.5 rounded-md border"
+          className="border-border-default text-text-default bg-bg-card h-10 shrink-0 gap-1.5 rounded-xl border px-4"
         >
           <ArrowLeftS fill="var(--color-icon-default)" className="size-4" />
           Back
         </Button>
-        <h1 className="text-text-default truncate text-lg leading-7 font-semibold">Diary settings</h1>
+        <h1 className="text-text-default truncate text-xl font-semibold md:text-2xl">Diary settings</h1>
       </div>
 
       <div className={cn("flex flex-col gap-5 px-4 pt-5 pb-10 md:px-8 md:pb-12", saving && "pointer-events-none opacity-70")}>
-        <div className="border-border-green bg-bg-badge-green flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-4 py-3">
+        <div className="border-border-green bg-bg-badge-green flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border px-4 py-3">
           <p className="text-text-default text-[13px] leading-[18px] font-medium">Daily Diary is included on Starter, Standard and Advanced</p>
           <span className="text-text-muted text-[13px]">•</span>
           <p className="text-text-muted text-[13px] leading-[18px]">
@@ -130,7 +130,10 @@ export const DiarySettings = () => {
             {settings.templates.map(template => {
               const isEditing = editingTemplate === template.section;
               return (
-                <div key={template.section} className="border-border-default bg-bg-sidebar-subtle flex flex-1 flex-col gap-2.5 rounded-lg border p-4">
+                <div
+                  key={template.section}
+                  className="border-border-default bg-bg-default shadow-light flex flex-1 flex-col gap-2.5 rounded-2xl border p-4"
+                >
                   <div className="flex items-center gap-2">
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <p className="text-text-default text-[13px] leading-[18px] font-semibold">{template.label}</p>
@@ -175,7 +178,7 @@ export const DiarySettings = () => {
 
                   <Button
                     onClick={() => setEditingTemplate(isEditing ? null : template.section)}
-                    className="border-border-default text-text-default bg-bg-card w-full rounded-md border"
+                    className="border-border-default text-text-default bg-bg-card h-10 w-full rounded-xl border"
                   >
                     {isEditing ? "Done" : "Edit template"}
                   </Button>
@@ -266,7 +269,7 @@ export const DiarySettings = () => {
                 />
                 <Button
                   onClick={() => router.push("/staff/settings/permissions")}
-                  className="border-border-default text-text-default bg-bg-card h-8 rounded-md border"
+                  className="border-border-default text-text-default bg-bg-card h-10 rounded-xl border px-4"
                 >
                   Change
                 </Button>

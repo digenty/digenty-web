@@ -20,7 +20,7 @@ const ModalContent = ({ acknowledged, setAcknowledged }: { acknowledged: boolean
   <div className="flex flex-col gap-4 p-4">
     <p className="text-text-default text-sm">Are you sure you want to permanently delete this campaign? This action cannot be undone.</p>
 
-    <div className="bg-bg-basic-orange-subtle border-border-default flex gap-2.5 rounded-lg border p-3">
+    <div className="bg-bg-basic-orange-subtle border-border-default flex gap-2.5 rounded-xl border p-3">
       <AlertFill className="mt-0.5 size-4 shrink-0" fill="var(--color-bg-basic-orange-accent)" />
       <p className="text-text-subtle text-sm">
         Deleting this campaign will remove all of its messages, schedules, and reports. It will no longer appear in your campaign list or analytics.
@@ -48,7 +48,7 @@ export const DeleteCampaignModal = ({ open, setOpen, onDelete, loading = false }
     <Button
       type="button"
       disabled={loading}
-      className="bg-bg-state-soft! hover:bg-bg-state-soft! text-text-subtle h-7 w-fit border-none text-sm font-medium"
+      className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 w-fit rounded-xl border px-4 text-sm font-medium"
       onClick={() => setOpen(false)}
     >
       Cancel
@@ -60,7 +60,7 @@ export const DeleteCampaignModal = ({ open, setOpen, onDelete, loading = false }
       type="button"
       disabled={!acknowledged || loading}
       onClick={onDelete}
-      className="bg-bg-state-destructive hover:bg-bg-state-destructive-hover! h-7 px-4 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+      className="bg-bg-state-destructive hover:bg-bg-state-destructive-hover! h-10 rounded-xl px-4 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
     >
       {loading ? "Deleting..." : "Delete Campaign"}
     </Button>

@@ -92,8 +92,8 @@ export const StockDetailsManagement = ({ stock }: Props) => {
       />
 
       <div className="flex flex-col gap-3 md:h-full md:flex-row">
-        <div className="border-border-default flex w-full flex-1 flex-col gap-6 rounded-sm border p-4">
-          <div className="text-text-default text-sm font-semibold">Quantity Management</div>
+        <div className="border-border-default bg-bg-default shadow-light flex w-full flex-1 flex-col gap-6 rounded-2xl border p-5">
+          <div className="text-text-default text-lg font-semibold">Quantity Management</div>
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-1">
               <div className="text-text-muted text-sm">Current Quantity</div>
@@ -103,9 +103,9 @@ export const StockDetailsManagement = ({ stock }: Props) => {
               <Button
                 onClick={() => setAdjustQty(true)}
                 disabled={!stock?.id}
-                className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8!"
+                className="h-10! rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!"
               >
-                <ArrowUpDown fill="var(--color-icon-white-default)" />
+                <ArrowUpDown fill="#1c1b29" />
                 Adjust Quantity
               </Button>
             </PermissionCheck>
@@ -130,8 +130,8 @@ export const StockDetailsManagement = ({ stock }: Props) => {
           </div>
         </div>
 
-        <div className="border-border-default flex h-full w-full flex-col gap-5 rounded-sm border p-4 md:w-118">
-          <div className="text-text-default text-sm font-semibold">Item Details</div>
+        <div className="border-border-default bg-bg-default shadow-light flex h-full w-full flex-col gap-5 rounded-2xl border p-5 md:w-118">
+          <div className="text-text-default text-lg font-semibold">Item Details</div>
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-1">
               <div className="text-text-muted text-sm">{branchName ? `${branchName} Price` : "Price"}</div>

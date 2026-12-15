@@ -2,7 +2,7 @@
 
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
 import { Progress4 } from "@/components/Icons/Progress4";
-import { OverviewCard } from "@/components/OverviewCard";
+import { PastelCard } from "@/components/PastelCard";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetDashboardApplicantsByClass, useGetDashboardApplicantsByStatus, useGetDashboardOverview } from "@/hooks/queryHooks/useAdmission";
@@ -142,41 +142,29 @@ export const AdmissionDashboard = () => {
       </div>
 
       <div className="grid w-full grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-        <OverviewCard
+        <PastelCard
+          tone="pink"
           title="Total Applicants"
-          Icon={() => (
-            <div className="bg-bg-basic-teal-subtle border-bg-basic-teal-accent flex w-6 items-center justify-center rounded-xs border p-1">
-              <UserFill fill="var(--color-icon-default)" className="" />
-            </div>
-          )}
+          icon={<UserFill fill="var(--color-icon-default)" className="" />}
           value={overviewQuery.isPending ? "—" : String(overview?.totalApplicants ?? 0)}
         />
-        <OverviewCard
+        <PastelCard
+          tone="yellow"
           title="Pending Review"
-          Icon={() => (
-            <div className="bg-bg-basic-yellow-subtle border-bg-basic-yellow-accent flex w-6 items-center justify-center rounded-xs border p-1">
-              <Progress4 fill="var(--color-icon-default)" className="" />
-            </div>
-          )}
+          icon={<Progress4 fill="var(--color-icon-default)" className="" />}
           value={overviewQuery.isPending ? "—" : String(overview?.pendingReview ?? 0)}
         />
-        <OverviewCard
+        <PastelCard
+          tone="blue"
           title="Admitted"
-          Icon={() => (
-            <div className="bg-bg-basic-teal-subtle border-bg-basic-teal-accent flex w-6 items-center justify-center rounded-xs border p-1">
-              <UserFill fill="var(--color-icon-default)" className="" />
-            </div>
-          )}
+          icon={<UserFill fill="var(--color-icon-default)" className="" />}
           value={overviewQuery.isPending ? "—" : String(overview?.admitted ?? 0)}
         />
 
-        <OverviewCard
+        <PastelCard
+          tone="lilac"
           title="Revenue"
-          Icon={() => (
-            <div className="bg-bg-basic-emerald-subtle border-bg-basic-emerald-accent flex w-6 items-center justify-center rounded-xs border p-1">
-              <CashFill fill="var(--color-icon-default)" className="" />
-            </div>
-          )}
+          icon={<CashFill fill="var(--color-icon-default)" className="" />}
           value={overviewQuery.isPending ? "—" : `₦${(overview?.revenue ?? 0).toLocaleString()}`}
         />
       </div>

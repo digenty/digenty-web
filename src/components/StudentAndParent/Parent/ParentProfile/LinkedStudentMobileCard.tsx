@@ -1,3 +1,4 @@
+import { formatPersonName } from "@/lib/utils";
 import { Student } from "@/api/types";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ export const LinkedStudentMobileCard = ({ student }: { student: { id: number; fu
         <span className="text-text-muted font-medium">Name</span>
         <div className="flex items-center gap-2">
           <Avatar className="size-5" url={student.avatar ?? ""} />
-          <span className="text-text-default text-sm font-medium">{student.fullName}</span>
+          <span className="text-text-default text-sm font-medium">{formatPersonName(student.fullName)}</span>
         </div>
       </div>
 

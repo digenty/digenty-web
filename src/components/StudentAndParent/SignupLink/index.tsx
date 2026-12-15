@@ -54,7 +54,7 @@ export const SignupLinkButton = () => {
   );
 };
 
-const SignupLinkDialog = ({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => void }) => {
+export const SignupLinkDialog = ({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => void }) => {
   const isMobile = useIsMobile();
   if (!open) return null;
 

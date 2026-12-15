@@ -27,7 +27,7 @@ const formatTime = (time: string) => {
 
 export const CampaignScheduleCard = ({ date, time, onCancel, onEdit }: CampaignScheduleCardProps) => {
   return (
-    <div className="border-border-default bg-bg-card-subtle flex flex-col gap-3 rounded-md border p-4 md:flex-row md:items-center md:justify-between">
+    <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-3 rounded-2xl border p-4 md:flex-row md:items-center md:justify-between">
       <div className="flex flex-col gap-2">
         <span className="text-text-default text-sm font-semibold">Campaign Schedule</span>
         <div className="text-text-muted flex flex-col gap-1 text-sm">
@@ -45,14 +45,14 @@ export const CampaignScheduleCard = ({ date, time, onCancel, onEdit }: CampaignS
       <div className="flex items-center gap-2">
         <Button
           onClick={onCancel}
-          className="bg-bg-state-secondary text-text-default border-border-darker flex h-8 items-center gap-1 border px-2.5 py-1.5 text-sm font-medium"
+          className="bg-bg-default text-text-default border-border-default flex h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-medium"
         >
           <CloseFill fill="var(--color-icon-default-muted)" className="size-4" />
           Cancel Schedule
         </Button>
         <Button
           onClick={onEdit}
-          className="bg-bg-state-secondary text-text-default border-border-darker flex h-8 items-center gap-1 border px-2.5 py-1.5 text-sm font-medium"
+          className="bg-bg-default text-text-default border-border-default flex h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-medium"
         >
           <Edit fill="var(--color-icon-default-muted)" className="size-4" />
           Edit

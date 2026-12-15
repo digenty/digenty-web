@@ -38,7 +38,7 @@ export const RecipientsSelect = ({ value, onChange, error }: RecipientsSelectPro
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="bg-bg-input-soft text-text-default border-border-default flex h-9 w-full items-center justify-between rounded-md border px-3 text-sm"
+          className="bg-bg-input-soft text-text-default border-border-default flex h-10 w-full items-center justify-between rounded-xl border px-3 text-sm"
         >
           <span className="flex items-center gap-2">
             <Group fill="var(--color-icon-default-muted)" className="size-4" />
@@ -83,7 +83,7 @@ export const RecipientsSelect = ({ value, onChange, error }: RecipientsSelectPro
       </div>
 
       {/* Summary card */}
-      <div className="border-border-default bg-bg-card-subtle flex items-center justify-between rounded-md border px-4 py-3">
+      <div className="border-border-default bg-bg-default flex items-center justify-between rounded-xl border px-4 py-3">
         <div className="flex flex-col">
           <span className="text-text-default text-sm font-semibold">Selected Recipients</span>
           <span className="text-text-muted text-xs">

@@ -59,9 +59,9 @@ export const AllBranchesTable = ({
 
   const pageSize = 15;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-4 rounded-2xl border p-3 md:p-5">
       <SearchInput
-        className="bg-bg-input-soft! rounded-lg border-none md:w-70.5"
+        className="bg-bg-default! border-border-default w-full rounded-xl border md:w-96"
         value={searchQuery}
         onChange={evt => {
           setSearchQuery(evt.target.value);
@@ -93,13 +93,15 @@ export const AllBranchesTable = ({
             setRowSelection={setRowSelection}
             clickHandler={() => {}}
             showPagination={false}
+            headerBg
+            classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3" }}
           />
         </div>
 
         <div className="flex flex-col gap-4 md:hidden">
           {allBranchList.slice(0, visibleCount).map((item: AllBranchesTableProps) => {
             return (
-              <div key={item.branchId} className="border-border-default bg-bg-subtle rounded-md border">
+              <div key={item.branchId} className="border-border-default bg-bg-default shadow-light overflow-hidden rounded-2xl border">
                 <div className="flex h-[38px] items-center justify-between px-3 py-1.5">
                   <span className="text-text-default text-sm font-medium">{item.branchName}</span>
                   <Button

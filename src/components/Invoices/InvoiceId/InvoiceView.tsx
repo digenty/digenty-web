@@ -1,8 +1,7 @@
 "use client";
 import { Avatar } from "@/components/Avatar";
+import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getBadge } from "@/components/StudentAndParent/Students/StudentProfile/StudentInvoiceTable";
-import { formatInvoiceStatus } from "@/components/Invoices/types";
 import { InvoiceDetailResponse } from "./invoiceIdTypes";
 
 type InvoiceViewProps = {
@@ -12,59 +11,53 @@ type InvoiceViewProps = {
 
 const formatDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString() : "-");
 
+const Field = ({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) => (
+  <div className={`flex flex-col gap-1 ${className}`}>
+    <span className="text-text-muted text-xs">{label}</span>
+    <span className="text-text-default text-base font-medium">{children}</span>
+  </div>
+);
+
+const getInitials = (name?: string) =>
+  (name ?? "")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(part => part[0]?.toUpperCase())
+    .join("");
+
 export const InvoiceView = ({ invoice, loading }: InvoiceViewProps) => {
   if (loading) {
-    return <Skeleton className="bg-bg-input-soft h-52 w-full" />;
+    return <Skeleton className="bg-bg-input-soft h-52 w-full rounded-2xl" />;
   }
 
+  const overdue = !!invoice?.dueDate && new Date(invoice.dueDate) < new Date() && (invoice?.outstandingBalance ?? 0) > 0;
+
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4">
-      <div className="border-border-default rounded-tl-1 flex h-26 flex-col justify-center gap-4 border border-b-0 p-4 md:border-b md:p-8">
-        <div className="text-text-muted text-xs font-medium">Status</div>
-        <p className="text-text-default text-md font-medium">
-          {invoice?.status ? getBadge(formatInvoiceStatus(invoice.status)) : <span className="text-text-muted text-sm">None</span>}
-        </p>
+    <div className="border-border-default bg-bg-default shadow-light grid overflow-hidden rounded-2xl border lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="flex items-center gap-4 bg-[#FFE4F5] p-5 md:p-6">
+        {invoice?.issueTo?.avatar ? (
+          <Avatar className="size-14" url={invoice.issueTo.avatar} />
+        ) : (
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-[#FFB8E8] text-lg font-semibold text-[#1c1b29]">
+            {getInitials(invoice?.issueTo?.name) || "-"}
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="text-text-muted text-sm">Issued to</p>
+          <p className="truncate text-lg font-semibold text-[#1c1b29]">{invoice?.issueTo?.name ?? "-"}</p>
+        </div>
       </div>
 
-      <div className="border-border-default flex h-26 flex-col justify-center gap-4 border border-b-0 border-l-0 p-4 md:border-b md:p-8">
-        <div className="text-text-muted text-xs font-medium">Issued Date</div>
-        <p className="text-text-default text-md font-medium">{formatDate(invoice?.issuedDate)}</p>
-      </div>
-
-      <div className="border-border-default flex h-26 flex-col gap-4 border p-4 md:border-l-0 md:p-8">
-        <div className="text-text-muted text-xs font-medium">Due Date</div>
-        <p className="text-text-default text-md font-medium">{formatDate(invoice?.dueDate)}</p>
-      </div>
-
-      <div className="border-border-default flex h-26 flex-col justify-center gap-4 border border-l-0 p-4 md:p-8">
-        <div className="text-text-muted text-xs font-medium">Issued To</div>
-        <p className="text-text-default text-md flex items-center gap-1 text-sm font-medium">
-          <Avatar className="size-5" url={invoice?.issueTo?.avatar} />
-          {invoice?.issueTo?.name ?? "-"}
-        </p>
-      </div>
-
-      <div className="border-border-default flex h-26 flex-col justify-center gap-4 border border-t-0 p-4 md:p-8">
-        <div className="text-text-muted text-xs font-medium">Term & Session</div>
-        <p className="text-text-default text-md font-medium">{invoice?.termName ?? "-"}</p>
-      </div>
-
-      <div className="border-border-default flex h-26 flex-col justify-center gap-4 border border-t-0 border-l-0 p-4 md:p-8">
-        <div className="text-text-muted text-xs font-medium">Branch</div>
-        <p className="text-text-default text-md font-medium">{invoice?.branchName ?? "-"}</p>
-      </div>
-
-      <div className="border-border-default flex h-26 flex-col justify-center gap-4 border border-t-0 p-4 md:border-l-0 md:p-8">
-        <div className="text-text-muted text-xs font-medium">Last Updated</div>
-        <p className="text-text-default text-md font-medium">{formatDate(invoice?.lastUpdated)}</p>
-      </div>
-
-      <div className="border-border-default flex h-26 flex-col justify-center gap-4 border border-t-0 border-l-0 p-4 md:p-8">
-        <div className="text-text-muted text-xs font-medium">Last Updated By</div>
-        <p className="text-text-default text-md flex items-center gap-1 text-sm font-medium">
-          <Avatar className="size-5" url={invoice?.lastUpdatedBy?.avatar} />
-          {invoice?.lastUpdatedBy?.name ?? "-"}
-        </p>
+      <div className="grid grid-cols-2 gap-x-6 gap-y-5 p-5 md:grid-cols-3 md:p-6">
+        <Field label="Issued date">{formatDate(invoice?.issuedDate)}</Field>
+        <Field label="Due date" className={overdue ? "[&>span:last-child]:text-orange-700" : ""}>
+          {formatDate(invoice?.dueDate)}
+        </Field>
+        <Field label="Term & session">{invoice?.termName ?? "-"}</Field>
+        <Field label="Branch">{invoice?.branchName ?? "-"}</Field>
+        <Field label="Last updated">{formatDate(invoice?.lastUpdated)}</Field>
+        <Field label="Updated by">{invoice?.lastUpdatedBy?.name ?? "-"}</Field>
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 
 import { BackLink } from "@/components/BackLink";
-import { OverviewCard } from "@/components/OverviewCard";
+import { PastelCard } from "@/components/PastelCard";
 import { Tabs } from "@/components/Tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -116,36 +116,29 @@ export const StockDetails = () => {
       <div className="hidden flex-col gap-6 md:flex">
         <StockDetailHeader stock={stock} />
 
-        <div className="grid w-full grid-cols-2 gap-3 lg:grid-cols-3">
-          <OverviewCard
-            title="Total Sold"
-            Icon={() => (
-              <div className="bg-bg-basic-rose-subtle border-bg-basic-rose-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-                <Store3 fill="var(--color-icon-default)" />
-              </div>
-            )}
-            value={String(stock?.totalSold ?? 0)}
+        <div className="grid w-full grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          <PastelCard
+            tone="blue"
+            title="In stock"
+            icon={<Store3 fill="var(--color-icon-default)" />}
+            value={String(currentQty)}
+            footer={unitName ?? undefined}
           />
-          <OverviewCard
-            title="Total Removed"
-            Icon={() => (
-              <div className="bg-bg-basic-pink-subtle border-bg-basic-pink-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-                <IndeterminateCircleFill fill="var(--color-icon-default)" />
-              </div>
-            )}
+          <PastelCard tone="yellow" title="Total sold" icon={<Store3 fill="var(--color-icon-default)" />} value={String(stock?.totalSold ?? 0)} />
+          <PastelCard
+            tone="pink"
+            title="Total removed"
+            icon={<IndeterminateCircleFill fill="var(--color-icon-default)" />}
             value={String(stock?.totalRemoved ?? 0)}
+            footer="Damaged or written off"
           />
-          <div className="col-span-2 lg:col-span-1">
-            <OverviewCard
-              title="Total Returned"
-              Icon={() => (
-                <div className="bg-bg-basic-fuchsia-subtle border-bg-basic-fuchsia-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-                  <ReplyFill fill="var(--color-icon-default)" />
-                </div>
-              )}
-              value={String(stock?.totalReturned ?? 0)}
-            />
-          </div>
+          <PastelCard
+            tone="lilac"
+            title="Total returned"
+            icon={<ReplyFill fill="var(--color-icon-default)" />}
+            value={String(stock?.totalReturned ?? 0)}
+            footer="Back into stock"
+          />
         </div>
 
         <StockDetailsManagement stock={stock} />
@@ -163,38 +156,29 @@ export const StockDetails = () => {
                   <StockDetailHeader stock={stock} />
 
                   <div className="grid w-full grid-cols-2 gap-3 lg:grid-cols-3">
-                    <OverviewCard
+                    <PastelCard
+                      tone="lilac"
                       title="Total Sold"
-                      Icon={() => (
-                        <div className="bg-bg-basic-rose-subtle border-bg-basic-rose-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-                          <Store3 fill="var(--color-icon-default)" />
-                        </div>
-                      )}
+                      icon={<Store3 fill="var(--color-icon-default)" />}
                       value={String(stock?.totalSold ?? 0)}
                     />
-                    <OverviewCard
+                    <PastelCard
+                      tone="pink"
                       title="Total Removed"
-                      Icon={() => (
-                        <div className="bg-bg-basic-pink-subtle border-bg-basic-pink-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-                          <IndeterminateCircleFill fill="var(--color-icon-default)" />
-                        </div>
-                      )}
+                      icon={<IndeterminateCircleFill fill="var(--color-icon-default)" />}
                       value={String(stock?.totalRemoved ?? 0)}
                     />
                     <div className="col-span-2 lg:col-span-1">
-                      <OverviewCard
+                      <PastelCard
+                        tone="yellow"
                         title="Total Returned"
-                        Icon={() => (
-                          <div className="bg-bg-basic-fuchsia-subtle border-bg-basic-fuchsia-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-                            <ReplyFill fill="var(--color-icon-default)" />
-                          </div>
-                        )}
+                        icon={<ReplyFill fill="var(--color-icon-default)" />}
                         value={String(stock?.totalReturned ?? 0)}
                       />
                     </div>
                   </div>
 
-                  <div className="border-border-default flex h-full w-full flex-col gap-5 rounded-sm border p-4 md:w-118">
+                  <div className="border-border-default bg-bg-default shadow-light flex h-full w-full flex-col gap-5 rounded-2xl border p-5 md:w-118">
                     <div className="text-text-default text-sm font-semibold">Item Details</div>
                     <div className="flex items-center justify-between">
                       <div className="flex flex-col gap-1">
@@ -218,7 +202,7 @@ export const StockDetails = () => {
             {
               label: "Quantity",
               content: (
-                <div className="border-border-default my-4 flex w-full flex-1 flex-col gap-6 rounded-sm border p-4">
+                <div className="border-border-default bg-bg-default shadow-light my-4 flex w-full flex-1 flex-col gap-6 rounded-2xl border p-5">
                   <div className="text-text-default text-sm font-semibold">Quantity Management</div>
                   <div className="flex items-center justify-between">
                     <div className="flex flex-col gap-1">
@@ -228,9 +212,9 @@ export const StockDetails = () => {
                     <Button
                       onClick={() => setAdjustQty(true)}
                       disabled={!stock?.id}
-                      className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8!"
+                      className="h-10! rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!"
                     >
-                      <ArrowUpDown fill="var(--color-icon-white-default)" />
+                      <ArrowUpDown fill="#1c1b29" />
                       Adjust Quantity
                     </Button>
                   </div>
@@ -245,7 +229,7 @@ export const StockDetails = () => {
                         (entry as { status?: string; stockStatus?: string })?.status ?? (entry as { stockStatus?: string })?.stockStatus ?? "";
                       const stLabel = STATUS_LABELS[st] ?? st.replace(/_/g, " ");
                       return (
-                        <div key={i} className="border-border-default bg-bg-subtle rounded-md border">
+                        <div key={i} className="border-border-default bg-bg-default shadow-light rounded-2xl border">
                           <div className="border-border-default flex justify-between border-b px-3 py-1">
                             <div className="text-text-muted text-sm font-medium">{loc}</div>
                             <ArrowUpDown fill="var(--color-icon-default)" />

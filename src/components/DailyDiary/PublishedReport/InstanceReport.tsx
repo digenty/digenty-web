@@ -43,8 +43,8 @@ export const InstanceReport = ({ armId, batchId, reportId }: { armId: number; ba
     return (
       <div className="flex flex-col gap-5 px-4 pt-6 pb-10 md:px-8">
         <Skeleton className="bg-bg-input-soft h-28 w-full rounded" />
-        <Skeleton className="bg-bg-input-soft h-72 w-full rounded-lg" />
-        <Skeleton className="bg-bg-input-soft h-96 w-full rounded-lg" />
+        <Skeleton className="bg-bg-input-soft h-72 w-full rounded-2xl" />
+        <Skeleton className="bg-bg-input-soft h-96 w-full rounded-2xl" />
       </div>
     );
   }
@@ -69,12 +69,12 @@ export const InstanceReport = ({ armId, batchId, reportId }: { armId: number; ba
           <Button
             variant="outline"
             onClick={() => router.push(`/staff/daily-diary/${armId}/report/${batchId}`)}
-            className="border-border-darker text-text-default bg-bg-card h-8 shrink-0 gap-1.5 rounded-md"
+            className="border-border-darker text-text-default bg-bg-card h-10 shrink-0 gap-1.5 rounded-xl px-4"
           >
             <ArrowLeftS fill="var(--color-icon-default)" className="size-4" />
             Back
           </Button>
-          <h1 className="text-text-default truncate text-lg leading-7 font-semibold">
+          <h1 className="text-text-default truncate text-xl font-semibold md:text-2xl">
             {report.studentName} · {formatShortDate(report.date)}
           </h1>
           {report.publishedAt && (
@@ -91,14 +91,14 @@ export const InstanceReport = ({ armId, batchId, reportId }: { armId: number; ba
                 variant="outline"
                 onClick={handleRemind}
                 disabled={reminding}
-                className="border-border-darker text-text-default bg-bg-card h-8 rounded-md"
+                className="border-border-darker text-text-default bg-bg-card h-10 rounded-xl px-4"
               >
                 {reminding ? "Sending…" : `Remind ${unsigned} parent${unsigned === 1 ? "" : "s"}`}
               </Button>
             )}
             <Button
               onClick={() => router.push(`/staff/daily-diary/${armId}/compose?date=${report.date}`)}
-              className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8 rounded-md"
+              className="h-10 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!"
             >
               Add follow-up note
             </Button>

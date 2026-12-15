@@ -24,7 +24,7 @@ import { Tags } from "./Tags";
 import { useGetAdmissionNumberDetails } from "@/hooks/queryHooks/useAdmisssion";
 import { formatToDynamicRegex } from "@/lib/utils";
 import { getApiErrorReason } from "@/lib/apiError";
-import { getExistingStudent, isDuplicateAdmissionNumberError } from "@/lib/studentDuplicates";
+import { getExistingStudent, isDuplicateAdmissionNumberError, isExactDuplicateStudentError } from "@/lib/studentDuplicates";
 import { AdmissionNumberClash } from "../AdmissionNumberField";
 
 export const EditStudent = () => {
@@ -150,7 +150,9 @@ export const EditStudent = () => {
           applyConflictFieldError(error, formik.setFieldError);
           toast({
             title: "Could not edit student details",
-            description: getApiErrorReason(error),
+            description: isExactDuplicateStudentError(error)
+              ? `${getApiErrorReason(error)}. These details would make this student an exact copy of another student.`
+              : getApiErrorReason(error),
             type: "error",
           });
         },

@@ -67,9 +67,25 @@ export const getDuplicateMatches = (error: unknown): StudentMatch[] => {
   return Array.isArray(details?.matches) ? details.matches : [];
 };
 
-// The backend suggests which copy to keep: one with scores, invoices or payments, else the oldest (members arrive oldest first).
+// Which copy to keep: the one with payments, then invoices, then scores, then the most parent links; a tie goes to the earliest created.
 export const suggestStudentToKeep = (students: StudentMatch[]): StudentMatch | undefined =>
-  students.find(s => s.hasScores || s.hasInvoices || s.hasPayments) ?? students[0];
+  [...students].sort(
+    (a, b) =>
+      Number(b.hasPayments) - Number(a.hasPayments) ||
+      Number(b.hasInvoices) - Number(a.hasInvoices) ||
+      Number(b.hasScores) - Number(a.hasScores) ||
+      b.parentLinks - a.parentLinks ||
+      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+  )[0];
+
+// 409s the user cannot override: the child is already registered (DUPLICATE_RECORD_REQUEST is the same thing, lost in a race).
+export const isExactDuplicateStudentError = (error: unknown) => {
+  const code = getApiErrorCode(error);
+  return code === "DUPLICATE_STUDENT" || code === "DUPLICATE_RECORD_REQUEST";
+};
+
+// Records that would lose their visible history if deleted.
+export const hasHistory = (s: Pick<StudentMatch, "hasScores" | "hasInvoices" | "hasPayments">) => s.hasScores || s.hasInvoices || s.hasPayments;
 
 // DELETE /students/{ids} accepts at most 100 ids.
 export const DELETE_BATCH_LIMIT = 100;

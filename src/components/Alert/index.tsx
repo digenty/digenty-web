@@ -14,8 +14,8 @@ export const Alerts = ({ termId, branchId }: AlertsProps) => {
   const { data: alerts, isLoading, isError } = useGetDashboardAlerts(termId, branchId);
 
   return (
-    <div className="base:pb-12 relative h-full space-y-6 overflow-hidden px-5 py-5 md:space-y-5">
-      <h3 className="text-text-default text-xs font-semibold">Alerts</h3>
+    <div className="relative flex h-full flex-col space-y-4 overflow-hidden p-5">
+      <h3 className="text-text-default text-base font-medium">Alerts</h3>
 
       {isLoading ? (
         <div className="flex flex-col gap-3">
