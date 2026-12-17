@@ -781,27 +781,27 @@ export const ClassQuickSetupSheet = ({
           setIsOpen={handleSheetOpenChange}
           title="Set up classes"
           showCloseButton={true}
-          className="flex max-h-[85vh] flex-col overflow-hidden"
+          footer={
+            <div className="border-border-default bg-bg-default flex shrink-0 items-center justify-between border-t px-6 py-4">
+              <Button
+                onClick={() => handleSheetOpenChange(false)}
+                variant="outline"
+                className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-5 text-sm font-medium"
+              >
+                Cancel
+              </Button>
+
+              <Button
+                onClick={() => handleSheetOpenChange(false)}
+                variant="outline"
+                className="h-10 rounded-xl border-none bg-[#FFB8E8]! px-6 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
+              >
+                Save
+              </Button>
+            </div>
+          }
         >
-          <div className="min-h-0 flex-1 overflow-y-auto">{contentNode}</div>
-
-          <div className="border-border-default bg-bg-default flex shrink-0 items-center justify-between border-t px-6 py-4">
-            <Button
-              onClick={() => handleSheetOpenChange(false)}
-              variant="outline"
-              className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-5 text-sm font-medium"
-            >
-              Cancel
-            </Button>
-
-            <Button
-              onClick={() => handleSheetOpenChange(false)}
-              variant="outline"
-              className="h-10 rounded-xl border-none bg-[#FFB8E8]! px-6 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
-            >
-              Save
-            </Button>
-          </div>
+          {contentNode}
         </MobileDrawer>
       )}
     </div>

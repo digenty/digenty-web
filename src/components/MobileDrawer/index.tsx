@@ -12,6 +12,7 @@ export const MobileDrawer = ({
   title,
   showCloseButton = true,
   className,
+  footer,
 }: {
   open: boolean;
   setIsOpen: (bool: boolean) => void;
@@ -19,6 +20,7 @@ export const MobileDrawer = ({
   title?: React.ReactNode | string;
   showCloseButton?: boolean;
   className?: string;
+  footer?: React.ReactNode;
 }) => {
   const isMobile = useIsMobile();
   return (
@@ -26,7 +28,7 @@ export const MobileDrawer = ({
       {open && isMobile && <DrawerOverlay />}
       <DrawerContent
         {...(!showCloseButton && { onInteractOutside: event => event.preventDefault() })}
-        className={cn("bg-bg-card border-border-darker m-4 block rounded-xl md:hidden", className)}
+        className={cn("bg-bg-card border-border-darker m-4 flex max-h-[90dvh] flex-col rounded-xl md:hidden", className)}
       >
         <VisuallyHidden>
           <DrawerHeader>
@@ -51,7 +53,10 @@ export const MobileDrawer = ({
           </div>
         )}
 
-        {children}
+        <div data-vaul-no-drag className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {children}
+        </div>
+        {footer && <div className="bg-bg-card shrink-0">{footer}</div>}
       </DrawerContent>
     </Drawer>
   );
