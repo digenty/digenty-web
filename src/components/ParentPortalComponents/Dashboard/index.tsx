@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
 import { PageEmptyState } from "@/components/Error/PageEmptyState";
+import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { StudentFilter } from "../FilterStudents";
 import { useRouter } from "next/navigation";
@@ -22,7 +23,10 @@ export const Overview = () => {
   const { data: overview, isLoading, isError, error } = useGetStudentOverview(selectedStudentId);
   const errorMessage = getApiErrorMessage(error, "This is our problem, we are looking into it so as to serve you better");
 
-  const welcomeName = overview?.parentName || user?.name || "";
+  // The name comes from cached client data, so render it only after mount to match the server HTML.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const welcomeName = mounted ? overview?.parentName || user?.name || "" : "";
 
   return (
     <div className="flex w-full flex-col gap-10 p-4 md:p-8">

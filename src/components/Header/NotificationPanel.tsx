@@ -55,6 +55,36 @@ const TYPE_CONFIG: Record<NotificationType, { icon: React.ElementType; bg: strin
     bg: "bg-bg-badge-blue",
     fill: "var(--color-bg-basic-blue-strong)",
   },
+  DAILY_DIARY: {
+    icon: Calendar,
+    bg: "bg-bg-badge-blue",
+    fill: "var(--color-bg-basic-blue-strong)",
+  },
+  FEE_INVOICE: {
+    icon: Bill,
+    bg: "bg-bg-badge-orange",
+    fill: "var(--color-bg-basic-orange-strong)",
+  },
+  PAYMENT_RECEIVED: {
+    icon: Bill,
+    bg: "bg-bg-badge-green",
+    fill: "var(--color-bg-basic-green-strong)",
+  },
+  RESULT_PUBLISHED: {
+    icon: CheckboxCircleFill,
+    bg: "bg-bg-badge-green",
+    fill: "var(--color-bg-basic-green-strong)",
+  },
+  MIDTERM_RESULT_PUBLISHED: {
+    icon: CheckboxCircleFill,
+    bg: "bg-bg-badge-green",
+    fill: "var(--color-bg-basic-green-strong)",
+  },
+  PAYMENT_REJECTED: {
+    icon: Bill,
+    bg: "bg-bg-badge-red",
+    fill: "var(--color-bg-basic-red-strong)",
+  },
   // A parent paid or sent a receipt: the admin has something to review.
   PAYMENT_REVIEW: {
     icon: Bill,
@@ -63,10 +93,16 @@ const TYPE_CONFIG: Record<NotificationType, { icon: React.ElementType; bg: strin
   },
 };
 
+const invoiceLink = (notification: PanelNotification) => (notification.invoiceId ? `/staff/invoices/${notification.invoiceId}` : "/staff/invoices");
+
 /** Where a notification leads when clicked. Types not listed here only get marked as read. */
 const NOTIFICATION_LINKS: Partial<Record<NotificationType, (notification: PanelNotification) => string>> = {
   // `payment` makes the pending payments page highlight and scroll to that row.
   PAYMENT_REVIEW: notification => `/staff/invoices?tab=Pending%20Payments${notification.paymentId ? `&payment=${notification.paymentId}` : ""}`,
+  // Invoice and payment notices open the invoice they refer to, or the invoices list when none is attached.
+  FEE_INVOICE: notification => invoiceLink(notification),
+  PAYMENT_RECEIVED: notification => invoiceLink(notification),
+  PAYMENT_REJECTED: notification => invoiceLink(notification),
 };
 
 export type PanelNotification = {

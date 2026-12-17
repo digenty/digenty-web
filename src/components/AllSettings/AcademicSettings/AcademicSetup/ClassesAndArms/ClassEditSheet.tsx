@@ -622,28 +622,34 @@ export const ClassEditSheet = ({
 
       {/* Mobile */}
       {isMobile && (
-        <MobileDrawer open={sheetOpen} setIsOpen={setSheetOpen} title={`Edit ${className}`}>
-          {contentNode}
-          <SheetFooter className="border-border-default border-t px-4 py-3">
-            <div className="flex items-center justify-between">
-              <SheetClose asChild>
+        <MobileDrawer
+          open={sheetOpen}
+          setIsOpen={setSheetOpen}
+          title={`Edit ${className}`}
+          footer={
+            <SheetFooter className="border-border-default border-t px-4 py-3">
+              <div className="flex items-center justify-between">
+                <SheetClose asChild>
+                  <Button
+                    variant="outline"
+                    className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-5 text-sm font-medium"
+                  >
+                    Close
+                  </Button>
+                </SheetClose>
                 <Button
-                  variant="outline"
-                  className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-5 text-sm font-medium"
+                  type="button"
+                  onClick={() => formik.handleSubmit()}
+                  className="flex h-10 items-center gap-1.5 rounded-xl bg-[#FFB8E8] px-6 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
                 >
-                  Close
+                  {isUpdatingClass && <Spinner className="size-4" />}
+                  Save
                 </Button>
-              </SheetClose>
-              <Button
-                type="button"
-                onClick={() => formik.handleSubmit()}
-                className="flex h-10 items-center gap-1.5 rounded-xl bg-[#FFB8E8] px-6 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
-              >
-                {isUpdatingClass && <Spinner className="size-4" />}
-                Save
-              </Button>
-            </div>
-          </SheetFooter>
+              </div>
+            </SheetFooter>
+          }
+        >
+          {contentNode}
         </MobileDrawer>
       )}
     </div>
