@@ -165,7 +165,12 @@ const NotificationItem = ({
           <div className="flex items-center gap-1.5">
             {!notification.read && <span className="size-1.5 shrink-0 rounded-full bg-blue-500" />}
             <p className={cn("text-sm leading-tight", notification.read ? "text-text-subtle" : "text-text-default font-medium")}>
-              {notification.title}
+              {notification.title?.trim() ||
+                notification.type
+                  .toLowerCase()
+                  .split("_")
+                  .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                  .join(" ")}
             </p>
           </div>
           <span className="text-text-hint mt-0.5 shrink-0 text-xs">{relativeTime(notification.createdAt)}</span>
@@ -272,11 +277,27 @@ export const NotificationPanel = () => {
   const { mutate: markRead } = useMarkNotificationRead();
   const { mutate: markAllRead, isPending: isMarkingAll } = useMarkAllNotificationsRead();
 
-  const branchNotifications = data ? Object.values(data) : [];
-  const notifications = branchNotifications
-    .flatMap(branch => branch?.notifications ?? [])
+  // The backend has returned this keyed by branch ID, but accept a flat `{ notifications }`,
+  // a `{ data: ... }` wrapper or a bare array too, so a shape change doesn't blank the panel.
+  let raw: unknown = data;
+  // Unwrap `{ success, data: { data: { notifications } } }` envelopes, however deep.
+  while (raw && typeof raw === "object" && !Array.isArray(raw) && !("notifications" in raw) && "data" in raw) {
+    raw = (raw as { data: unknown }).data;
+  }
+  type Group = { notifications?: PanelNotification[]; unreadCount?: number };
+  const groups: Group[] = Array.isArray(raw)
+    ? [{ notifications: raw as PanelNotification[] }]
+    : raw && typeof raw === "object" && Array.isArray((raw as Group).notifications)
+      ? [raw as Group]
+      : raw && typeof raw === "object"
+        ? (Object.values(raw) as Group[]).filter(g => g && typeof g === "object")
+        : [];
+  const notifications = groups
+    .flatMap(group => (Array.isArray(group.notifications) ? group.notifications : []))
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  const unreadCount = branchNotifications.reduce((sum, branch) => sum + (branch?.unreadCount ?? 0), 0);
+  const unreadCount = groups.some(g => typeof g.unreadCount === "number")
+    ? groups.reduce((sum, group) => sum + (group.unreadCount ?? 0), 0)
+    : notifications.filter(n => !n.read).length;
 
   const triggerButton = (
     <Button variant="ghost" className="relative p-0!" onClick={() => isMobile && setOpen(true)}>
