@@ -2,7 +2,12 @@
 
 import { Bill, Calendar, CheckboxCircleFill, Key, Mail, Notification2 } from "@digenty/icons";
 import { NotificationType } from "@/api/notification";
-import { useGetNotifications, useMarkAllNotificationsRead, useMarkNotificationRead } from "@/hooks/queryHooks/useNotification";
+import {
+  mergeNotificationPages,
+  useGetNotificationsInfinite,
+  useMarkAllNotificationsRead,
+  useMarkNotificationRead,
+} from "@/hooks/queryHooks/useNotification";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useState } from "react";
@@ -200,6 +205,22 @@ const NotificationSkeleton = () => (
   </div>
 );
 
+// Bell icon plus red unread badge, shared by the staff and parent headers. Put it inside a `relative overflow-visible` button.
+export const NotificationBellIcon = ({ unreadCount }: { unreadCount: number }) => (
+  <>
+    <Notification2 fill={unreadCount > 0 ? "var(--color-icon-default)" : "var(--color-icon-default-subtle)"} className="size-6" />
+    {unreadCount > 0 && (
+      <span className="absolute -top-1.5 -right-2 flex">
+        {/* Soft pulse behind the badge so new notifications catch the eye. */}
+        <span className="bg-bg-basic-red-accent absolute inset-0 animate-ping rounded-full opacity-60" />
+        <span className="bg-bg-basic-red-accent text-text-white-default ring-bg-default text-2xs relative flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 leading-none font-semibold tabular-nums ring-2">
+          {unreadCount > 99 ? "99+" : unreadCount}
+        </span>
+      </span>
+    )}
+  </>
+);
+
 export const NotificationContent = ({
   unreadCount,
   notifications,
@@ -209,6 +230,9 @@ export const NotificationContent = ({
   onMarkRead,
   onNavigate,
   isMarkingAll,
+  hasMore = false,
+  isLoadingMore = false,
+  onLoadMore,
 }: {
   unreadCount: number;
   notifications: PanelNotification[];
@@ -218,13 +242,17 @@ export const NotificationContent = ({
   onMarkRead: (id: number) => void;
   onNavigate?: () => void;
   isMarkingAll: boolean;
+  /** More notifications exist on the server than are loaded; scrolling to the end (or the button) loads the next page. */
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  onLoadMore?: () => void;
 }) => (
   <div className="flex flex-col">
     <div className="border-border-default flex items-center justify-between border-b px-4 py-3">
       <div className="flex items-center gap-2">
         <p className="text-text-default text-sm font-semibold">Notifications</p>
         {unreadCount > 0 && (
-          <span className="bg-bg-state-primary text-text-white-default flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-semibold">
+          <span className="bg-bg-basic-red-accent text-text-white-default flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-semibold">
             {unreadCount}
           </span>
         )}
@@ -240,7 +268,13 @@ export const NotificationContent = ({
       )}
     </div>
 
-    <div className="hide-scrollbar max-h-[420px] overflow-y-auto">
+    <div
+      className="hide-scrollbar max-h-[420px] overflow-y-auto"
+      onScroll={e => {
+        const el = e.currentTarget;
+        if (hasMore && !isLoadingMore && onLoadMore && el.scrollHeight - el.scrollTop - el.clientHeight < 80) onLoadMore();
+      }}
+    >
       {isLoading ? (
         <div className="divide-border-default divide-y">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -263,6 +297,15 @@ export const NotificationContent = ({
           {notifications.map(n => (
             <NotificationItem key={n.id} notification={n} onMarkRead={onMarkRead} onNavigate={onNavigate} />
           ))}
+          {isLoadingMore && <NotificationSkeleton />}
+          {hasMore && !isLoadingMore && onLoadMore && (
+            <button
+              onClick={onLoadMore}
+              className="text-text-subtle hover:text-text-default hover:bg-bg-state-ghost-hover w-full py-3 text-center text-xs font-medium transition-colors"
+            >
+              Load more
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -273,40 +316,20 @@ export const NotificationPanel = () => {
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
 
-  const { data, isLoading, isError } = useGetNotifications({ pageSize: 20 });
+  const { data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = useGetNotificationsInfinite({ pageSize: 20 });
   const { mutate: markRead } = useMarkNotificationRead();
   const { mutate: markAllRead, isPending: isMarkingAll } = useMarkAllNotificationsRead();
 
-  // The backend has returned this keyed by branch ID, but accept a flat `{ notifications }`,
-  // a `{ data: ... }` wrapper or a bare array too, so a shape change doesn't blank the panel.
-  let raw: unknown = data;
-  // Unwrap `{ success, data: { data: { notifications } } }` envelopes, however deep.
-  while (raw && typeof raw === "object" && !Array.isArray(raw) && !("notifications" in raw) && "data" in raw) {
-    raw = (raw as { data: unknown }).data;
-  }
-  type Group = { notifications?: PanelNotification[]; unreadCount?: number };
-  const groups: Group[] = Array.isArray(raw)
-    ? [{ notifications: raw as PanelNotification[] }]
-    : raw && typeof raw === "object" && Array.isArray((raw as Group).notifications)
-      ? [raw as Group]
-      : raw && typeof raw === "object"
-        ? (Object.values(raw) as Group[]).filter(g => g && typeof g === "object")
-        : [];
-  const notifications = groups
-    .flatMap(group => (Array.isArray(group.notifications) ? group.notifications : []))
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  const unreadCount = groups.some(g => typeof g.unreadCount === "number")
-    ? groups.reduce((sum, group) => sum + (group.unreadCount ?? 0), 0)
-    : notifications.filter(n => !n.read).length;
+  const { notifications, unreadCount } = mergeNotificationPages(data?.pages ?? []);
 
   const triggerButton = (
-    <Button variant="ghost" className="relative p-0!" onClick={() => isMobile && setOpen(true)}>
-      <Notification2 fill="var(--color-icon-default-subtle)" />
-      {unreadCount > 0 && (
-        <span className="bg-bg-state-primary text-text-white-default absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold">
-          {unreadCount > 99 ? "99+" : unreadCount}
-        </span>
-      )}
+    <Button
+      variant="ghost"
+      className="relative overflow-visible p-0!"
+      onClick={() => isMobile && setOpen(true)}
+      aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+    >
+      <NotificationBellIcon unreadCount={unreadCount} />
     </Button>
   );
 
@@ -319,6 +342,9 @@ export const NotificationPanel = () => {
     onNavigate: () => setOpen(false),
     onMarkAllRead: () => markAllRead(),
     isMarkingAll,
+    hasMore: !!hasNextPage,
+    isLoadingMore: isFetchingNextPage,
+    onLoadMore: () => fetchNextPage(),
   };
 
   if (isMobile) {

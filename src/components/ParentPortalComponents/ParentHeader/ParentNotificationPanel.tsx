@@ -1,15 +1,15 @@
 "use client";
 
-import { Notification2 } from "@digenty/icons";
 import { useState } from "react";
 import {
-  useGetParentNotifications,
+  useGetParentNotificationsInfinite,
   useMarkAllParentNotificationsRead,
   useMarkParentNotificationRead,
 } from "@/hooks/queryHooks/useParentNotification";
+import { mergeNotificationPages } from "@/hooks/queryHooks/useNotification";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { MobileDrawer } from "@/components/MobileDrawer";
-import { NotificationContent } from "@/components/Header/NotificationPanel";
+import { NotificationBellIcon, NotificationContent } from "@/components/Header/NotificationPanel";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
@@ -17,21 +17,20 @@ export const ParentNotificationPanel = () => {
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
 
-  const { data, isLoading, isError } = useGetParentNotifications({ pageSize: 20 });
+  const { data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = useGetParentNotificationsInfinite({ pageSize: 20 });
   const { mutate: markRead } = useMarkParentNotificationRead();
   const { mutate: markAllRead, isPending: isMarkingAll } = useMarkAllParentNotificationsRead();
 
-  const notifications = data?.notifications ?? [];
-  const unreadCount = data?.unreadCount ?? 0;
+  const { notifications, unreadCount } = mergeNotificationPages(data?.pages ?? []);
 
   const triggerButton = (
-    <Button variant="ghost" className="relative p-0!" onClick={() => isMobile && setOpen(true)}>
-      <Notification2 fill="var(--color-icon-default-subtle)" />
-      {unreadCount > 0 && (
-        <span className="bg-bg-state-primary text-text-white-default absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold">
-          {unreadCount > 99 ? "99+" : unreadCount}
-        </span>
-      )}
+    <Button
+      variant="ghost"
+      className="relative overflow-visible p-0!"
+      onClick={() => isMobile && setOpen(true)}
+      aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+    >
+      <NotificationBellIcon unreadCount={unreadCount} />
     </Button>
   );
 
@@ -44,6 +43,9 @@ export const ParentNotificationPanel = () => {
       onMarkRead={id => markRead(id)}
       onMarkAllRead={() => markAllRead()}
       isMarkingAll={isMarkingAll}
+      hasMore={!!hasNextPage}
+      isLoadingMore={isFetchingNextPage}
+      onLoadMore={() => fetchNextPage()}
     />
   );
 

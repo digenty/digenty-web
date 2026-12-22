@@ -132,12 +132,13 @@ export const StudentResult = ({
       ? studentReport.subjectReports[0].assessments.map(assessment => assessment.assessmentName)
       : ["Total", "Grade", "Remark"];
 
-  const developmentSkills = studentReport.developments.flatMap(category => category.skills);
+  const developmentSkills = (studentReport.developments ?? []).flatMap(category => category.skills ?? []);
+  const ratingLegend = studentReport.ratingLegend ?? [];
   const developmentRows: DevelopmentResult[] = developmentSkills.map(skill => ({
     skill: skill.skillName ?? "Skill",
-    rating: studentReport.ratingLegend.find(entry => entry.value === skill.rating)?.label ?? "--",
+    rating: ratingLegend.find(entry => entry.value === skill.rating)?.label ?? "--",
   }));
-  const ratingScale = [...studentReport.ratingLegend]
+  const ratingScale = [...ratingLegend]
     .sort((a, b) => b.value - a.value)
     .map(entry => `${entry.value} – ${entry.label}`)
     .join(" | ");
@@ -230,31 +231,27 @@ export const StudentResult = ({
         )}
       </div>
 
-      <div className="flex flex-col gap-2 px-4 py-5">
-        <h3 className="text-bg-basic-red-accent text-sm font-semibold md:text-sm">DEVELOPMENT</h3>
-        {developmentSkills.length === 0 ? (
-          <div className="text-text-subtle border-border-default border px-2 py-2 text-xs font-medium md:text-sm">--</div>
-        ) : (
-          <>
-            <p className="text-text-subtle text-xs font-normal md:text-sm">Rating Scale: {ratingScale}</p>
-            <DataTable
-              columns={developmentColumns()}
-              data={developmentRows}
-              totalCount={developmentRows.length}
-              page={page}
-              setCurrentPage={setPage}
-              pageSize={developmentRows.length}
-              fullBorder
-              showPagination={false}
-              classNames={{
-                tableWrapper: "rounded-none",
-                tableHeadCell: "px-2",
-                tableBodyCell: "px-0",
-              }}
-            />
-          </>
-        )}
-      </div>
+      {developmentSkills.length > 0 && (
+        <div className="flex flex-col gap-2 px-4 py-5">
+          <h3 className="text-bg-basic-red-accent text-sm font-semibold md:text-sm">DEVELOPMENT</h3>
+          {ratingScale && <p className="text-text-subtle text-xs font-normal md:text-sm">Rating Scale: {ratingScale}</p>}
+          <DataTable
+            columns={developmentColumns()}
+            data={developmentRows}
+            totalCount={developmentRows.length}
+            page={page}
+            setCurrentPage={setPage}
+            pageSize={developmentRows.length}
+            fullBorder
+            showPagination={false}
+            classNames={{
+              tableWrapper: "rounded-none",
+              tableHeadCell: "px-2",
+              tableBodyCell: "px-0",
+            }}
+          />
+        </div>
+      )}
 
       <div className="text-text-default flex flex-col gap-4 px-4 pb-5 text-sm font-normal">
         <div className="">
