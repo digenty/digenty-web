@@ -69,9 +69,9 @@ export const CampaignDetail = ({ id, paymentReference }: CampaignDetailProps) =>
 
       <CampaignDetailStats campaign={campaign} />
 
-      <div className="flex flex-col gap-2">
-        <h2 className="text-text-default text-sm font-semibold">Message Content</h2>
-        <div className="border-border-default bg-bg-basic-blue-subtle rounded-md border p-4">
+      <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-3 rounded-2xl border p-5 md:p-6">
+        <h2 className="text-text-default text-lg font-semibold">Message</h2>
+        <div className="rounded-xl bg-[#F3F6FF] p-4">
           <p className="text-text-default text-sm leading-relaxed">{campaign.message}</p>
         </div>
       </div>

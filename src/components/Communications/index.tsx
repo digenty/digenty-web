@@ -40,16 +40,18 @@ export const Communications = () => {
 
       <OverviewCards />
 
-      <SearchAndFilter
-        search={search}
-        onSearchChange={handleSearchChange}
-        status={status}
-        onStatusChange={handleStatusChange}
-        channel={channel}
-        onChannelChange={handleChannelChange}
-      />
+      <div className="border-border-default bg-bg-default shadow-light space-y-4 rounded-2xl border p-4 md:p-5">
+        <SearchAndFilter
+          search={search}
+          onSearchChange={handleSearchChange}
+          status={status}
+          onStatusChange={handleStatusChange}
+          channel={channel}
+          onChannelChange={handleChannelChange}
+        />
 
-      <CampaignsTable search={debouncedSearch} status={status} channel={channel} termId={termId} page={page} onPageChange={setPage} />
+        <CampaignsTable search={debouncedSearch} status={status} channel={channel} termId={termId} page={page} onPageChange={setPage} />
+      </div>
     </div>
   );
 };

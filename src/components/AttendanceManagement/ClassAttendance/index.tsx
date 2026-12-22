@@ -1,6 +1,7 @@
 "use client";
 import { AttendanceSession, StudentAttendance, Term } from "@/api/types";
-import { BackButton } from "@/components/BackButton";
+import { PastelCard, PastelCards } from "@/components/PastelCard";
+import { Clock, UserCheck, Users, UserX } from "lucide-react";
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCreateAttendanceSheet, useGetAllAttendance, useGetArmAttendance } from "@/hooks/queryHooks/useAttendance";
@@ -170,16 +171,22 @@ export const ClassAttendance = () => {
         },
       ];
 
+  const primarySlot = slots[0];
+  const markFor = (studentId: number) => {
+    const record = primarySlot?.attendanceList.find(s => s.studentId === studentId);
+    return record ? record.isPresent : primarySlot?.students.find(s => s.studentId === studentId)?.isPresent;
+  };
+
   const roster = slots.find(slot => slot.students.length > 0)?.students ?? slots[0]?.students ?? [];
   const hasNoStudents = !isLoading && roster.length === 0;
+  const presentCount = roster.filter(s => markFor(s.studentId) === true).length;
+  const absentCount = roster.filter(s => markFor(s.studentId) === false).length;
+  const unmarkedCount = roster.length - presentCount - absentCount;
+  const sessionLabel = slots.length > 1 ? primarySlot.label : format(date, "EEE, d MMM");
 
   return (
     <ClassAttendanceWrapper armId={Number(armId)} isLoading={isLoading}>
       <div className="space-y-6">
-        <div className="px-4 pt-3 md:hidden">
-          <BackButton />
-        </div>
-
         <ClassAttendanceHeader
           classArmName={classArmName.split("-").join(" ")}
           slots={slots}
@@ -187,6 +194,15 @@ export const ClassAttendance = () => {
           setDate={setDate}
           activeTerm={currentTerm}
         />
+
+        {!isLoading && !hasNoStudents && (
+          <PastelCards className="px-4 md:px-8">
+            <PastelCard tone="pink" title="Students" icon={<Users />} value={roster.length} footer="In this class" />
+            <PastelCard tone="yellow" title="Present" icon={<UserCheck />} value={presentCount} footer={sessionLabel} />
+            <PastelCard tone="blue" title="Absent" icon={<UserX />} value={absentCount} footer={sessionLabel} />
+            <PastelCard tone="lilac" title="Not marked" icon={<Clock />} value={unmarkedCount} footer="Still to mark" />
+          </PastelCards>
+        )}
 
         <div className="px-4 pb-10 md:px-8">
           {isLoading && <Skeleton className="bg-bg-input-soft h-200 w-full" />}

@@ -69,7 +69,7 @@ export const CommentThreads = ({ reportId }: { reportId: number }) => {
             <Button
               variant="outline"
               onClick={() => setReplyAllOpen(!replyAllOpen)}
-              className="border-border-darker text-text-default bg-bg-card h-8 shrink-0 rounded-md"
+              className="border-border-darker text-text-default bg-bg-card h-10 shrink-0 rounded-xl px-4"
             >
               Reply to all
             </Button>
@@ -92,14 +92,14 @@ export const CommentThreads = ({ reportId }: { reportId: number }) => {
             <Button
               onClick={submitReplyAll}
               disabled={replyingAll || !replyAllText.trim()}
-              className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8 rounded-md"
+              className="h-10 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!"
             >
               {replyingAll ? "Sending…" : "Send to all"}
             </Button>
             <Button
               variant="outline"
               onClick={() => setReplyAllOpen(false)}
-              className="border-border-darker text-text-default bg-bg-card h-8 rounded-md"
+              className="border-border-darker text-text-default bg-bg-card h-10 rounded-xl px-4"
             >
               Cancel
             </Button>
@@ -110,7 +110,7 @@ export const CommentThreads = ({ reportId }: { reportId: number }) => {
       {isPending ? (
         <div className="border-border-default flex flex-col gap-3 border-t p-4">
           {Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} className="bg-bg-input-soft h-16 w-full rounded-md" />
+            <Skeleton key={index} className="bg-bg-input-soft h-16 w-full rounded-2xl" />
           ))}
         </div>
       ) : isError ? (
@@ -160,7 +160,7 @@ export const CommentThreads = ({ reportId }: { reportId: number }) => {
                         setReplyingTo(replyingTo === comment.id ? null : comment.id);
                         setReplyText("");
                       }}
-                      className="border-border-darker text-text-default bg-bg-card h-8 rounded-md"
+                      className="border-border-darker text-text-default bg-bg-card h-10 rounded-xl px-4"
                     >
                       Reply
                     </Button>
@@ -186,14 +186,14 @@ export const CommentThreads = ({ reportId }: { reportId: number }) => {
                   <Button
                     onClick={() => submitReply(comment.id)}
                     disabled={replying || !replyText.trim()}
-                    className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8 rounded-md"
+                    className="h-10 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!"
                   >
                     {replying ? "Sending…" : "Send reply"}
                   </Button>
                   <Button
                     variant="outline"
                     onClick={() => setReplyingTo(null)}
-                    className="border-border-darker text-text-default bg-bg-card h-8 rounded-md"
+                    className="border-border-darker text-text-default bg-bg-card h-10 rounded-xl px-4"
                   >
                     Cancel
                   </Button>

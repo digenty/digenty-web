@@ -34,8 +34,8 @@ export const OrderSummary = ({
   const totalCost = useReferral ? Math.max(0, subtotal - referralBalance) : subtotal;
 
   return (
-    <div className="bg-bg-default border-border-default flex h-fit flex-col gap-6 rounded-xl border p-4 sm:p-6">
-      <h3 className="text-text-default text-sm font-semibold tracking-wide uppercase">Order Summary</h3>
+    <div className="border-border-default bg-bg-default shadow-light flex h-fit flex-col gap-6 rounded-2xl border p-4 md:p-6">
+      <h3 className="text-text-default text-lg font-semibold">Order summary</h3>
 
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between text-sm">
@@ -73,12 +73,12 @@ export const OrderSummary = ({
           </div>
           <Toggle withBorder={false} checked={useReferral} onChange={e => onToggleReferral(e.target.checked)} />
         </div>
-        <div className="bg-bg-badge-green text-bg-basic-green-strong rounded-md px-3 py-2 text-sm font-medium">
+        <div className="rounded-xl bg-[#E3F6EA] px-3 py-2.5 text-sm font-medium text-[#1B7A4B]">
           Referral Balance (₦{referralBalance.toLocaleString()})
         </div>
       </div>
 
-      <div className="bg-bg-subtle flex gap-3 rounded-md p-3">
+      <div className="flex gap-3 rounded-xl bg-[#F6F8FC] p-3 dark:bg-white/5">
         <Alert fill="var(--color-icon-default-subtle)" className="mt-0.5 h-4 w-4 shrink-0" />
         <p className="text-text-subtle text-xs leading-relaxed">
           You&apos;ll be redirected to a secure payment gateway to complete this transaction. Your subscription begins once payment is confirmed.
@@ -88,7 +88,7 @@ export const OrderSummary = ({
       <Button
         onClick={onPay}
         disabled={disabled || isPending}
-        className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-10 w-full rounded-md text-sm font-medium"
+        className="h-11 h-12 w-full rounded-xl bg-[#FFB8E8]! px-5 text-sm font-medium whitespace-nowrap text-[#1c1b29]! hover:bg-[#ffa6e2]!"
       >
         <BankCard fill="var(--color-icon-white-default)" className="h-4 w-4" />
         {isPending ? "Processing..." : `Pay ₦${totalCost.toLocaleString()}`}

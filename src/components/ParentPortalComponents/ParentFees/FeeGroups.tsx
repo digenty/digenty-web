@@ -131,6 +131,7 @@ export const FeeGroups = ({
   selectedIds,
   onToggle,
   onSelectGroup,
+  onFilterChange,
 }: {
   fees: GroupedFee[];
   pendingById: Map<number, PendingFeeItem>;
@@ -138,6 +139,8 @@ export const FeeGroups = ({
   selectedIds: Set<number>;
   onToggle: (id: number) => void;
   onSelectGroup: (ids: number[], select: boolean) => void;
+  /** Tells the parent which filter pill is active, so it can e.g. disable paying while only fully paid fees are shown. */
+  onFilterChange?: (filter: FeeGroupKey | "ALL") => void;
 }) => {
   const [filter, setFilter] = useState<FeeGroupKey | "ALL">("ALL");
   const [paidOpen, setPaidOpen] = useState(false);
@@ -162,7 +165,10 @@ export const FeeGroups = ({
             role="tab"
             aria-selected={filter === pill.key}
             disabled={pill.count === 0 && pill.key !== "ALL"}
-            onClick={() => setFilter(pill.key)}
+            onClick={() => {
+              setFilter(pill.key);
+              onFilterChange?.(pill.key);
+            }}
             className={cn(
               "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40",
               filter === pill.key

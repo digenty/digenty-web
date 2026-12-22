@@ -1,11 +1,11 @@
 "use client";
-import { ArrowOpenRight, ListCheck, NumStudentIcon, TimeFill } from "@digenty/icons";
-import { formatRelativeDate } from "@/lib/utils";
+import { ArrowOpenRight, NumStudentIcon, TimeFill } from "@digenty/icons";
+import { cn, formatRelativeDate } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 
-import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import { useCreateAttendanceSheet } from "@/hooks/queryHooks/useAttendance";
+import { useCreateAttendanceSheet, useGetTermSheet } from "@/hooks/queryHooks/useAttendance";
+import { StudentTermAttendance } from "@/api/types";
 import { useGetAttendanceSettingsByLevel } from "@/hooks/queryHooks/useAttendanceSettings";
 import { toast } from "../Toast";
 import { Spinner } from "../ui/spinner";
@@ -23,6 +23,32 @@ interface CardProps {
   armId: number;
   levelId?: number;
 }
+
+/** Counts how many students were present / absent on the latest day of the term sheet that has any attendance marked. */
+const getLatestDayCounts = (students?: StudentTermAttendance[]) => {
+  if (!students?.length) return undefined;
+
+  const marksByDate = new Map<string, (boolean | null)[][]>();
+  students.forEach(student =>
+    student.weeks.forEach(week =>
+      week.days.forEach(day => {
+        const marks = day.sessions.map(session => session.isPresent);
+        if (marks.every(mark => mark === null)) return;
+        const list = marksByDate.get(day.date) ?? [];
+        list.push(marks);
+        marksByDate.set(day.date, list);
+      }),
+    ),
+  );
+
+  const latest = [...marksByDate.keys()].sort().pop();
+  if (!latest) return undefined;
+
+  const marks = marksByDate.get(latest) ?? [];
+  const present = marks.filter(day => day.some(mark => mark === true)).length;
+  const absent = marks.filter(day => !day.some(mark => mark === true) && day.some(mark => mark === false)).length;
+  return { present, absent };
+};
 
 export function Card({ classname, totalStudents, teacherName, lastUpdate, attendancePercentage, viewLabel = "Open", armId, levelId }: CardProps) {
   const router = useRouter();
@@ -76,49 +102,72 @@ export function Card({ classname, totalStudents, teacherName, lastUpdate, attend
         ? "var(--color-bg-basic-orange-strong)"
         : "var(--color-text-muted)";
 
+  const taken = Boolean(lastUpdate);
+  // Present / absent come from the term sheet: the most recent day that has any mark, counted per student.
+  const { data: termSheet } = useGetTermSheet(armId, undefined, taken);
+  const dayCounts = getLatestDayCounts(termSheet?.data);
+  const present = dayCounts?.present;
+  const absent = dayCounts?.absent;
+
   return (
-    <li className="bg-bg-subtle border-border-default flex flex-col gap-4 rounded-md border p-4 md:p-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-text-default text-xs font-medium">{classname}</p>
-          <p className="text-text-muted pt-2 text-xs font-normal">{teacherName}</p>
+    <li
+      className={cn(
+        "bg-bg-default shadow-light flex flex-col gap-4 rounded-2xl border p-4 md:p-5",
+        taken ? "border-border-default" : "border-[#FFB8E8] ring-1 ring-[#FFB8E8]",
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-text-default truncate text-lg font-semibold">{classname}</p>
+          <p className="text-text-muted mt-1 truncate text-sm">{teacherName || "No class teacher assigned"}</p>
         </div>
-        <Badge className="border-border-default bg-bg-badge-default text-text-muted flex items-center gap-1 rounded-md text-xs font-normal">
-          <NumStudentIcon fill="var(--color-icon-default-muted)" /> {totalStudents} Student{totalStudents !== "1" && "s"}
-        </Badge>
+        <span className="bg-bg-state-soft text-text-muted flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs">
+          <NumStudentIcon fill="var(--color-icon-default-muted)" /> {totalStudents} student{totalStudents !== "1" && "s"}
+        </span>
       </div>
 
-      <div className="flex flex-col gap-4">
-        <p className={`${updateStyles} border-border-default flex w-fit items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium`}>
-          <TimeFill fill={updateIconColor} /> {relativeUpdate ? `Last Updated ${relativeUpdate}` : "No Attendance Record"}
+      <div className="flex items-center justify-between gap-2">
+        <p className={`${updateStyles} flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium`}>
+          <TimeFill fill={updateIconColor} /> {relativeUpdate ? `Last updated ${relativeUpdate}` : "Not taken yet"}
         </p>
+        {taken && <span className="text-text-default text-2xl font-semibold">{attendancePercentage.toFixed(0)}%</span>}
+      </div>
 
-        {lastUpdate && (
-          <div className="text-bg-basic-cyan-strong flex items-center gap-1 p-1 text-xs font-medium">
-            <div className="bg-bg-basic-cyan-accent flex size-2 items-center justify-center rounded-full p-1" /> {attendancePercentage.toFixed(0)}%
-            Attendance
-          </div>
-        )}
+      <div className="bg-bg-state-soft h-2 w-full overflow-hidden rounded-full">
+        {taken && <div className="h-full rounded-full bg-[#FCD366]" style={{ width: `${Math.min(100, attendancePercentage)}%` }} />}
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <div className="rounded-xl bg-[#FFF3C9] px-3 py-2 text-[#1c1b29]">
+          <p className="text-xs">Present</p>
+          <p className="text-lg font-semibold">{present ?? "—"}</p>
+        </div>
+        <div className="rounded-xl bg-[#FDE4E4] px-3 py-2 text-[#1c1b29]">
+          <p className="text-xs">Absent</p>
+          <p className="text-lg font-semibold">{absent ?? "—"}</p>
+        </div>
       </div>
 
       <div className="flex items-center gap-2">
         <PermissionCheck permissionUtility={canManageAttendance}>
           <Button
             onClick={createSheet}
-            className="border-border-darker bg-bg-state-secondary text-text-default flex h-7 flex-1 items-center justify-center gap-2 rounded-md border p-2"
+            className={cn(
+              "flex h-10 flex-1 items-center justify-center gap-2 rounded-xl p-2",
+              taken ? "border-border-darker bg-bg-state-secondary text-text-default border" : "bg-[#FFB8E8] text-[#1c1b29] hover:bg-[#ffa6e2]!",
+            )}
           >
             {isPending && <Spinner />}
-            <span className="text-sm font-medium">{viewLabel}</span>
-            <ArrowOpenRight fill="var(--color-icon-default-muted)" className="size-3" />
+            <span className="text-sm font-medium">{taken ? viewLabel : "Take attendance"}</span>
+            <ArrowOpenRight fill={taken ? "var(--color-icon-default-muted)" : "#1c1b29"} className="size-3" />
           </Button>
         </PermissionCheck>
 
         <Button
           onClick={viewTermSheet}
-          className="border-border-darker bg-bg-state-secondary text-text-default flex h-7 flex-1 items-center justify-center gap-2 rounded-md border p-2"
+          className="border-border-darker bg-bg-state-secondary text-text-default flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border p-2"
         >
-          <span className="text-sm font-medium">View</span>
-          <ListCheck fill="var(--color-icon-default-muted)" className="size-3" />
+          <span className="text-sm font-medium">View report</span>
         </Button>
       </div>
     </li>

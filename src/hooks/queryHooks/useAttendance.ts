@@ -40,11 +40,11 @@ export const useGetArmAttendance = ({
   });
 };
 
-export const useGetTermSheet = (armId?: number, termId?: number) => {
+export const useGetTermSheet = (armId?: number, termId?: number, enabled = true) => {
   return useQuery({
     queryKey: [attendanceKeys.getTermSheet, armId, termId],
     queryFn: () => getTermSheet(armId, termId),
-    enabled: !!armId,
+    enabled: !!armId && enabled,
   });
 };
 

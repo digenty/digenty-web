@@ -4,7 +4,6 @@ import { Calendar } from "@digenty/icons";
 import { Term } from "@/api/types";
 
 import { MobileDrawer } from "@/components/MobileDrawer";
-import { Toggle } from "@/components/Toggle";
 import { Button } from "@/components/ui/button";
 import { DrawerClose, DrawerFooter } from "@/components/ui/drawer";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
@@ -13,6 +12,8 @@ import { useGetTerms } from "@/hooks/queryHooks/useTerm";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
 import Image from "next/image";
 import Link from "next/link";
+import { useParams } from "next/navigation";
+import { PageTrail } from "@/components/PageTrail";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canManageClassesAndSubjects } from "@/lib/permissions/classes-and-subjects";
 import { useEffect, useState } from "react";
@@ -26,9 +27,9 @@ interface AllClassesHeaderProps {
 }
 
 export const AllClassesHeader = ({ termSelected, setTermSelected, activeSession, setActiveSession }: AllClassesHeaderProps) => {
-  const [draft, setDraft] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const user = useLoggedInUser();
+  const branchId = useParams<{ branchId?: string }>()?.branchId;
 
   const { data: terms, isPending: loadingTerms } = useGetTerms(user.schoolId);
 
@@ -42,20 +43,33 @@ export const AllClassesHeader = ({ termSelected, setTermSelected, activeSession,
   }, [setActiveSession, setTermSelected, terms]);
 
   return (
-    <div className="border-border-default border-b">
-      <div className="flex w-full items-center justify-between px-4 py-2.5 md:px-8">
-        <h2 className="text-text-default text-lg font-semibold md:text-xl">All Classes</h2>
+    <div>
+      <div className="flex w-full items-center justify-between gap-3 px-4 pt-6 md:px-8">
+        <div className="min-w-0">
+          <PageTrail
+            items={
+              branchId
+                ? [
+                    { label: "Classes & Subjects", href: "/staff/classes-and-subjects" },
+                    { label: "All Branches", href: "/staff/classes-and-subjects/all-branches" },
+                    { label: "All Classes" },
+                  ]
+                : [{ label: "Classes & Subjects", href: "/staff/classes-and-subjects" }, { label: "All Classes" }]
+            }
+            className="mb-1"
+          />
+          <h2 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">All Classes</h2>
+        </div>
 
         <div className="flex items-center gap-2">
           <PermissionCheck permissionUtility={canManageClassesAndSubjects}>
             <Link
               href="/staff/classes-and-subjects/teacher-workload"
-              className="border-border-darker text-text-default hidden h-8 items-center rounded-md border px-3 text-sm font-medium md:flex"
+              className="border-border-darker text-text-default bg-bg-state-secondary flex h-9 items-center rounded-xl border px-3 text-xs font-medium whitespace-nowrap md:h-10 md:px-4 md:text-sm"
             >
               Teacher workload
             </Link>
           </PermissionCheck>
-          <Toggle label={draft ? "Live" : "Not Live"} checked={draft} onChange={e => setDraft(e.target.checked)} />
 
           <div className="hidden gap-1 align-middle md:flex">
             {!terms || loadingTerms ? (

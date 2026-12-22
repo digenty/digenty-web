@@ -27,7 +27,11 @@ export const ReportSummary = ({ report, onViewFullReport }: Props) => {
           </p>
         </div>
         {onViewFullReport && (
-          <Button variant="outline" onClick={onViewFullReport} className="border-border-darker text-text-default bg-bg-card h-8 shrink-0 rounded-md">
+          <Button
+            variant="outline"
+            onClick={onViewFullReport}
+            className="border-border-darker text-text-default bg-bg-card h-10 shrink-0 rounded-xl px-4"
+          >
             View full report
           </Button>
         )}

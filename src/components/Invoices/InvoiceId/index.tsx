@@ -40,10 +40,16 @@ export const InvoiceDetail = () => {
     <div>
       {/* Desktop */}
       <div className="hidden flex-col px-4 py-4 md:flex md:px-8">
-        <InvoiceIdHeader invoiceNumber={invoice?.invoiceNumber} invoiceId={invoice?.id} urlInvoiceId={invoiceId} loading={loading} />
-        <div className="mt-4.5 space-y-8">
+        <InvoiceIdHeader
+          invoiceNumber={invoice?.invoiceNumber}
+          invoiceId={invoice?.id}
+          urlInvoiceId={invoiceId}
+          loading={loading}
+          status={invoice?.status}
+        />
+        <div className="mt-5 space-y-5">
           <InvoiceView invoice={invoice} loading={loading} />
-          <div className="flex w-full flex-col gap-6 lg:flex-row lg:gap-4">
+          <div className="flex w-full flex-col gap-5 lg:flex-row lg:items-start">
             <InvoiceIdBreakDownTable items={invoice?.items ?? []} loading={loading} />
             <InvoicePaymentSummary
               invoiceId={invoice?.id}
@@ -69,7 +75,13 @@ export const InvoiceDetail = () => {
               label: "Overview",
               content: (
                 <div className="flex flex-col gap-6 md:gap-8">
-                  <InvoiceIdHeader invoiceNumber={invoice?.invoiceNumber} invoiceId={invoice?.id} urlInvoiceId={invoiceId} loading={loading} />
+                  <InvoiceIdHeader
+                    invoiceNumber={invoice?.invoiceNumber}
+                    invoiceId={invoice?.id}
+                    urlInvoiceId={invoiceId}
+                    loading={loading}
+                    status={invoice?.status}
+                  />
                   <InvoiceView invoice={invoice} loading={loading} />
                   <InvoicePaymentSummary
                     invoiceId={invoice?.id}

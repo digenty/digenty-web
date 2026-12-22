@@ -116,9 +116,9 @@ export const EditInvoice = () => {
         <div className="md:hidden">
           <BackButton />
         </div>
-        <Skeleton className="bg-bg-input-soft h-10 w-full" />
-        <Skeleton className="bg-bg-input-soft h-40 w-full" />
-        <Skeleton className="bg-bg-input-soft h-64 w-full" />
+        <Skeleton className="bg-bg-input-soft h-10 w-full rounded-xl" />
+        <Skeleton className="bg-bg-input-soft h-40 w-full rounded-2xl" />
+        <Skeleton className="bg-bg-input-soft h-64 w-full rounded-2xl" />
       </div>
     );
   }
@@ -133,7 +133,7 @@ export const EditInvoice = () => {
       />
 
       {/* Desktop */}
-      <div className="border-border-default mx-4 hidden h-fit flex-col gap-6 rounded-md border p-6 md:mx-8 md:flex">
+      <div className="border-border-default bg-bg-default shadow-light mx-4 hidden h-fit flex-col gap-6 rounded-2xl border p-6 md:mx-8 md:flex">
         <EditInvoiceDetail formik={formik} />
         <EditInvoiceItem formik={formik} />
         <EditStatus formik={formik} />
@@ -176,7 +176,7 @@ export const EditInvoice = () => {
           <Button
             onClick={() => formik.handleSubmit()}
             disabled={isPending}
-            className="text-text-white-default bg-bg-state-primary! h-8! border-none px-2.5! py-1.5 text-sm"
+            className="h-10! rounded-xl border-none bg-[#FFB8E8]! px-4! text-sm text-[#1c1b29]"
           >
             Save Changes
           </Button>

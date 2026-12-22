@@ -102,7 +102,7 @@ export const AdmissionNumberSetup = ({
 
   return (
     <section className="">
-      <div className="mx-auto flex items-center justify-center pb-20 md:w-151">
+      <div className="flex w-full items-center justify-center">
         <div className="flex w-full flex-col gap-6">
           <div className="flex flex-col gap-2">
             <Label className="text-text-default text-sm font-medium">Admission Number Prefix</Label>
@@ -111,7 +111,7 @@ export const AdmissionNumberSetup = ({
               value={formik.values.prefix}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
-              className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
+              className="bg-bg-default! border-border-default text-text-default rounded-xl border text-sm"
               placeholder="Input prefix"
             />
             {formik.touched.prefix && formik.errors.prefix && <p className="text-text-destructive text-xs">{formik.errors.prefix}</p>}
@@ -125,7 +125,7 @@ export const AdmissionNumberSetup = ({
               value={formik.values.numberFormat}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
-              className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
+              className="bg-bg-default! border-border-default text-text-default rounded-xl border text-sm"
               placeholder="e.g. 2026"
             />
             {formik.touched.numberFormat && formik.errors.numberFormat && (
@@ -142,7 +142,7 @@ export const AdmissionNumberSetup = ({
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               type="number"
-              className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
+              className="bg-bg-default! border-border-default text-text-default rounded-xl border text-sm"
               placeholder="Input first Number"
             />
             {formik.touched.startingNumber && formik.errors.startingNumber && (
@@ -154,12 +154,12 @@ export const AdmissionNumberSetup = ({
           <div className="flex flex-col gap-2">
             <Label className="text-text-default text-sm font-medium">Padding</Label>
             <Select value={formik.values.padding} onValueChange={val => formik.setFieldValue("padding", val)}>
-              <SelectTrigger className="bg-bg-input-soft! h-9! w-full rounded-md border-none">
+              <SelectTrigger className="bg-bg-default! border-border-default h-11! w-full rounded-xl border">
                 <SelectValue placeholder="Select padding">
                   <span className="text-text-default text-sm">{formik.values.padding ? `${formik.values.padding} Digits` : "Select padding"}</span>
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent className="bg-bg-card border-border-default">
+              <SelectContent className="bg-bg-default shadow-light border-border-default">
                 {DIGITS.map(dgt => (
                   <SelectItem key={dgt} value={String(dgt)} className="text-text-default text-sm font-medium">
                     {dgt} Digits
@@ -177,7 +177,7 @@ export const AdmissionNumberSetup = ({
               value={formik.values.separator}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
-              className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm"
+              className="bg-bg-default! border-border-default text-text-default rounded-xl border text-sm"
               placeholder="e.g. - or /"
             />
             {formik.touched.separator && formik.errors.separator && <p className="text-text-destructive text-xs">{formik.errors.separator}</p>}
@@ -187,14 +187,14 @@ export const AdmissionNumberSetup = ({
           <div className="flex flex-col gap-2">
             <Label className="text-text-default text-sm font-medium">Include Class of Entry</Label>
             <Select value={formik.values.includeClassOfEntry} onValueChange={val => formik.setFieldValue("includeClassOfEntry", val)}>
-              <SelectTrigger className="bg-bg-input-soft! h-9! w-full rounded-md border-none">
+              <SelectTrigger className="bg-bg-default! border-border-default h-11! w-full rounded-xl border">
                 <SelectValue placeholder="Select option">
                   <span className="text-text-default text-sm">
                     {formik.values.includeClassOfEntry ? (formik.values.includeClassOfEntry === "true" ? "Yes" : "No") : "Select option"}
                   </span>
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent className="bg-bg-card border-border-default">
+              <SelectContent className="bg-bg-default shadow-light border-border-default">
                 <SelectItem value="true" className="text-text-default text-sm font-medium">
                   Yes
                 </SelectItem>
@@ -209,7 +209,7 @@ export const AdmissionNumberSetup = ({
             <div className="text-text-muted text-xs">Whether the student&apos;s class of entry appears in the admission number</div>
           </div>
 
-          <div className="border-border-default bg-bg-basic-blue-subtle flex w-full items-center gap-2 rounded-md border px-3 py-2.5">
+          <div className="flex w-full items-center gap-2 rounded-xl bg-[#E4ECFF] px-3 py-2.5 dark:bg-[#1c2740]">
             <div className="bg-bg-basic-blue-accent border-border-default h-6 w-1 border-2" />
             <div className="text-text-subtle text-sm uppercase">Next Admission Number: {preview}</div>
           </div>

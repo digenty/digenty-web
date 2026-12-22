@@ -8,7 +8,7 @@ import { ClassFeeTypes } from "./classTypes";
 import { DataTable } from "@/components/DataTable";
 import { columnsClassFees } from "./ClassColumns";
 import { useRouter } from "next/navigation";
-import { StatCard } from "@/components/StatCard";
+import { PastelCard } from "@/components/PastelCard";
 
 import { FeesHeader } from "../FeesHeader";
 import { Button } from "@/components/ui/button";
@@ -184,28 +184,26 @@ const ClassFeesView = ({ saved }: { saved?: SavedView }) => {
             return (
               <div key={group.branchId} className="mb-10 flex flex-col gap-4">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-text-default text-base font-semibold md:text-lg">{group.branchName}</h2>
+                  <h2 className="text-text-default text-lg font-semibold md:text-xl">{group.branchName}</h2>
                   <span className="bg-bg-state-soft text-text-muted flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-medium">
                     {group.classes.length}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:max-w-3xl">
-                  <StatCard
+                  <PastelCard
+                    tone="pink"
                     title="Total Class Variations"
                     icon={<GraduationCapFill fill="var(--color-icon-default)" className="size-3.5" />}
-                    iconClassName="bg-bg-basic-sky-subtle border-bg-basic-sky-accent"
-                    isEmpty={!group.totalClassVariations}
                     value={group.totalClassVariations.toLocaleString()}
                   />
-                  <StatCard
+                  <PastelCard
+                    tone="yellow"
                     title="Total Fees"
                     icon={<FileList3Fill fill="var(--color-icon-default)" className="size-3.5" />}
-                    iconClassName="bg-bg-basic-teal-subtle border-bg-basic-teal-accent"
-                    isEmpty={!group.totalFees}
                     value={`₦${group.totalFees.toLocaleString()}`}
                   />
                 </div>
-                <div className="hidden md:block">
+                <div className="border-border-default bg-bg-default shadow-light hidden rounded-2xl border p-3 md:block md:p-4">
                   <DataTable
                     columns={columnsClassFees}
                     data={rows}
@@ -220,9 +218,8 @@ const ClassFeesView = ({ saved }: { saved?: SavedView }) => {
                     setRowSelection={setRowSelection}
                     onSelectRows={setSelectedRows}
                     showPagination={false}
-                    classNames={{
-                      tableRow: "cursor-pointer",
-                    }}
+                    headerBg
+                    classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3", tableRow: "cursor-pointer" }}
                   />
                 </div>
 

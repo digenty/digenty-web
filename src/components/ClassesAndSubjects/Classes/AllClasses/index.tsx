@@ -1,10 +1,10 @@
 "use client";
 
-import { AlertFill, GraduationCapFill } from "@digenty/icons";
 import { BranchArmReport, BranchWithClassLevels, ClassLevel, Term } from "@/api/types";
+import { CircleCheck, Clock, GraduationCap } from "lucide-react";
 
 import { BackButton } from "@/components/BackButton";
-import { OverviewCard } from "@/components/OverviewCard";
+import { PastelCard, PastelCards } from "@/components/PastelCard";
 import { useGetBranchDetails, useGetBranches } from "@/hooks/queryHooks/useBranch";
 import useDebounce from "@/hooks/useDebounce";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
@@ -175,36 +175,33 @@ const AllClassesMainView = ({ saved, storageKey }: { saved?: SavedView; storageK
         </>
       )}
 
-      <div className="mt-4 grid w-full grid-cols-2 gap-3 px-4 md:px-8 lg:grid-cols-3">
-        <OverviewCard
+      <PastelCards className="mt-4 px-4 md:px-8 lg:grid-cols-3">
+        <PastelCard
+          tone="pink"
           title="Total Classes"
-          Icon={() => (
-            <div className="bg-bg-basic-teal-subtle border-bg-basic-teal-accent flex w-6 items-center justify-center rounded-xs border p-1">
-              <GraduationCapFill fill="var(--color-icon-default)" />
-            </div>
-          )}
+          icon={<GraduationCap />}
           value={branchDetail?.totalArms ?? 0}
+          loading={isFetchingBranch}
+          footer="In this branch"
         />
-        <OverviewCard
+        <PastelCard
+          tone="yellow"
           title="Pending Submission"
-          Icon={() => (
-            <div className="bg-bg-basic-yellow-subtle border-bg-basic-yellow-accent flex w-6 items-center justify-center rounded-xs border p-1">
-              <AlertFill fill="var(--color-icon-default)" />
-            </div>
-          )}
+          icon={<Clock />}
           value={branchDetail?.totalPendingSubmissions ?? 0}
+          loading={isFetchingBranch}
+          footer="Reports outstanding"
         />
-        <OverviewCard
+        <PastelCard
+          tone="blue"
           className="col-span-2 lg:col-auto"
           title="Completed Submission"
-          Icon={() => (
-            <div className="bg-bg-basic-teal-subtle border-bg-basic-teal-accent flex w-6 items-center justify-center rounded-xs border p-1">
-              <GraduationCapFill fill="var(--color-icon-default)" />
-            </div>
-          )}
+          icon={<CircleCheck />}
           value={branchDetail?.totalCompletedSubmissions ?? 0}
+          loading={isFetchingBranch}
+          footer="Reports submitted"
         />
-      </div>
+      </PastelCards>
 
       <AllClassesMainTable
         data={tableData}

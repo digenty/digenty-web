@@ -33,7 +33,8 @@ export const FeesIndex = () => {
   return (
     <div className="mx-auto flex w-full max-w-350 flex-col gap-6 px-4 py-6 md:gap-8 md:px-8">
       <div className="space-y-1">
-        <h1 className="text-text-default text-xl font-semibold tracking-tight md:text-2xl">Fees</h1>
+        <p className="text-text-muted text-xs">Finance / Fees</p>
+        <h1 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">Fees</h1>
         <p className="text-text-muted text-xs md:text-sm">Set up what each class pays, and group fee items together.</p>
       </div>
 

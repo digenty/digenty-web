@@ -19,9 +19,23 @@ const api = axios.create({
  * - Refuse to send when another tab has swapped the shared session cookie for a different person's:
  *   this tab still shows the original person, so the request would run as someone it doesn't look like.
  */
+// Next runs client-side server actions one at a time, so a page firing ~12 requests used to queue 12 token reads.
+// Concurrent requests now share one in-flight read. It is dropped as soon as it settles (no TTL), so a login,
+// logout or token refresh is always seen by the next request.
+let inflightToken: ReturnType<typeof getSessionToken> | null = null;
+
+const readSessionToken = () => {
+  if (!inflightToken) {
+    inflightToken = getSessionToken().finally(() => {
+      inflightToken = null;
+    });
+  }
+  return inflightToken;
+};
+
 api.interceptors.request.use(
   async config => {
-    const { token, userType } = await getSessionToken();
+    const { token, userType } = await readSessionToken();
 
     if (observeSession(decodeJWT(token), userType) === "changed") {
       throw sessionChangedError();

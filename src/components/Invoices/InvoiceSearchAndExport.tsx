@@ -73,7 +73,7 @@ export const InvoiceSearchAndExport = ({
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-0">
         <div className="flex items-center gap-1">
           <SearchInput
-            className="border-border-default rounded-md border text-sm"
+            className="border-border-default bg-bg-default! h-10 rounded-xl border text-sm"
             value={searchQuery}
             onChange={evt => setSearchQuery(evt.target.value)}
           />
@@ -81,7 +81,7 @@ export const InvoiceSearchAndExport = ({
           <DropdownMenu open={openFilter} onOpenChange={setOpenFilter}>
             <DropdownMenuTrigger asChild>
               <Badge
-                className={`border-border-darker bg-bg-state-secondary text-text-muted hidden h-8 cursor-pointer items-center rounded-full border border-dashed md:flex ${statusFilter ? "bg-bg-state-primary/10 text-text-default border-solid" : ""}`}
+                className={`border-border-darker bg-bg-state-secondary text-text-muted hidden h-10 cursor-pointer items-center rounded-full border border-dashed px-3 md:flex ${statusFilter ? "bg-bg-state-primary/10 text-text-default border-solid" : ""}`}
               >
                 <Filter className="mr-1 size-4" fill="var(--color-icon-default-muted)" />
                 {activeLabel ?? "Status"}
@@ -114,7 +114,7 @@ export const InvoiceSearchAndExport = ({
           <PermissionCheck permissionUtility={canManageInvoices}>
             <Button
               onClick={() => setOpenExport(true)}
-              className="border-border-darker text-text-default hidden h-8 items-center rounded-md border px-2.5 text-sm font-medium md:flex"
+              className="border-border-default bg-bg-default text-text-default hidden h-10 items-center rounded-xl border px-4 text-sm font-medium md:flex"
             >
               <ShareBox fill="var(--color-icon-default-muted)" /> Export
             </Button>
@@ -125,9 +125,9 @@ export const InvoiceSearchAndExport = ({
               <PermissionCheck permissionUtility={canManageInvoices}>
                 <Button
                   onClick={() => router.push("/staff/invoices/new-invoice")}
-                  className="bg-bg-state-primary hover:bg-bg-state-primary/90! text-text-white-default flex h-8 w-31 items-center gap-1 rounded-md"
+                  className="flex h-10 items-center gap-1 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!"
                 >
-                  <Plus className="text-texticon-white-default size-4" />
+                  <Plus fill="#1c1b29" className="size-4" />
                   Add Invoice
                 </Button>
               </PermissionCheck>

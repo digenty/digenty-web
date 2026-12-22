@@ -1,17 +1,16 @@
 "use client";
 
 import { UpgradeOrSubscribeForm } from "@/components/AllSettings/SubscriptionsSettings/UpgradeOrSubscribeForm";
-import { SubscriptionBackLink } from "@/components/AllSettings/SubscriptionsSettings/SubscriptionBackLink";
+import { SubscriptionPage } from "@/components/AllSettings/SubscriptionsSettings/SubscriptionPage";
 import { ManageAccessGate } from "@/components/ModulePermissionsWrapper/ManageAccessGate";
 import { canManageSettings } from "@/lib/permissions/settings";
 
 const UpgradePage = () => {
   return (
     <ManageAccessGate permissionUtility={canManageSettings} redirectTo="/staff/settings/subscription">
-      <div className="flex flex-col gap-6 p-4 md:p-8">
-        <SubscriptionBackLink href="/staff/settings/subscription" />
+      <SubscriptionPage title="Change plan" subtitle="Pick a different plan or billing cycle." backHref="/staff/settings/subscription">
         <UpgradeOrSubscribeForm isUpgrade />
-      </div>
+      </SubscriptionPage>
     </ManageAccessGate>
   );
 };

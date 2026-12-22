@@ -10,15 +10,31 @@ import { cn } from "@/lib/utils";
 import { FormikProps } from "formik";
 import { Wand2 } from "lucide-react";
 import { StudentInputValues } from "../types";
-import { getApiErrorReason } from "@/lib/apiError";
+import { getApiErrorCode, getApiErrorReason } from "@/lib/apiError";
+import { ADMISSION_NUMBER_SETTINGS_PATH, createdAgo, StudentMatch, studentFullName, studentPath, wasCreatedRecently } from "@/lib/studentDuplicates";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+// A 409 DUPLICATE_ADMISSION_NUMBER, kept with the number it was about so it disappears as soon as the user edits the field.
+export interface AdmissionNumberClash {
+  admissionNumber: string;
+  message: string;
+  existingStudent?: StudentMatch;
+}
+
+const values_admission = (formik: FormikProps<StudentInputValues>) => formik.values.admissionNumber.trim();
 
 export const AdmissionNumberField = ({
   formik,
   onGenerated,
+  clash,
 }: {
   formik: FormikProps<StudentInputValues>;
   onGenerated?: (number: string) => void;
+  clash?: AdmissionNumberClash | null;
 }) => {
+  const activeClash = clash && clash.admissionNumber === values_admission(formik) ? clash : null;
+  const router = useRouter();
   const { handleBlur, handleChange, errors, touched, values, setFieldValue } = formik;
   const { mutateAsync: generateMutation, isPending: isGenerating } = useGenerateAdmissionNumber();
   const { data: admissionResponse } = useGetAdmissionNumberDetails();
@@ -62,6 +78,10 @@ export const AdmissionNumberField = ({
           title: "Could not generate admission number",
           description: getApiErrorReason(error),
           type: "error",
+          // The next 1,000 numbers are all taken: the fix is to raise the starting number in the settings.
+          ...(getApiErrorCode(error) === "INVALID_REQUEST" && /admission numbers are all in use/i.test(getApiErrorReason(error) ?? "")
+            ? { button: { label: "Open settings", onClick: () => router.push(ADMISSION_NUMBER_SETTINGS_PATH) } }
+            : {}),
         });
       },
     });
@@ -82,7 +102,7 @@ export const AdmissionNumberField = ({
           type="text"
           className={cn(
             "text-text-muted bg-bg-input-soft! placeholder:text-text-hint border-none text-sm font-normal",
-            errors.admissionNumber && touched.admissionNumber && "border-border-destructive border",
+            ((errors.admissionNumber && touched.admissionNumber) || activeClash) && "border-border-destructive border",
           )}
         />
         <Tooltip
@@ -102,7 +122,27 @@ export const AdmissionNumberField = ({
           side="top"
         />
       </div>
-      {touched.admissionNumber && errors.admissionNumber && <p className="text-text-destructive text-xs font-light">{errors.admissionNumber}</p>}
+      {activeClash ? (
+        <div className="space-y-1">
+          <p className="text-text-destructive text-xs font-light">{activeClash.message}</p>
+          {activeClash.existingStudent && (
+            <p className="text-text-subtle text-xs font-light">
+              {wasCreatedRecently(activeClash.existingStudent.createdAt)
+                ? `This student was added ${createdAgo(activeClash.existingStudent.createdAt)}, so your earlier save most likely worked. `
+                : ""}
+              <Link
+                href={studentPath(activeClash.existingStudent.studentId)}
+                target="_blank"
+                className="text-text-informative font-medium underline underline-offset-2"
+              >
+                Open {studentFullName(activeClash.existingStudent)}
+              </Link>
+            </p>
+          )}
+        </div>
+      ) : (
+        touched.admissionNumber && errors.admissionNumber && <p className="text-text-destructive text-xs font-light">{errors.admissionNumber}</p>
+      )}
     </div>
   );
 };

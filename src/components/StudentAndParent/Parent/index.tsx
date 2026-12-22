@@ -19,23 +19,31 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useGetBranches } from "@/hooks/queryHooks/useBranch";
 import { useGetClasses } from "@/hooks/queryHooks/useClass";
-import { useDeleteParents, useExportParents, useGetParents } from "@/hooks/queryHooks/useParent";
+import { useDeleteParents, useExportParents, useGetParents, useParentInviteStatus } from "@/hooks/queryHooks/useParent";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import useDebounce from "@/hooks/useDebounce";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
 import { useParentStore } from "@/store/useParentStore";
-import { MoreHorizontal, PlusIcon } from "lucide-react";
+import { Clock, Link2, MoreHorizontal, PlusIcon, Send, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { usePersistedLoad, usePersistValue } from "@/hooks/usePersistedState";
 import { useEffect, useMemo, useState } from "react";
-import { RecordHeader } from "../RecordHeader";
+import { createPortal } from "react-dom";
+import { cn } from "@/lib/utils";
+import { PastelCard, PastelCards } from "@/components/PastelCard";
+import { RECORD_FILTERS_SLOT_ID } from "../constants";
+import { RecordPagination } from "../RecordPagination";
+import { RecordFilters, RecordHeader } from "../RecordHeader";
 import { TableExportFilter } from "../TableExportFilter";
 import { parentColumns } from "./ParentColumns";
 import { ParentsMobileCard } from "./ParentMobileCard";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canManageStudentParentRecords } from "@/lib/permissions/students-and-parents";
 import { SendLoginDetailsModal } from "./SendLoginDetailsModal";
+import { SignupLinkDialog } from "../SignupLink";
+
+const outlineButton = "bg-bg-state-secondary border-border-darker text-text-default h-10 gap-2 rounded-xl border px-3.5! text-sm font-medium";
 
 type SavedView<F> = { page: number; searchQuery: string; filter: F };
 
@@ -71,10 +79,14 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
   ]);
 
   const [page, setPage] = useState(saved?.page ?? 1);
+  // The branch / class filters render in the page's top row (next to the signup link), outside this component.
+  const [filtersSlot, setFiltersSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setFiltersSlot(document.getElementById(RECORD_FILTERS_SLOT_ID)), []);
   const [isChecked, setIsChecked] = useState(false);
   const [openExportFilter, setOpenExportFilter] = useState(false);
   const [isActionsOpen, setIsActionsOpen] = useState(false);
   const [openSendLoginDetails, setOpenSendLoginDetails] = useState(false);
+  const [openSignupLink, setOpenSignupLink] = useState(false);
   const [rowSelection, setRowSelection] = useState({});
   const [selectedRows, setSelectedRows] = useState<Parent[]>([]);
   const pageSize = 30;
@@ -103,6 +115,7 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
   });
   const parents = data?.pages.flatMap(page => page.content) ?? [];
 
+  const { data: inviteStatus, isPending: loadingInvites } = useParentInviteStatus({ branchId: effectiveBranchId, enabled: canManage });
   const { data: branches, isPending: loadingBranches } = useGetBranches();
   const { data: classes, isPending: loadingClasses } = useGetClasses();
 
@@ -186,7 +199,7 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
   const dataForDesktop = data?.pages[page - 1]?.content ?? [];
 
   return (
-    <div className="space-y-4.5 px-4 py-6 md:space-y-8 md:px-8">
+    <div className="space-y-4.5 px-4 py-6 md:space-y-6 md:px-8">
       {openExportFilter && (
         <Modal
           open={openExportFilter}
@@ -219,6 +232,8 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
           />
         </Modal>
       )}
+
+      <SignupLinkDialog open={openSignupLink} setOpen={setOpenSignupLink} />
 
       {openSendLoginDetails && (
         <SendLoginDetailsModal
@@ -297,194 +312,254 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
         </MobileDrawer>
       )}
 
-      {/* Title and Filter buttons */}
-      <div className="space-y-4">
-        <RecordHeader
-          tab="Parents"
-          filter={filter}
-          onFilterChange={handleFilterChange}
-          branches={branches}
-          loadingBranches={loadingBranches}
-          classes={classes}
-          loadingClasses={loadingClasses}
-          totalParents={data?.pages[0].totalElements}
-        />
+      {filtersSlot &&
+        createPortal(
+          <RecordFilters
+            tab="Parents"
+            filter={filter}
+            onFilterChange={handleFilterChange}
+            branches={branches}
+            loadingBranches={loadingBranches}
+            classes={classes}
+            loadingClasses={loadingClasses}
+          />,
+          filtersSlot,
+        )}
 
-        <div className="border-border-default border-b" />
+      {/* Title */}
+      <RecordHeader
+        tab="Parents"
+        title="Parent Records"
+        breadcrumb="Records / Parents"
+        showDesktopFilters={false}
+        filter={filter}
+        onFilterChange={handleFilterChange}
+        branches={branches}
+        loadingBranches={loadingBranches}
+        classes={classes}
+        loadingClasses={loadingClasses}
+        totalParents={data?.pages[0].totalElements}
+      />
 
-        {/* Search and Export */}
-        <div className="mt-6 flex flex-col justify-between gap-3 md:mt-8 md:flex-row md:items-center">
+      <PermissionCheck permissionUtility={canManageStudentParentRecords}>
+        <PastelCards className="lg:grid-cols-3">
+          <PastelCard
+            tone="pink"
+            title="Total Parents"
+            icon={<Users />}
+            value={(data?.pages[0].totalElements ?? 0).toLocaleString()}
+            loading={loadingParents}
+            footer="All records"
+          />
+          <PastelCard
+            tone="yellow"
+            title="Login details sent"
+            icon={<Send />}
+            value={inviteStatus ? inviteStatus.invited.toLocaleString() : "—"}
+            loading={!!effectiveBranchId && loadingInvites}
+            footer={effectiveBranchId ? "Active parents in this branch" : "Select a branch"}
+            badge={
+              inviteStatus && inviteStatus.totalActive > 0
+                ? { label: `${((inviteStatus.invited / inviteStatus.totalActive) * 100).toFixed(1)}%` }
+                : undefined
+            }
+          />
+          <PastelCard
+            tone="blue"
+            title="Awaiting login details"
+            icon={<Clock />}
+            className="col-span-2 lg:col-span-1"
+            value={inviteStatus ? inviteStatus.pending.toLocaleString() : "—"}
+            loading={!!effectiveBranchId && loadingInvites}
+            footer={effectiveBranchId ? "Not yet invited" : "Select a branch"}
+          />
+        </PastelCards>
+      </PermissionCheck>
+
+      <div className="border-border-default bg-bg-default shadow-light space-y-4 rounded-2xl border p-3 md:p-5">
+        {/* Search and actions */}
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
           <SearchInput
-            className="bg-bg-input-soft! rounded-lg border-none md:w-70.5"
+            className="bg-bg-default! border-border-default w-full rounded-xl border md:max-w-md md:flex-1"
+            placeholder="Search by name, email or phone"
             value={searchQuery}
             onChange={evt => {
               setSearchQuery(evt.target.value);
             }}
           />
 
-          <div className="flex items-center justify-between gap-1">
+          <div className="flex items-center justify-between gap-2">
             <PermissionCheck permissionUtility={canManageStudentParentRecords}>
-              <Button
-                onClick={() => setOpenExportFilter(true)}
-                className="bg-bg-state-secondary border-border-darker shadow-light hidden h-8 gap-2 rounded-md border px-2.5! md:flex"
-              >
-                <ShareBox fill="var(--color-icon-default-muted)" className="size-[15px]" />
-                <span className="text-text-default font-medium">Export</span>
+              <Button onClick={() => setOpenSendLoginDetails(true)} className={cn(outlineButton, "hidden md:flex")}>
+                <Mail fill="var(--color-icon-default-muted)" className="size-4" />
+                Send Login Details
               </Button>
-            </PermissionCheck>
-
-            <PermissionCheck permissionUtility={canManageStudentParentRecords}>
-              <Button
-                onClick={() => setOpenSendLoginDetails(true)}
-                className="bg-bg-state-secondary border-border-darker shadow-light hidden h-8 gap-2 rounded-md border px-2.5! md:flex"
-              >
-                <Mail fill="var(--color-icon-default-muted)" className="size-[15px]" />
-                <span className="text-text-default font-medium">Send Login Details</span>
-              </Button>
-
               {hasActiveSubscription && (
-                <>
-                  <Button
-                    onClick={() => router.push(`student-and-parent-record/upload-parents`)}
-                    className="bg-bg-state-secondary border-border-darker shadow-light hidden h-8 gap-2 rounded-md border px-2.5! md:flex"
-                  >
-                    <Import fill="var(--color-icon-default-muted)" className="size-[15px]" />
-                    <span className="text-text-default font-medium">Import</span>
-                  </Button>
-
-                  <Button
-                    onClick={() => router.push("student-and-parent-record/add-parent")}
-                    className="bg-bg-state-primary hover:bg-bg-state-primary-hover! shadow-xlight h-8 gap-2 rounded-md px-2.5!"
-                  >
-                    <PlusIcon className="text-icon-white-default size-4" />
-                    <span className="text-text-white-default font-medium">Add Parent</span>
-                  </Button>
-                </>
+                <Button onClick={() => router.push(`student-and-parent-record/upload-parents`)} className={cn(outlineButton, "hidden md:flex")}>
+                  <Import fill="var(--color-icon-default-muted)" className="size-4" />
+                  Import
+                </Button>
+              )}
+              <Button onClick={() => setOpenExportFilter(true)} className={cn(outlineButton, "hidden md:flex")}>
+                <ShareBox fill="var(--color-icon-default-muted)" className="size-4" />
+                Export
+              </Button>
+              {hasActiveSubscription && (
+                <Button
+                  onClick={() => router.push("student-and-parent-record/add-parent")}
+                  className="h-10 gap-2 rounded-xl bg-[#FFB8E8] px-4 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
+                >
+                  Add Parent
+                  <PlusIcon className="size-4" />
+                </Button>
               )}
             </PermissionCheck>
 
-            <Button onClick={() => setIsActionsOpen(true)} className="bg-bg-state-soft flex h-8 rounded-md px-2! md:hidden">
+            <Button onClick={() => setIsActionsOpen(true)} className="bg-bg-state-soft flex h-10 rounded-xl px-2! md:hidden">
               <MoreHorizontal className="text-icon-default-subtle size-4" />
             </Button>
           </div>
         </div>
-      </div>
 
-      {isActionsOpen && (
-        <MobileDrawer open={isActionsOpen} setIsOpen={setIsActionsOpen} title="Actions">
-          <div className="flex flex-col gap-2 px-3 py-4">
-            <PermissionCheck permissionUtility={canManageStudentParentRecords}>
-              <Button
-                onClick={() => setOpenExportFilter(true)}
-                className="bg-bg-state-secondary border-border-darker text-text-default h-8 justify-start gap-2 text-sm font-medium"
-              >
-                <ShareBox fill="var(--color-icon-default-muted)" className="size-4" />
-                <span>Export</span>
-              </Button>
-            </PermissionCheck>
-            {hasActiveSubscription && (
+        {isActionsOpen && (
+          <MobileDrawer open={isActionsOpen} setIsOpen={setIsActionsOpen} title="Actions">
+            <div className="flex flex-col gap-2 px-3 py-4">
               <PermissionCheck permissionUtility={canManageStudentParentRecords}>
                 <Button
-                  onClick={() => router.push(`student-and-parent-record/upload-parents`)}
+                  onClick={() => setOpenExportFilter(true)}
                   className="bg-bg-state-secondary border-border-darker text-text-default h-8 justify-start gap-2 text-sm font-medium"
                 >
-                  <Import fill="var(--color-icon-default-muted)" className="size-4" />
-                  <span>Import</span>
+                  <ShareBox fill="var(--color-icon-default-muted)" className="size-4" />
+                  <span>Export</span>
                 </Button>
               </PermissionCheck>
-            )}
+              {hasActiveSubscription && (
+                <PermissionCheck permissionUtility={canManageStudentParentRecords}>
+                  <Button
+                    onClick={() => router.push(`student-and-parent-record/upload-parents`)}
+                    className="bg-bg-state-secondary border-border-darker text-text-default h-8 justify-start gap-2 text-sm font-medium"
+                  >
+                    <Import fill="var(--color-icon-default-muted)" className="size-4" />
+                    <span>Import</span>
+                  </Button>
+                </PermissionCheck>
+              )}
+              <PermissionCheck permissionUtility={canManageStudentParentRecords}>
+                <Button
+                  onClick={() => {
+                    setIsActionsOpen(false);
+                    setOpenSendLoginDetails(true);
+                  }}
+                  className="bg-bg-state-secondary border-border-darker text-text-default h-8 justify-start gap-2 text-sm font-medium"
+                >
+                  <Mail fill="var(--color-icon-default-muted)" className="size-4" />
+                  <span>Send Login Details</span>
+                </Button>
+                {hasFullAccess && (
+                  <Button
+                    onClick={() => {
+                      setIsActionsOpen(false);
+                      setOpenSignupLink(true);
+                    }}
+                    className="bg-bg-state-secondary border-border-darker text-text-default h-8 justify-start gap-2 text-sm font-medium"
+                  >
+                    <Link2 className="size-4" />
+                    <span>Parent signup link</span>
+                  </Button>
+                )}
+              </PermissionCheck>
+            </div>
+          </MobileDrawer>
+        )}
+
+        {/* Row manipulation */}
+        {selectedRows.length > 0 && (
+          <div className="mb-4 hidden items-center gap-1 md:flex">
+            <div className="bg-bg-state-soft text-text-default flex h-7 items-center justify-center gap-1 rounded-md px-2.5 text-sm font-medium">
+              <span> {selectedRows.length}</span>
+              <span>Selected Item{selectedRows.length !== 1 && "s"}</span>
+            </div>
+
             <PermissionCheck permissionUtility={canManageStudentParentRecords}>
               <Button
                 onClick={() => {
-                  setIsActionsOpen(false);
-                  setOpenSendLoginDetails(true);
+                  setOpenDelete(true);
+                  setParentIds(selectedRows.map(row => row.id));
                 }}
-                className="bg-bg-state-secondary border-border-darker text-text-default h-8 justify-start gap-2 text-sm font-medium"
+                className="bg-bg-state-secondary border-border-darker text-text-default h-7 border px-2.5 text-sm font-medium"
               >
-                <Mail fill="var(--color-icon-default-muted)" className="size-4" />
-                <span>Send Login Details</span>
+                <DeleteBin fill="var(--color-bg-basic-red-accent)" className="size-4" />
+                <span>Delete Parent{selectedRows.length !== 1 && "s"}</span>
               </Button>
             </PermissionCheck>
           </div>
-        </MobileDrawer>
-      )}
+        )}
 
-      {/* Row manipulation */}
-      {selectedRows.length > 0 && (
-        <div className="mb-4 hidden items-center gap-1 md:flex">
-          <div className="bg-bg-state-soft text-text-default flex h-7 items-center justify-center gap-1 rounded-md px-2.5 text-sm font-medium">
-            <span> {selectedRows.length}</span>
-            <span>Selected Item{selectedRows.length !== 1 && "s"}</span>
+        {isError && (
+          <div className="flex h-80 items-center justify-center">
+            <ErrorComponent title="Could not get Parents" {...getErrorStateProps(error)} />
           </div>
+        )}
 
-          <PermissionCheck permissionUtility={canManageStudentParentRecords}>
-            <Button
-              onClick={() => {
-                setOpenDelete(true);
-                setParentIds(selectedRows.map(row => row.id));
-              }}
-              className="bg-bg-state-secondary border-border-darker text-text-default h-7 border px-2.5 text-sm font-medium"
-            >
-              <DeleteBin fill="var(--color-bg-basic-red-accent)" className="size-4" />
-              <span>Delete Parent{selectedRows.length !== 1 && "s"}</span>
-            </Button>
-          </PermissionCheck>
-        </div>
-      )}
+        {loadingParents && !isError && <Skeleton className="bg-bg-input-soft hidden h-100 w-full md:block" />}
 
-      {isError && (
-        <div className="flex h-80 items-center justify-center">
-          <ErrorComponent title="Could not get Parents" {...getErrorStateProps(error)} />
-        </div>
-      )}
-
-      {loadingParents && !isError && <Skeleton className="bg-bg-input-soft hidden h-100 w-full md:block" />}
-
-      {parents.length === 0 && !loadingParents && !isError && (
-        <div className="flex h-80 items-center justify-center">
-          <ErrorComponent
-            title="No Parents"
-            description="No parent has been added yet"
-            {...(hasActiveSubscription && { buttonText: "Add a parent", url: "/staff/student-and-parent-record/add-parent" })}
-          />
-        </div>
-      )}
-
-      {!loadingParents && !isError && parents.length > 0 && (
-        <div>
-          <div className="hidden md:block">
-            <DataTable
-              columns={tableColumns}
-              data={dataForDesktop}
-              totalCount={data?.pages[0].totalElements}
-              page={page}
-              setCurrentPage={setPage}
-              pageSize={pageSize}
-              clickHandler={row => {
-                router.push(`/staff/student-and-parent-record/parents/${row.original.id}`);
-              }}
-              rowSelection={rowSelection}
-              setRowSelection={setRowSelection}
-              onSelectRows={setSelectedRows}
-              loadingContent={isFetchingNextPage}
+        {parents.length === 0 && !loadingParents && !isError && (
+          <div className="flex h-80 items-center justify-center">
+            <ErrorComponent
+              title="No Parents"
+              description="No parent has been added yet"
+              {...(hasActiveSubscription && { buttonText: "Add a parent", url: "/staff/student-and-parent-record/add-parent" })}
             />
           </div>
+        )}
 
-          <div className="flex flex-col justify-center gap-4 md:hidden">
-            <div className="flex flex-col gap-4">
-              {parents.map((parent: Parent) => (
-                <ParentsMobileCard key={parent.id} parent={parent} />
-              ))}
+        {!loadingParents && !isError && parents.length > 0 && (
+          <div>
+            <div className="hidden md:block">
+              <DataTable
+                columns={tableColumns}
+                data={dataForDesktop}
+                totalCount={data?.pages[0].totalElements}
+                page={page}
+                setCurrentPage={setPage}
+                pageSize={pageSize}
+                clickHandler={row => {
+                  router.push(`/staff/student-and-parent-record/parents/${row.original.id}`);
+                }}
+                rowSelection={rowSelection}
+                setRowSelection={setRowSelection}
+                onSelectRows={setSelectedRows}
+                loadingContent={isFetchingNextPage}
+                showPagination={false}
+                headerBg
+                classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3" }}
+              />
+              <RecordPagination
+                page={page}
+                pageSize={pageSize}
+                totalCount={data?.pages[0].totalElements ?? 0}
+                pageCount={dataForDesktop.length}
+                onPageChange={setPage}
+                noun="parents"
+              />
+            </div>
 
-              {hasNextPage && (
-                <Button onClick={() => fetchNextPage()} className="bg-bg-state-soft text-text-subtle w-fit self-center px-10">
-                  Load More
-                </Button>
-              )}
+            <div className="flex flex-col justify-center gap-4 md:hidden">
+              <div className="flex flex-col gap-4">
+                {parents.map((parent: Parent) => (
+                  <ParentsMobileCard key={parent.id} parent={parent} />
+                ))}
+
+                {hasNextPage && (
+                  <Button onClick={() => fetchNextPage()} className="bg-bg-state-soft text-text-subtle w-fit self-center px-10">
+                    Load More
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };

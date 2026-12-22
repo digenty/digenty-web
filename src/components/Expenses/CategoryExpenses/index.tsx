@@ -6,7 +6,7 @@ import { useMemo } from "react";
 
 import { BackLink } from "@/components/BackLink";
 import { ModulePermissionsWrapper } from "@/components/ModulePermissionsWrapper";
-import { OverviewCard } from "@/components/OverviewCard";
+import { PastelCard } from "@/components/PastelCard";
 import { Badge } from "@/components/ui/badge";
 import { useGetExpenseCategoryById, useGetExpenseSummary } from "@/hooks/queryHooks/useExpense";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
@@ -78,30 +78,26 @@ const CategoryExpensesView = ({ categoryId, saved, storageKey }: { categoryId: n
         />
 
         <div className="grid w-full grid-cols-1 gap-3 md:grid-cols-2">
-          <OverviewCard
+          <PastelCard
+            tone="pink"
             title="Total Expenses"
-            Icon={() => (
-              <div className="bg-bg-basic-rose-subtle border-bg-basic-rose-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-                <IndeterminateCircleFill fill="var(--color-icon-default)" />
-              </div>
-            )}
+            icon={<IndeterminateCircleFill fill="var(--color-icon-default)" />}
             value={formatNaira(summary?.totalAmount ?? summary?.totalExpenses ?? 0)}
           />
 
-          <OverviewCard
+          <PastelCard
+            tone="yellow"
             title="Expense Count"
-            Icon={() => (
-              <div className="bg-bg-basic-fuchsia-subtle border-bg-basic-fuchsia-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-                <IndeterminateCircleFill fill="var(--color-icon-default)" />
-              </div>
-            )}
+            icon={<IndeterminateCircleFill fill="var(--color-icon-default)" />}
             value={String(expenseCount)}
           />
         </div>
 
-        <ExpensesSearchAndFilter filters={filters} setFilters={setFilters} showCategoryFilter={false} />
+        <div className="border-border-default bg-bg-default shadow-light space-y-4 rounded-2xl border p-4 md:p-5">
+          <ExpensesSearchAndFilter filters={filters} setFilters={setFilters} showCategoryFilter={false} />
 
-        <ExpensesTable filters={filters} page={page} setPage={setPage} showCategory={false} />
+          <ExpensesTable filters={filters} page={page} setPage={setPage} showCategory={false} />
+        </div>
       </div>
     </ModulePermissionsWrapper>
   );

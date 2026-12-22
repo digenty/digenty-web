@@ -55,16 +55,16 @@ const MobileComparison = ({ onSubscribe, starterPlan, standardPlan }: Comparison
   const featureRows = useMemo(() => buildFeatureRows([starterPlan, standardPlan]), [starterPlan, standardPlan]);
 
   return (
-    <div className="border-border-default w-full overflow-hidden rounded-lg border">
-      <div className="border-border-default flex items-center border-b">
+    <div className="border-border-default bg-bg-default w-full overflow-hidden rounded-2xl border">
+      <div className="border-border-default flex items-center gap-1 border-b p-1.5">
         {MOBILE_TABS.map(plan => (
           <button
             key={plan}
             type="button"
             onClick={() => setActiveTab(plan)}
             className={cn(
-              "h-10 flex-1 text-sm font-medium transition-colors",
-              activeTab === plan ? "text-text-default border-border-informative border-b-2" : "text-text-muted",
+              "h-10 flex-1 rounded-xl text-sm font-medium transition-colors",
+              activeTab === plan ? "bg-[#DCE8FF] text-[#1c1b29]" : "text-text-muted",
             )}
           >
             {plan}
@@ -79,7 +79,7 @@ const MobileComparison = ({ onSubscribe, starterPlan, standardPlan }: Comparison
         </div>
         <Button
           onClick={() => onSubscribe?.(activeTab)}
-          className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-8 w-full rounded-md text-sm font-medium"
+          className="h-11 w-full rounded-xl bg-[#FFB8E8]! px-5 text-sm font-medium whitespace-nowrap text-[#1c1b29]! hover:bg-[#ffa6e2]!"
         >
           Subscribe
         </Button>
@@ -87,7 +87,7 @@ const MobileComparison = ({ onSubscribe, starterPlan, standardPlan }: Comparison
 
       <div className="border-border-default flex items-center justify-between border-t px-4 py-3">
         <p className="text-text-default text-sm font-medium">Number of users</p>
-        <Badge className="bg-bg-badge-default text-text-subtle border-border-default h-5 rounded-md px-1.5 text-xs font-medium">Unlimited</Badge>
+        <Badge className="text-text-default h-6 rounded-full border-0 bg-[#F3F4F8] px-3 text-xs font-medium dark:bg-white/10">Unlimited</Badge>
       </div>
 
       {featureRows.map(feature => {
@@ -116,22 +116,22 @@ export const ComparisonTable = ({ onSubscribe, starterPlan, standardPlan }: Comp
         <MobileComparison onSubscribe={onSubscribe} starterPlan={starterPlan} standardPlan={standardPlan} />
       </div>
 
-      <div className="border-border-default hidden w-full overflow-x-auto rounded-lg border md:block">
-        <div className="min-w-120">
+      <div className="border-border-default bg-bg-default hidden w-full overflow-x-auto rounded-2xl border md:block">
+        <div className="min-w-160">
           <div className="grid grid-cols-[1fr_1fr_1fr]">
             <div className="p-4" />
             {MOBILE_TABS.map(plan => (
               <div key={plan} className="border-border-default flex flex-col gap-4 border-l p-4">
                 <div className="flex flex-col gap-1">
-                  <p className="text-text-default text-sm font-medium">{plan}</p>
+                  <p className="text-text-default text-lg font-semibold">{plan}</p>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-text-default text-base font-medium">{formatPrice(plansByName[plan]?.pricePerStudent)}</span>
+                    <span className="text-text-default text-2xl font-semibold">{formatPrice(plansByName[plan]?.pricePerStudent)}</span>
                     <span className="text-text-muted text-xs">per student</span>
                   </div>
                 </div>
                 <Button
                   onClick={() => onSubscribe?.(plan)}
-                  className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-7 w-full rounded-md text-xs font-medium"
+                  className="h-11 w-full rounded-xl bg-[#FFB8E8]! px-5 text-sm font-medium whitespace-nowrap text-[#1c1b29]! hover:bg-[#ffa6e2]!"
                 >
                   Subscribe
                 </Button>
@@ -145,7 +145,7 @@ export const ComparisonTable = ({ onSubscribe, starterPlan, standardPlan }: Comp
             </div>
             {MOBILE_TABS.map(plan => (
               <div key={plan} className="border-border-default flex items-center border-l p-4">
-                <Badge className="bg-bg-badge-default text-text-subtle border-border-default h-5 rounded-md px-1.5 text-xs font-medium">
+                <Badge className="text-text-default h-6 rounded-full border-0 bg-[#F3F4F8] px-3 text-xs font-medium dark:bg-white/10">
                   Unlimited
                 </Badge>
               </div>

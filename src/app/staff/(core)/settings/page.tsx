@@ -1,6 +1,6 @@
 "use client";
 
-import { General } from "@/components/AllSettings/GeneralSettings";
+import { SettingsHub } from "@/components/AllSettings/SettingsHub";
 import { Spinner } from "@/components/ui/spinner";
 import { ModulePermissionsWrapper } from "@/components/ModulePermissionsWrapper";
 import { canViewSettings } from "@/lib/permissions/settings";
@@ -17,7 +17,7 @@ export default function SettingsPage() {
             </div>
           }
         >
-          <General />
+          <SettingsHub />
         </Suspense>
       </div>
     </ModulePermissionsWrapper>

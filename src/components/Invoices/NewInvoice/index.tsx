@@ -121,7 +121,7 @@ export const NewInvoice = () => {
       />
       <div className={`grid ${openPreview ? "grid-cols-2" : "grid-cols-1"}`}>
         {/* Desktop — all sections visible */}
-        <div className="border-border-default mx-4 hidden h-fit flex-col gap-6 rounded-md border p-6 md:mx-8 md:flex">
+        <div className="border-border-default bg-bg-default shadow-light mx-4 hidden h-fit flex-col gap-6 rounded-2xl border p-6 md:mx-8 md:flex">
           <NewInvoiceDetail formik={formik} />
           <NewInvoiceItem formik={formik} />
           <NewInvoiceStatus formik={formik} />
@@ -151,7 +151,7 @@ export const NewInvoice = () => {
             <div>
               {stepIndex < INVOICE_STEPS.length - 1 ? (
                 <Button
-                  className="text-text-white-default bg-bg-state-primary! h-8! border-none px-2.5! py-1.5 text-sm"
+                  className="h-10! rounded-xl border-none bg-[#FFB8E8]! px-4! text-sm text-[#1c1b29]"
                   onClick={() => goToStep(INVOICE_STEPS[stepIndex + 1].key)}
                 >
                   Next
@@ -160,7 +160,7 @@ export const NewInvoice = () => {
                 <Button
                   onClick={() => formik.handleSubmit()}
                   disabled={isPending}
-                  className="text-text-white-default bg-bg-state-primary! h-8! border-none px-2.5! py-1.5 text-sm"
+                  className="h-10! rounded-xl border-none bg-[#FFB8E8]! px-4! text-sm text-[#1c1b29]"
                 >
                   <ArrRight fill="var(--color-icon-white-default)" /> Send Invoice
                 </Button>

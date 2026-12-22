@@ -83,10 +83,7 @@ export const SelectRecipientsModal = ({ open, onOpenChange, selected, onConfirm 
   );
 
   const doneButton = (
-    <Button
-      onClick={handleConfirm}
-      className="bg-bg-state-primary hover:bg-bg-state-primary/90! text-text-white-default flex h-7 items-center gap-1.5 rounded-md px-3 text-sm"
-    >
+    <Button onClick={handleConfirm} className="flex h-9 items-center gap-1.5 rounded-xl bg-[#FFB8E8] px-4 text-sm text-[#1c1b29] hover:bg-[#ffa6e2]!">
       Done
       {localSelected.length > 0 && (
         <Badge className="bg-bg-badge-white border-border-white text-text-default ml-1 h-4 min-w-4 rounded-sm px-1 text-xs">

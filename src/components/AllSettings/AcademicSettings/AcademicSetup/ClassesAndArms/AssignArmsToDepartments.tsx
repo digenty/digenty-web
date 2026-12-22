@@ -46,9 +46,9 @@ export const AssignArmsToDepartments = ({
   }, [departmentQueries, departments]);
 
   return (
-    <div className="border-border-default flex flex-col gap-6 border-t pt-6">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <div className="text-text-default text-sm font-medium">Assign Arms to Departments</div>
+        <div className="text-text-default text-base font-semibold">Assign arms to departments</div>
         <div className="text-text-subtle text-sm">Choose which department each arm belongs to, so its students get the right subjects.</div>
       </div>
 
@@ -117,12 +117,12 @@ const ArmDepartmentSelect = ({
     <div className="flex flex-col gap-2">
       <div className="text-text-default text-sm font-medium">{toTitleCase(arm.name)}</div>
       <Select value={selectedDept?.toString()} onValueChange={handleAssign} disabled={isPending || isLoadingInitial}>
-        <SelectTrigger className="bg-bg-input-soft! hover:bg-bg-input-soft! text-text-default h-11 w-full rounded-md border-none">
+        <SelectTrigger className="bg-bg-default! border-border-default hover:bg-bg-default! text-text-default h-10 w-full rounded-xl border">
           <SelectValue placeholder="Assign to a department">
             <span className="text-text-default">{selectedDeptName ?? "Assign to a department"}</span>
           </SelectValue>
         </SelectTrigger>
-        <SelectContent className="bg-bg-card border-border-default">
+        <SelectContent className="bg-bg-default border-border-default rounded-xl">
           {departments.map(dept => (
             <SelectItem key={dept.departmentId} value={dept.departmentId.toString()} className="text-text-default text-sm font-medium">
               {toTitleCase(dept.name)}

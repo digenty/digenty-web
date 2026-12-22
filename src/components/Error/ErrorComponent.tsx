@@ -30,7 +30,7 @@ export const ErrorComponent = ({
         {(buttonText || onClick) && (
           <Button
             onClick={() => (onClick ? onClick() : router.push(url ?? "/staff/"))}
-            className={cn("bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default rounded-sm px-4 py-2", buttonStyle)}
+            className={cn("h-10 rounded-xl bg-[#FFB8E8] px-4 text-[#1c1b29] hover:bg-[#ffa6e2]!", buttonStyle)}
           >
             {buttonText}
           </Button>

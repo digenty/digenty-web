@@ -1,5 +1,6 @@
 "use client";
 import { BackButton } from "@/components/BackButton";
+import { BookOpen, CircleAlert, CircleCheck, Clock } from "lucide-react";
 import { DataTable } from "@/components/DataTable";
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
 import { getErrorStateProps } from "@/lib/apiError";
@@ -10,6 +11,7 @@ import { useClassesStore } from "@/store/classes";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ClassPermissionWrapper } from "../ClassPermissionWrapper";
+import { PastelCard, PastelCards } from "@/components/PastelCard";
 import { ClassOverviewCard } from "./ClassOverviewCard";
 import { ClassOverviewHeader } from "./ClassOverviewHeader";
 import { columns } from "./Columns";
@@ -42,16 +44,53 @@ export const ClassOverview = () => {
 
   const classTeachersData = data?.data?.data?.subjectReportResponseDtoList ?? [];
 
+  const countStatus = (...statuses: Subject["status"][]) => classTeachersData.filter((s: Subject) => statuses.includes(s.status)).length;
+
   return (
     <ClassPermissionWrapper armId={Number(armId)} isLoading={isFetching}>
-      <div className="space-y-6 px-4 py-6 md:px-8 md:py-4">
+      <div className="space-y-6 px-4 py-6 md:px-8">
         {openNotifyTeacher && <NotifyTeacher />}
         <div className="md:hidden">
           <BackButton />
         </div>
         <ClassOverviewHeader classArmName={classArmName} classId={data?.data?.data?.classId} />
 
-        <h3 className="text-text-default hidden text-lg font-semibold md:inline">{classArmName}</h3>
+        {!isError && (
+          <PastelCards>
+            <PastelCard
+              tone="pink"
+              title="Subjects"
+              icon={<BookOpen />}
+              value={classTeachersData.length}
+              loading={isFetching}
+              footer="In this class"
+            />
+            <PastelCard
+              tone="yellow"
+              title="Submitted"
+              icon={<CircleCheck />}
+              value={countStatus("SUBMITTED")}
+              loading={isFetching}
+              footer="Reports in"
+            />
+            <PastelCard
+              tone="blue"
+              title="In progress"
+              icon={<Clock />}
+              value={countStatus("IN_PROGRESS")}
+              loading={isFetching}
+              footer="Being entered"
+            />
+            <PastelCard
+              tone="lilac"
+              title="Not submitted"
+              icon={<CircleAlert />}
+              value={countStatus("NOT_SUBMITTED", "REQUESTED_EDIT_ACCESS")}
+              loading={isFetching}
+              footer="Needs attention"
+            />
+          </PastelCards>
+        )}
 
         {isFetching && <Skeleton className="bg-bg-input-soft mt-4 h-100 w-full" />}
 
@@ -71,7 +110,7 @@ export const ClassOverview = () => {
         <div className="">
           {!isFetching && !isError && classTeachersData.length > 0 && (
             <>
-              <div className="hidden pt-5 md:block">
+              <div className="border-border-default bg-bg-default shadow-light hidden rounded-2xl border p-5 md:block">
                 <DataTable
                   columns={columns(Number(data?.data?.data?.classId))}
                   data={classTeachersData}
@@ -80,6 +119,8 @@ export const ClassOverview = () => {
                   setCurrentPage={setPage}
                   pageSize={pageSize}
                   showPagination={false}
+                  headerBg
+                  classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3" }}
                 />
               </div>
 

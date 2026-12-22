@@ -42,7 +42,7 @@ export const SignOffCard = ({ value, onChange, teacherName, teacherRole, armName
   const options = signatureConfigurable ? OPTIONS : OPTIONS.filter(option => option.key !== "requireAcknowledgement");
 
   return (
-    <div className="border-border-default bg-bg-sidebar-subtle w-full rounded-lg border">
+    <div className="border-border-default bg-bg-default shadow-light w-full rounded-2xl border">
       <div className="flex flex-col gap-6 p-5 lg:flex-row lg:gap-8">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <p className="text-text-default text-sm leading-5 font-semibold">Teacher sign-off</p>

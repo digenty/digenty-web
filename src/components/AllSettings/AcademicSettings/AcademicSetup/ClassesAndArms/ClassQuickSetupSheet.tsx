@@ -114,7 +114,7 @@ const DepartmentSubjectsSection = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <Label className="text-text-default text-sm font-medium">{toTitleCase(dept.name)} Subjects</Label>
+      <Label className="text-text-default text-sm font-medium">{toTitleCase(dept.name)} subjects</Label>
       <LevelItemsSection
         existingItems={existingSubjectNames}
         globalOptions={availableSubjects}
@@ -451,21 +451,19 @@ export const ClassQuickSetupSheet = ({
   const exampleArmPrefix = values.classNamePrefix.trim() ? `${toTitleCase(values.classNamePrefix.trim())} 1` : "Primary 1";
 
   const contentNode = (
-    <div className={cn("flex w-full flex-col gap-8 py-6", isMobile ? "px-4" : "px-6")}>
-      <div className="text-text-default flex flex-col gap-2 text-xl font-semibold">
-        <span>Customize Level</span>
+    <div className={cn("flex w-full flex-col gap-4 py-5", isMobile ? "px-4" : "px-6")}>
+      <div className="text-text-default flex flex-col gap-1 text-xl font-semibold">
+        <span>Customize level</span>
         <p className="text-text-muted text-sm font-normal">
           This sets up how classes in this level are named, and what subjects and groups they have. You can still fine-tune each individual class
           afterwards.
         </p>
       </div>
 
-      <div className="flex flex-col gap-6">
+      <div className="border-border-default bg-bg-default flex flex-col gap-5 rounded-2xl border p-4">
         <div className="flex items-center gap-3">
-          <span className="bg-bg-state-soft text-text-default flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
-            1
-          </span>
-          <span className="text-text-default text-xl font-semibold">Level Basics</span>
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#FFB8E8] text-xs font-bold text-[#1c1b29]">1</span>
+          <span className="text-text-default text-lg font-semibold">Level basics</span>
         </div>
 
         <div className="space-y-2">
@@ -480,8 +478,8 @@ export const ClassQuickSetupSheet = ({
             value={values.levelName.replaceAll("_", " ").toLowerCase()}
             type="text"
             className={cn(
-              "text-text-muted bg-bg-input-soft! border-none text-sm font-normal capitalize",
-              errors.levelName && touched.levelName && "border-border-destructive border",
+              "text-text-default bg-bg-default! border-border-default h-10 rounded-xl border text-sm font-normal capitalize",
+              errors.levelName && touched.levelName && "border-border-destructive",
             )}
           />
           {touched.levelName && errors.levelName && typeof errors.levelName === "string" && (
@@ -502,8 +500,8 @@ export const ClassQuickSetupSheet = ({
             value={values.classNamePrefix}
             type="text"
             className={cn(
-              "text-text-muted bg-bg-input-soft! border-none text-sm font-normal",
-              errors.classNamePrefix && touched.classNamePrefix && "border-border-destructive border",
+              "text-text-default bg-bg-default! border-border-default h-10 rounded-xl border text-sm font-normal",
+              errors.classNamePrefix && touched.classNamePrefix && "border-border-destructive",
             )}
           />
           {touched.classNamePrefix && errors.classNamePrefix && typeof errors.classNamePrefix === "string" && (
@@ -514,17 +512,17 @@ export const ClassQuickSetupSheet = ({
           </span>
         </div>
 
-        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex w-full flex-col gap-2">
             <Label className="text-text-default text-sm font-medium">First class number</Label>
             <Select
               value={values.startClass != null ? `${values.startClass}` : undefined}
               onValueChange={startClass => formik.setFieldValue("startClass", startClass)}
             >
-              <SelectTrigger className="bg-bg-input-soft! h-9! w-full border-none">
+              <SelectTrigger className="bg-bg-default! border-border-default h-10! w-full rounded-xl border">
                 <SelectValue placeholder="e.g. 1" />
               </SelectTrigger>
-              <SelectContent className="bg-bg-card border-border-default">
+              <SelectContent className="bg-bg-default border-border-default rounded-xl">
                 {startclasses.map(str => (
                   <SelectItem key={str} value={str} className="text-text-default text-sm font-medium">
                     {str}
@@ -542,10 +540,10 @@ export const ClassQuickSetupSheet = ({
               value={values.endClass != null ? `${values.endClass}` : undefined}
               onValueChange={endClass => formik.setFieldValue("endClass", endClass)}
             >
-              <SelectTrigger className="bg-bg-input-soft! h-9! w-full border-none">
+              <SelectTrigger className="bg-bg-default! border-border-default h-10! w-full rounded-xl border">
                 <SelectValue placeholder="e.g. 6" />
               </SelectTrigger>
-              <SelectContent className="bg-bg-card border-border-default">
+              <SelectContent className="bg-bg-default border-border-default rounded-xl">
                 {endClasses.map(str => (
                   <SelectItem key={str} value={str} className="text-text-default text-sm font-medium">
                     {str}
@@ -558,11 +556,11 @@ export const ClassQuickSetupSheet = ({
         </div>
 
         {previewClassNames.length > 0 && (
-          <div className="bg-bg-input-soft border-border-default flex flex-col gap-2 rounded-md border p-3">
+          <div className="flex flex-col gap-2 rounded-xl bg-[#F6F8FC] p-3 dark:bg-white/5">
             <span className="text-text-default text-xs font-medium">This will create these classes:</span>
             <div className="flex flex-wrap gap-2">
               {previewClassNames.map(name => (
-                <span key={name} className="bg-bg-badge-gray text-text-default rounded-md px-2 py-1 text-xs">
+                <span key={name} className="rounded-full bg-[#EDE4FF] px-2.5 py-1 text-xs font-medium text-[#4A2FA0]">
                   {name}
                 </span>
               ))}
@@ -570,32 +568,30 @@ export const ClassQuickSetupSheet = ({
           </div>
         )}
 
-        <div className="border-border-default flex border-b pb-6">
+        <div className="flex">
           <PermissionCheck permissionUtility={canManageSettings}>
             <Button
               disabled={!formik.dirty || isPending}
               type="button"
               onClick={() => formik.handleSubmit()}
-              className="bg-bg-state-primary text-text-white-default hover:bg-bg-state-primary/90! flex h-7 w-fit items-center gap-1 self-end rounded-sm px-3 py-1"
+              className="flex h-10 w-fit items-center gap-1.5 rounded-xl bg-[#FFB8E8] px-4 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]! disabled:opacity-50"
             >
-              {isPending && <Spinner className="text-text-white-default" />}
-              Save Level Basics
+              {isPending && <Spinner className="size-4" />}
+              Save level basics
             </Button>
           </PermissionCheck>
         </div>
       </div>
 
-      <div className="flex flex-col gap-6">
+      <div className="border-border-default bg-bg-default flex flex-col gap-5 rounded-2xl border p-4">
         <div className="flex items-center gap-3">
-          <span className="bg-bg-state-soft text-text-default flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
-            2
-          </span>
-          <span className="text-text-default text-xl font-semibold">Subjects &amp; Departments</span>
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#FFB8E8] text-xs font-bold text-[#1c1b29]">2</span>
+          <span className="text-text-default text-lg font-semibold">Subjects &amp; departments</span>
           {!isLevelDetailsSaved && <Lock fill="var(--color-icon-default-muted)" className="size-3.5" />}
         </div>
 
         {!isLevelDetailsSaved ? (
-          <p className="text-text-subtle text-xs">Save Level Basics above first to unlock this step.</p>
+          <p className="text-text-muted rounded-xl bg-[#F6F8FC] p-3 text-sm dark:bg-white/5">Save level basics above first to unlock this step.</p>
         ) : (
           <fieldset className="m-0 flex flex-col gap-6 border-0 p-0">
             {/* Departments */}
@@ -603,7 +599,7 @@ export const ClassQuickSetupSheet = ({
               <div className="flex flex-col gap-6">
                 <div className="flex items-start justify-between gap-2">
                   <div className="">
-                    <div className="text-text-default text-sm font-medium">Enable Departments</div>
+                    <div className="text-text-default text-sm font-semibold">Enable departments</div>
                     <div className="text-text-subtle text-sm">
                       Departments split this level into separate academic paths, each with its own subjects. Example: Science and Arts classes under
                       Senior Secondary.
@@ -635,8 +631,8 @@ export const ClassQuickSetupSheet = ({
                 </div>
                 {departmentsEnabled && (
                   <>
-                    <div className="border-border-default flex flex-col gap-4 border-b pb-6">
-                      <div className="text-text-default text-sm font-medium">Departments</div>
+                    <div className="border-border-default flex flex-col gap-4 border-t pt-5">
+                      <div className="text-text-default text-sm font-semibold">Departments</div>
                       <LevelItemsSection
                         existingItems={departments}
                         globalOptions={availableDepts}
@@ -651,7 +647,7 @@ export const ClassQuickSetupSheet = ({
 
                     {departmentsDetails.length > 0 && (
                       <>
-                        <div className="text-text-default text-sm font-medium">Department Subjects</div>
+                        <div className="text-text-default text-sm font-semibold">Department subjects</div>
                         {departmentsDetails.map((dept, index) => (
                           <DepartmentSubjectsSection
                             key={`${dept.departmentId}-${index}`}
@@ -671,7 +667,7 @@ export const ClassQuickSetupSheet = ({
             {/* Subjects */}
             {!departmentsEnabled && (
               <div className="flex flex-col gap-4">
-                <div className="text-text-default text-sm font-medium">Subjects taught in this level</div>
+                <div className="text-text-default text-sm font-semibold">Subjects taught in this level</div>
                 <LevelItemsSection
                   existingItems={subjects}
                   globalOptions={availableSubjects}
@@ -691,19 +687,17 @@ export const ClassQuickSetupSheet = ({
         )}
       </div>
 
-      <div className="flex flex-col gap-6">
+      <div className="border-border-default bg-bg-default flex flex-col gap-5 rounded-2xl border p-4">
         <div className="flex items-center gap-3">
-          <span className="bg-bg-state-soft text-text-default flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
-            3
-          </span>
-          <span className="text-text-default text-xl font-semibold">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#FFB8E8] text-xs font-bold text-[#1c1b29]">3</span>
+          <span className="text-text-default text-lg font-semibold">
             Arms<small className="text-text-destructive text-xs">*</small>
           </span>
           {!isLevelDetailsSaved && <Lock fill="var(--color-icon-default-muted)" className="size-3.5" />}
         </div>
 
         {!isLevelDetailsSaved ? (
-          <p className="text-text-subtle text-xs">Save Level Basics above first to unlock this step.</p>
+          <p className="text-text-muted rounded-xl bg-[#F6F8FC] p-3 text-sm dark:bg-white/5">Save level basics above first to unlock this step.</p>
         ) : (
           <fieldset className="m-0 flex flex-col gap-6 border-0 p-0">
             <span className="text-text-subtle text-sm">
@@ -746,23 +740,23 @@ export const ClassQuickSetupSheet = ({
       {!isMobile && (
         <Sheet open={sheetOpen} onOpenChange={handleSheetOpenChange}>
           <div>
-            <SheetContent className="bg-bg-card border-border-default mt-4 mr-4 hidden overflow-y-auto rounded-md border md:block md:min-w-130">
-              <SheetHeader className="border-border-darker bg-bg-card-subtle rounded-t-md border-b px-4 py-3">
+            <SheetContent className="bg-bg-default border-border-default mt-4 mr-4 hidden overflow-y-auto rounded-2xl border md:block md:min-w-130">
+              <SheetHeader className="border-border-default border-b px-6 py-5">
                 <VisuallyHidden>
                   <SheetTitle>Set Up Classes</SheetTitle>
                 </VisuallyHidden>
                 <div className="flex items-center justify-between">
-                  <div className="text-text-default text-md font-semibold">Set Up Classes</div>
+                  <div className="text-text-default text-xl font-semibold">Set up classes</div>
                 </div>
               </SheetHeader>
 
               {contentNode}
 
-              <div className="border-border-default bg-bg-card flex items-center justify-between border-t px-6 py-4">
+              <div className="border-border-default bg-bg-default sticky bottom-0 flex items-center justify-between border-t px-6 py-4">
                 <Button
                   onClick={() => handleSheetOpenChange(false)}
                   variant="outline"
-                  className="bg-bg-state-soft! hover:bg-bg-state-soft! text-text-subtle hover:text-text-subtle h-7 border-none px-2 py-1 text-sm font-medium"
+                  className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-5 text-sm font-medium"
                 >
                   Cancel
                 </Button>
@@ -770,7 +764,7 @@ export const ClassQuickSetupSheet = ({
                 <Button
                   onClick={() => handleSheetOpenChange(false)}
                   variant="outline"
-                  className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default h-7 border-none px-2 py-1 text-sm font-medium"
+                  className="h-10 rounded-xl border-none bg-[#FFB8E8]! px-6 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
                 >
                   Save
                 </Button>
@@ -785,29 +779,29 @@ export const ClassQuickSetupSheet = ({
         <MobileDrawer
           open={sheetOpen}
           setIsOpen={handleSheetOpenChange}
-          title="Set Up Classes"
+          title="Set up classes"
           showCloseButton={true}
-          className="flex max-h-[85vh] flex-col overflow-hidden"
+          footer={
+            <div className="border-border-default bg-bg-default flex shrink-0 items-center justify-between border-t px-6 py-4">
+              <Button
+                onClick={() => handleSheetOpenChange(false)}
+                variant="outline"
+                className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-5 text-sm font-medium"
+              >
+                Cancel
+              </Button>
+
+              <Button
+                onClick={() => handleSheetOpenChange(false)}
+                variant="outline"
+                className="h-10 rounded-xl border-none bg-[#FFB8E8]! px-6 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
+              >
+                Save
+              </Button>
+            </div>
+          }
         >
-          <div className="min-h-0 flex-1 overflow-y-auto">{contentNode}</div>
-
-          <div className="border-border-default bg-bg-card flex shrink-0 items-center justify-between border-t px-6 py-4">
-            <Button
-              onClick={() => handleSheetOpenChange(false)}
-              variant="outline"
-              className="bg-bg-state-soft! hover:bg-bg-state-soft! text-text-subtle hover:text-text-subtle h-7 border-none px-2 py-1 text-sm font-medium"
-            >
-              Cancel
-            </Button>
-
-            <Button
-              onClick={() => handleSheetOpenChange(false)}
-              variant="outline"
-              className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default h-7 border-none px-2 py-1 text-sm font-medium"
-            >
-              Save
-            </Button>
-          </div>
+          {contentNode}
         </MobileDrawer>
       )}
     </div>

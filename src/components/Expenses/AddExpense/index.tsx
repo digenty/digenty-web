@@ -205,13 +205,13 @@ const AddExpenseForm = () => {
 
   const inputCls = (field: keyof FormValues) =>
     cn(
-      "bg-bg-input-soft! text-text-default rounded-md border-none p-2 text-sm",
+      "bg-bg-input-soft! text-text-default h-10 rounded-xl border-none p-2 px-3 text-sm",
       formik.touched[field] && formik.errors[field] && "border-border-destructive border",
     );
 
   const selectCls = (field: keyof FormValues) =>
     cn(
-      "bg-bg-input-soft! text-text-default h-9 w-full rounded-md border-none px-3 py-2 text-left text-sm font-normal!",
+      "bg-bg-input-soft! text-text-default h-10 w-full rounded-xl border-none px-3 py-2 text-left text-sm font-normal!",
       formik.touched[field] && formik.errors[field] && "border-border-destructive border",
     );
 
@@ -239,14 +239,15 @@ const AddExpenseForm = () => {
         <BackButton />
       </div>
 
-      <div className="bg-bg-card-subtle border-border-default mb-6 w-full border-b">
-        <div className="mx-auto flex w-full items-center p-4 md:max-w-150">
-          <div className="text-text-default text-md font-semibold">{isEdit ? "Edit Expense" : "Add Expense"}</div>
+      <div className="mb-4 w-full md:pt-4">
+        <div className="mx-auto flex w-full flex-col p-4 md:max-w-150">
+          <p className="text-text-muted text-xs">Finance / Expenses / {isEdit ? "Edit" : "Add"}</p>
+          <div className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">{isEdit ? "Edit Expense" : "Add Expense"}</div>
         </div>
       </div>
 
       <div className="mx-auto flex w-full items-center justify-center md:max-w-150">
-        <div className="flex w-full flex-col gap-6 p-4">
+        <div className="border-border-default bg-bg-default shadow-light mx-4 mb-10 flex w-full flex-col gap-6 rounded-2xl border p-5 md:mx-0 md:p-6">
           <div className="flex flex-col gap-2">
             <Label className="text-text-default text-sm font-medium">
               Expense Title <span className="text-text-destructive">*</span>
@@ -403,7 +404,7 @@ const AddExpenseForm = () => {
               Receipt <span className="text-text-muted text-xs font-normal">(optional)</span>
             </Label>
 
-            <label className="border-border-default flex cursor-pointer items-center justify-center rounded-sm border border-dashed px-6 py-10">
+            <label className="border-border-default flex cursor-pointer items-center justify-center rounded-2xl border border-dashed px-6 py-10">
               <input type="file" accept={ACCEPTED_RECEIPTS} className="hidden" onChange={handleReceiptChange} />
               <div className="flex flex-col items-center gap-3">
                 {uploading ? <Spinner className="size-6" /> : <DownloadT />}
@@ -415,7 +416,7 @@ const AddExpenseForm = () => {
             </label>
 
             {formik.values.receiptPath && (
-              <div className="border-border-default flex items-center gap-3 rounded-md border p-2">
+              <div className="border-border-default flex items-center gap-3 rounded-xl border p-2">
                 <div className="bg-bg-input-soft flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md">
                   {isImagePath(formik.values.receiptPath) ? (
                     <Image
@@ -463,7 +464,7 @@ const AddExpenseForm = () => {
               />
             </div>
 
-            <div className="bg-bg-basic-sky-subtle border-bg-basic-sky-accent flex items-start gap-2 rounded-md border p-3">
+            <div className="bg-bg-basic-sky-subtle border-bg-basic-sky-accent flex items-start gap-2 rounded-xl border p-3">
               <Information fill="var(--color-icon-default-muted)" className="mt-0.5 size-4 shrink-0" />
               <div className="text-text-default text-sm">You&apos;ll be notified at each interval, but the expense must still be added manually.</div>
             </div>
@@ -507,7 +508,11 @@ const AddExpenseForm = () => {
           </div>
 
           <div className="border-border-default flex w-full items-center justify-between border-t py-4">
-            <Button type="button" onClick={() => router.back()} className="bg-bg-state-soft! text-text-subtle h-8!">
+            <Button
+              type="button"
+              onClick={() => router.back()}
+              className="bg-bg-default! border-border-default text-text-default h-10! rounded-xl border px-4"
+            >
               Cancel
             </Button>
 
@@ -517,7 +522,7 @@ const AddExpenseForm = () => {
                   type="button"
                   onClick={handleSaveAndAddAnother}
                   disabled={isPending || uploading}
-                  className="bg-bg-state-soft! text-text-subtle h-8!"
+                  className="bg-bg-default! border-border-default text-text-default h-10! rounded-xl border px-4"
                 >
                   {savingAnother ? <Spinner /> : "Save & Add Another"}
                 </Button>
@@ -525,7 +530,7 @@ const AddExpenseForm = () => {
               <Button
                 type="submit"
                 disabled={isPending || uploading}
-                className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default h-8!"
+                className="h-10! rounded-xl bg-[#FFB8E8] px-5 text-[#1c1b29] hover:bg-[#ffa6e2]!"
               >
                 {isPending && !savingAnother ? <Spinner /> : isEdit ? "Save" : "Add Expense"}
               </Button>

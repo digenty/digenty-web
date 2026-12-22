@@ -1,5 +1,4 @@
 "use client";
-import { BackLink } from "@/components/BackLink";
 import { CSVUpload, ValidationError } from "@/components/StudentAndParent/BulkUpload/CSVUpload";
 import { ConfirmUpload } from "@/components/StudentAndParent/BulkUpload/ConfirmUpload";
 import { CSVUploadProgress } from "@/components/StudentAndParent/BulkUpload/CSVUploadProgress";
@@ -13,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Branch } from "@/api/types";
 import { StaffUploadInstructions } from "./StaffUploadInstructions";
+import { StaffShell } from "../StaffShell";
 
 const STAFF_LIST_URL = "/staff/settings/permissions?tab=staff";
 
@@ -180,64 +180,63 @@ export const StaffsUpload = () => {
   };
 
   return (
-    <section className="flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-150 space-y-4 md:space-y-6">
-        <div className="md:hidden">
-          <BackLink href={STAFF_LIST_URL} />
+    <StaffShell title="Import staff" subtitle="Add many staff at once from a spreadsheet. Nothing is saved until you confirm.">
+      <section className="border-border-default bg-bg-default shadow-light rounded-2xl border p-4 md:p-6">
+        <div className="mx-auto w-full max-w-150 space-y-4 md:space-y-6">
+          <CSVUploadProgress currentStep={currentStep} steps={steps} className="w-full" completedSteps={completedSteps} />
+
+          {uploadResult ? (
+            <ConfirmUpload
+              entity="Staff"
+              errors={uploadResult.errors}
+              validCount={uploadResult.uploaded}
+              downloadErrorReport={downloadErrorReport}
+              title="Upload Results"
+              subtitle="Here's what happened during the import."
+              bannerText={`${uploadResult.errors.length} row(s) had errors and were not imported.`}
+            />
+          ) : currentStep === 1 ? (
+            <StaffUploadInstructions />
+          ) : currentStep === steps.length ? (
+            <ConfirmUpload
+              entity="Staff"
+              errors={validationErrors}
+              validCount={validCount}
+              downloadErrorReport={downloadErrorReport}
+              bannerText={
+                validationErrors.length > 0
+                  ? `${validationErrors.length} row(s) have errors and will be skipped. Only the ${validCount} valid row(s) will be imported.`
+                  : undefined
+              }
+            />
+          ) : (
+            <CSVUpload branchSelected={branchSelected} setBranchSelected={setBranchSelected} file={file} setFile={handleFileChange} entity="Staff" />
+          )}
+
+          <div className="border-border-default mt-6 flex w-full items-center justify-between border-t pt-4">
+            <Button
+              variant="outline"
+              onClick={handlePrevious}
+              className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium"
+            >
+              {uploadResult ? "Upload another file" : currentStep === 1 ? "Cancel" : "Back"}
+            </Button>
+
+            <Button
+              disabled={
+                !uploadResult &&
+                ((currentStep === 2 && (file === null || !branchSelected || isValidating)) ||
+                  (currentStep === steps.length && (validCount === 0 || isCommitting)))
+              }
+              onClick={uploadResult ? () => router.push(STAFF_LIST_URL) : goToNext}
+              className="h-10 rounded-xl bg-[#FFB8E8]! px-4 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
+            >
+              {(isValidating || isCommitting) && <Spinner className="size-4" />}
+              <span>{uploadResult ? "Done" : currentStep === steps.length ? "Confirm & import" : "Continue"}</span>
+            </Button>
+          </div>
         </div>
-        <CSVUploadProgress currentStep={currentStep} steps={steps} className="w-full" completedSteps={completedSteps} />
-
-        {uploadResult ? (
-          <ConfirmUpload
-            entity="Staff"
-            errors={uploadResult.errors}
-            validCount={uploadResult.uploaded}
-            downloadErrorReport={downloadErrorReport}
-            title="Upload Results"
-            subtitle="Here's what happened during the import."
-            bannerText={`${uploadResult.errors.length} row(s) had errors and were not imported.`}
-          />
-        ) : currentStep === 1 ? (
-          <StaffUploadInstructions />
-        ) : currentStep === steps.length ? (
-          <ConfirmUpload
-            entity="Staff"
-            errors={validationErrors}
-            validCount={validCount}
-            downloadErrorReport={downloadErrorReport}
-            bannerText={
-              validationErrors.length > 0
-                ? `${validationErrors.length} row(s) have errors and will be skipped. Only the ${validCount} valid row(s) will be imported.`
-                : undefined
-            }
-          />
-        ) : (
-          <CSVUpload branchSelected={branchSelected} setBranchSelected={setBranchSelected} file={file} setFile={handleFileChange} entity="Staff" />
-        )}
-
-        <div className="border-border-default mt-10 flex w-full justify-between border-t py-4">
-          <Button
-            variant="outline"
-            onClick={handlePrevious}
-            className="bg-bg-state-soft! hover:bg-bg-state-soft! text-text-subtle hover:text-text-subtle h-7 border-none px-2 py-1 text-sm font-medium"
-          >
-            {uploadResult ? "Upload Another File" : currentStep === 1 ? "Cancel" : "Back"}
-          </Button>
-
-          <Button
-            disabled={
-              !uploadResult &&
-              ((currentStep === 2 && (file === null || !branchSelected || isValidating)) ||
-                (currentStep === steps.length && (validCount === 0 || isCommitting)))
-            }
-            onClick={uploadResult ? () => router.push(STAFF_LIST_URL) : goToNext}
-            className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-7 px-2 py-1"
-          >
-            {(isValidating || isCommitting) && <Spinner className="text-text-white-default" />}
-            <span className="text-sm font-medium">{uploadResult ? "Done" : currentStep === steps.length ? "Confirm & Import" : "Continue"}</span>
-          </Button>
-        </div>
-      </div>
-    </section>
+      </section>
+    </StaffShell>
   );
 };

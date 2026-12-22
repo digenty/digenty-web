@@ -42,17 +42,20 @@ export const StockHeader = ({ branchId, setBranchId, isBranchRestricted = false,
   return (
     <div>
       <div className="flex w-full justify-between align-middle">
-        <h2 className="text-text-default text-xl font-semibold">Overview</h2>
+        <div>
+          <p className="text-text-muted text-xs">Inventory / Stock</p>
+          <h2 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">Stock</h2>
+        </div>
         <div className="flex items-center gap-2">
           <Button
             onClick={() => router.push("/staff/stock/stock-categories")}
-            className="border-border-darker text-text-default h-8! w-auto border text-sm font-medium"
+            className="border-border-default bg-bg-default text-text-default h-10! w-auto rounded-xl border px-3 text-sm font-medium"
           >
             <FolderReduce fill="var(--color-icon-black-muted)" className="size-4" /> Stock Categories
           </Button>
           <div className="hidden gap-2 align-middle md:flex">
             <Select value={branchId ? String(branchId) : ""} onValueChange={handleBranchChange}>
-              <SelectTrigger className="border-border-darker placeholder:text-text-default! text-text-default bg-bg-default! h-8! w-auto border font-medium">
+              <SelectTrigger className="border-border-default placeholder:text-text-default! text-text-default bg-bg-default! h-10! w-auto rounded-xl border px-3 font-medium">
                 <SelectValue placeholder="Select Branch">
                   <Image src="/staff/icons/school.svg" alt="branch" width={14} height={14} />
                   <span className="">{selectedBranch?.name ?? "Select Branch"}</span>

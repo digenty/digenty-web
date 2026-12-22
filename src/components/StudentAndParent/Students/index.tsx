@@ -1,5 +1,5 @@
 "use client";
-import { GraduationCap, Import, ShareBox, UserFill, UserMinus, WarningIcon } from "@digenty/icons";
+import { Import, ShareBox, WarningIcon } from "@digenty/icons";
 import { Arm, Branch, BranchWithClassLevels, ClassType, Student } from "@/api/types";
 import { DataTable } from "@/components/DataTable";
 import { useHasActiveSubscription } from "@/hooks/queryHooks/useSubscription";
@@ -9,7 +9,8 @@ import { getErrorStateProps, getApiErrorReason } from "@/lib/apiError";
 import { MobileDrawer } from "@/components/MobileDrawer";
 import { Modal } from "@/components/Modal";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
-import { StatCard } from "@/components/StatCard";
+import { PastelCard, PastelCards } from "@/components/PastelCard";
+import { PillTabs } from "@/components/PillTabs";
 import { SearchInput } from "@/components/SearchInput";
 import { StudentsStatus } from "@/components/StudentAndParent/types";
 import { toast } from "@/components/Toast";
@@ -27,16 +28,24 @@ import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import useDebounce from "@/hooks/useDebounce";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
+import { POSSIBLE_DUPLICATES_PATH } from "@/lib/studentDuplicates";
 import { canManageStudentParentRecords } from "@/lib/permissions/students-and-parents";
 import { useStudentStore } from "@/store/student";
-import { MoreHorizontal, PlusIcon } from "lucide-react";
+import { GraduationCap, MoreHorizontal, PlusIcon, UserCheck, UserMinus, Users } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { usePersistedLoad, usePersistValue } from "@/hooks/usePersistedState";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { RecordHeader } from "../RecordHeader";
+import { cn } from "@/lib/utils";
+import { RECORD_FILTERS_SLOT_ID, studentsStatus } from "../constants";
+import { createPortal } from "react-dom";
+import { RecordFilters, RecordHeader } from "../RecordHeader";
+import { RecordPagination } from "../RecordPagination";
 import { TableExportFilter } from "../TableExportFilter";
 import { columns } from "./Columns";
 import { MobileCard } from "./MobileCard";
+
+const ALL_STATUSES = "ALL";
+const outlineButton = "bg-bg-state-secondary border-border-darker text-text-default h-10 gap-2 rounded-xl border px-3.5! text-sm font-medium";
 
 type SavedView<F> = { page: number; searchQuery: string; filter: F };
 
@@ -87,6 +96,9 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
   ]);
 
   const [page, setPage] = useState(saved?.page ?? 1);
+  // The branch / class filters render in the page's top row (next to the signup link), outside this component.
+  const [filtersSlot, setFiltersSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setFiltersSlot(document.getElementById(RECORD_FILTERS_SLOT_ID)), []);
   const [openExportFilter, setOpenExportFilter] = useState(false);
   const [isActionsOpen, setIsActionsOpen] = useState(false);
   const [rowSelection, setRowSelection] = useState({});
@@ -188,10 +200,13 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
   const handleDeletion = () => {
     deleteStudents(undefined, {
       onSuccess: data => {
+        // { requested, deleted, failed: [{ studentId, reason }], message } - possibly inside the usual envelope.
+        const result = (data?.data ?? data) as { message?: string; failed?: { studentId: number; reason: string }[] };
+        const failed = result?.failed ?? [];
         toast({
-          title: "Successfully deleted students",
-          description: data.data.message,
-          type: "success",
+          title: failed.length ? "Some students could not be deleted" : "Successfully deleted students",
+          description: [result?.message, ...failed.map(f => `Student ${f.studentId}: ${f.reason}`)].filter(Boolean).join(" "),
+          type: failed.length ? "warning" : "success",
         });
         setOpenDelete(false);
         setStudentIdsToDelete([]);
@@ -298,8 +313,21 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
     return { data: { content: classes.data.content.filter((c: ClassType) => userBranchIds.includes(c.branchId)) } };
   }, [classes, isBranchRestricted, userBranchIds]);
 
+  // Share of all students, shown as the card badge.
+  const share = (count: number) =>
+    studentDistribution.total > 0 ? { label: `${((count / studentDistribution.total) * 100).toFixed(1)}%` } : undefined;
+
+  const statusTabs = [
+    { id: ALL_STATUSES, label: `All ${studentDistribution.total ? studentDistribution.total.toLocaleString() : ""}`.trim() },
+    { id: StudentsStatus.Active, label: "Active" },
+    { id: StudentsStatus.Inactive, label: "Inactive" },
+    { id: StudentsStatus.Graduated, label: "Graduated" },
+    { id: StudentsStatus.Withdrawn, label: "Withdrawn" },
+    { id: StudentsStatus.Suspended, label: "Suspended" },
+  ];
+
   return (
-    <div className="space-y-4.5 px-4 py-6 md:space-y-8 md:px-8">
+    <div className="space-y-4.5 px-4 py-6 md:space-y-6 md:px-8">
       {openExportFilter && (
         <Modal
           open={openExportFilter}
@@ -397,6 +425,11 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             <p>The student will be removed from every list and their class. Their scores, report cards and invoices are kept in your records.</p>
           </div>
 
+          <p className="text-text-subtle text-xs font-normal">
+            Delete is for students added by mistake, such as duplicates. To keep the student in your lists with the status Withdrawn, use Withdraw
+            instead.
+          </p>
+
           <div className="flex items-center gap-3">
             <Checkbox id="terms" checked={isChecked} onCheckedChange={(checked: boolean) => setIsChecked(checked)} />
             <label htmlFor="terms" className="text-text-subtle text-sm font-normal">
@@ -438,218 +471,272 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
         </MobileDrawer>
       )}
 
-      {/* Title and Filter buttons */}
-      <div className="space-y-4">
-        <RecordHeader
-          tab="Students"
-          filter={filter}
-          onFilterChange={handleFilterChange}
-          branches={branches}
-          loadingBranches={loadingBranches}
-          classes={classes}
-          loadingClasses={loadingClasses}
-          arms={arms}
-          loadingArms={loadingArms}
-        />
+      {filtersSlot &&
+        createPortal(
+          <RecordFilters
+            tab="Students"
+            showStatus={false}
+            filter={filter}
+            onFilterChange={handleFilterChange}
+            branches={branches}
+            loadingBranches={loadingBranches}
+            classes={classes}
+            loadingClasses={loadingClasses}
+          />,
+          filtersSlot,
+        )}
 
-        <PermissionCheck permissionUtility={canManageStudentParentRecords}>
-          <div className="grid w-full grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-            <StatCard
-              title="Total Students"
-              icon={<UserFill fill="var(--color-icon-default)" className="size-3.5" />}
-              iconClassName="bg-bg-basic-teal-subtle border-bg-basic-teal-accent"
-              loading={!distribution}
-              isEmpty={!studentDistribution.total}
-              value={studentDistribution.total.toLocaleString()}
-            />
-            <StatCard
-              title="Active Students"
-              icon={<UserFill fill="var(--color-icon-default)" className="size-3.5" />}
-              iconClassName="bg-bg-basic-emerald-subtle border-bg-basic-emerald-accent"
-              loading={!distribution}
-              isEmpty={!studentDistribution.active}
-              value={studentDistribution.active.toLocaleString()}
-            />
-            <StatCard
-              title="Withdrawn Students"
-              icon={<UserMinus fill="var(--color-icon-default)" className="size-3.5" />}
-              iconClassName="bg-bg-basic-yellow-subtle border-bg-basic-yellow-accent"
-              loading={!distribution}
-              isEmpty={!studentDistribution.withdrawn}
-              value={studentDistribution.withdrawn.toLocaleString()}
-            />
-            <StatCard
-              title="Graduated Students"
-              icon={<GraduationCap fill="var(--color-icon-default)" className="size-3.5" />}
-              iconClassName="bg-bg-basic-sky-subtle border-bg-basic-sky-accent"
-              loading={!distribution}
-              isEmpty={!studentDistribution.graduated}
-              value={studentDistribution.graduated.toLocaleString()}
+      {/* Title */}
+      <RecordHeader
+        tab="Students"
+        title="Student Records"
+        breadcrumb="Records / Students"
+        showDesktopFilters={false}
+        filter={filter}
+        onFilterChange={handleFilterChange}
+        branches={branches}
+        loadingBranches={loadingBranches}
+        classes={classes}
+        loadingClasses={loadingClasses}
+        arms={arms}
+        loadingArms={loadingArms}
+      />
+
+      <PermissionCheck permissionUtility={canManageStudentParentRecords}>
+        <PastelCards>
+          <PastelCard
+            tone="pink"
+            title="Total Students"
+            icon={<Users />}
+            value={studentDistribution.total.toLocaleString()}
+            loading={!distribution}
+            footer="All records"
+          />
+          <PastelCard
+            tone="yellow"
+            title="Active"
+            icon={<UserCheck />}
+            value={studentDistribution.active.toLocaleString()}
+            loading={!distribution}
+            footer="Enrolled now"
+            badge={share(studentDistribution.active)}
+          />
+          <PastelCard
+            tone="blue"
+            title="Graduated"
+            icon={<GraduationCap />}
+            value={studentDistribution.graduated.toLocaleString()}
+            loading={!distribution}
+            footer="Of all students"
+            badge={share(studentDistribution.graduated)}
+          />
+          <PastelCard
+            tone="lilac"
+            title="Withdrawn"
+            icon={<UserMinus />}
+            value={studentDistribution.withdrawn.toLocaleString()}
+            loading={!distribution}
+            footer="Of all students"
+            badge={share(studentDistribution.withdrawn)}
+          />
+        </PastelCards>
+      </PermissionCheck>
+
+      <div className="border-border-default bg-bg-default shadow-light space-y-4 rounded-2xl border p-3 md:p-5">
+        {/* Status tabs and actions */}
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+          <div className="hidden max-w-full overflow-x-auto md:block">
+            <PillTabs
+              tabs={statusTabs}
+              activeId={filter.statusSelected?.value ?? ALL_STATUSES}
+              onChange={id =>
+                handleFilterChange(
+                  "statusSelected",
+                  studentsStatus.find(status => status.value === id),
+                )
+              }
+              className="w-max max-w-none gap-1.5 rounded-full p-1.5"
+              tabClassName="rounded-full px-4 whitespace-nowrap"
             />
           </div>
-        </PermissionCheck>
 
-        {/* Search and Export */}
-        <div className="mt-6 flex flex-col justify-between gap-3 md:mt-8 md:flex-row md:items-center">
-          <SearchInput
-            className="bg-bg-input-soft! w-full rounded-xl border-none md:w-80"
-            value={searchQuery}
-            onChange={evt => {
-              setSearchQuery(evt.target.value);
-            }}
-          />
-
-          <div className="flex items-center justify-between gap-1">
+          <div className="flex w-full items-center justify-between gap-2 md:w-auto">
+            {/* Cleanup, not creation: available on every screen size and without an active subscription. */}
             <PermissionCheck permissionUtility={canManageStudentParentRecords}>
-              <Button
-                onClick={() => setOpenExportFilter(true)}
-                className="bg-bg-state-secondary border-border-darker shadow-light hidden h-8 gap-2 rounded-md border px-2.5! md:flex"
-              >
-                <ShareBox fill="var(--color-icon-default-muted)" className="size-[15px]" />
-                <span className="text-text-default font-medium">Export</span>
+              <Button onClick={() => router.push(POSSIBLE_DUPLICATES_PATH)} className={cn(outlineButton, "hidden md:flex")}>
+                Duplicate students
               </Button>
             </PermissionCheck>
 
             <PermissionCheck permissionUtility={canManageStudentParentRecords}>
               {hasActiveSubscription && (
-                <>
-                  <Button
-                    onClick={() => router.push(`student-and-parent-record/upload-students`)}
-                    className="bg-bg-state-secondary border-border-darker shadow-light hidden h-8 gap-2 rounded-md border px-2.5! md:flex"
-                  >
-                    <Import fill="var(--color-icon-default-muted)" className="size-[15px]" />
-                    <span className="text-text-default font-medium">Import</span>
-                  </Button>
-
-                  <Button
-                    onClick={() => router.push("student-and-parent-record/add-student")}
-                    className="bg-bg-state-primary hover:bg-bg-state-primary-hover! shadow-xlight h-8 gap-2 rounded-md px-2.5!"
-                  >
-                    <PlusIcon className="text-icon-white-default size-4" />
-                    <span className="text-text-white-default font-medium">Add Student</span>
-                  </Button>
-                </>
+                <Button onClick={() => router.push(`student-and-parent-record/upload-students`)} className={cn(outlineButton, "hidden md:flex")}>
+                  <Import fill="var(--color-icon-default-muted)" className="size-4" />
+                  Import
+                </Button>
+              )}
+              <Button onClick={() => setOpenExportFilter(true)} className={cn(outlineButton, "hidden md:flex")}>
+                <ShareBox fill="var(--color-icon-default-muted)" className="size-4" />
+                Export
+              </Button>
+              {hasActiveSubscription && (
+                <Button
+                  onClick={() => router.push("student-and-parent-record/add-student")}
+                  className="h-10 gap-2 rounded-xl bg-[#FFB8E8] px-4 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
+                >
+                  Add Student
+                  <PlusIcon className="size-4" />
+                </Button>
               )}
             </PermissionCheck>
 
-            <Button onClick={() => setIsActionsOpen(true)} className="bg-bg-state-soft flex h-8 rounded-md px-2! md:hidden">
+            <Button onClick={() => setIsActionsOpen(true)} className="bg-bg-state-soft ml-auto flex h-10 rounded-xl px-2! md:hidden">
               <MoreHorizontal className="text-icon-default-subtle size-4" />
             </Button>
           </div>
         </div>
-      </div>
 
-      {isActionsOpen && (
-        <MobileDrawer open={isActionsOpen} setIsOpen={setIsActionsOpen} title="Actions">
-          <div className="flex flex-col gap-2 px-3 py-4">
-            <PermissionCheck permissionUtility={canManageStudentParentRecords}>
-              <Button
-                onClick={() => setOpenExportFilter(true)}
-                className="bg-bg-state-secondary border-border-darker text-text-default h-8 justify-start gap-2 text-sm font-medium"
-              >
-                <ShareBox fill="var(--color-icon-default-muted)" className="size-4" />
-                <span>Export</span>
-              </Button>
-            </PermissionCheck>
-            {hasActiveSubscription && (
-              <PermissionCheck permissionUtility={canManageStudentParentRecords}>
-                <Button
-                  onClick={() => router.push(`student-and-parent-record/upload-students`)}
-                  className="bg-bg-state-secondary border-border-darker text-text-default h-8 justify-start gap-2 text-sm font-medium"
-                >
-                  <Import fill="var(--color-icon-default-muted)" className="size-4" />
-                  <span>Import</span>
-                </Button>
-              </PermissionCheck>
-            )}
-          </div>
-        </MobileDrawer>
-      )}
-
-      {/* Row manipulation */}
-      {selectedRows.length > 0 && (
-        <div className="mb-4 hidden items-center gap-1 md:flex">
-          <div className="bg-bg-state-soft text-text-default flex h-7 items-center justify-center gap-1 rounded-md px-2.5 text-sm font-medium">
-            <span> {selectedRows.length}</span>
-            <span>Selected Item{selectedRows.length !== 1 && "s"}</span>
-          </div>
-
-          <PermissionCheck permissionUtility={canManageStudentParentRecords}>
-            <Button
-              onClick={() => {
-                setOpenWithdraw(true);
-                setStudentIdsToWithdraw(selectedRows.map(row => row.id));
-              }}
-              className="bg-bg-state-secondary border-border-darker text-text-default h-7 border px-2.5 text-sm font-medium"
-            >
-              <span>Withdraw student{selectedRows.length !== 1 && "s"}</span>
-            </Button>
-
-            <Button
-              onClick={() => {
-                setOpenDelete(true);
-                setStudentIdsToDelete(selectedRows.map(row => row.id));
-              }}
-              className="bg-bg-state-secondary border-border-darker text-text-default h-7 border px-2.5 text-sm font-medium"
-            >
-              <span>Delete Student{selectedRows.length !== 1 && "s"}</span>
-            </Button>
-          </PermissionCheck>
-        </div>
-      )}
-
-      {isError && (
-        <div className="flex h-80 items-center justify-center">
-          <ErrorComponent title="Could not get Students" {...getErrorStateProps(error)} />
-        </div>
-      )}
-      {loadingStudents && <Skeleton className="bg-bg-input-soft h-100 w-full" />}
-
-      {!loadingStudents && !isError && students.length === 0 && (
-        <div className="flex h-80 items-center justify-center">
-          <ErrorComponent
-            title="No Students"
-            description="No student has been added yet"
-            {...(hasActiveSubscription && { buttonText: "Add a student", url: "/staff/student-and-parent-record/add-student" })}
+        {/* Search and filters */}
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <SearchInput
+            className="bg-bg-default! border-border-default w-full rounded-xl border md:max-w-md md:flex-1"
+            placeholder="Search by name, admission no. or parent"
+            value={searchQuery}
+            onChange={evt => {
+              setSearchQuery(evt.target.value);
+            }}
           />
         </div>
-      )}
 
-      {!loadingStudents && !isError && students.length > 0 && (
-        <div>
-          <div className="hidden md:block">
-            <DataTable
-              columns={tableColumns}
-              data={dataForDesktop}
-              totalCount={data?.pages[0].totalElements}
-              page={page}
-              setCurrentPage={setPage}
-              pageSize={pageSize}
-              clickHandler={row => {
-                router.push(`/staff/student-and-parent-record/students/${row.original.id}`);
-              }}
-              rowSelection={rowSelection}
-              setRowSelection={setRowSelection}
-              onSelectRows={setSelectedRows}
-              loadingContent={isFetchingNextPage}
-            />
-          </div>
-
-          <div className="flex flex-col justify-center gap-4 md:hidden">
-            <div className="flex flex-col gap-4">
-              {students.map((student: Student) => (
-                <MobileCard key={student.id} student={student} />
-              ))}
-
-              {hasNextPage && (
-                <Button onClick={() => fetchNextPage()} className="bg-bg-state-soft text-text-subtle w-fit self-center px-10">
-                  Load More
+        {isActionsOpen && (
+          <MobileDrawer open={isActionsOpen} setIsOpen={setIsActionsOpen} title="Actions">
+            <div className="flex flex-col gap-2 px-3 py-4">
+              <PermissionCheck permissionUtility={canManageStudentParentRecords}>
+                <Button
+                  onClick={() => router.push(POSSIBLE_DUPLICATES_PATH)}
+                  className="bg-bg-state-secondary border-border-darker text-text-default h-8 justify-start gap-2 text-sm font-medium"
+                >
+                  <span>Duplicate students</span>
                 </Button>
+                <Button
+                  onClick={() => setOpenExportFilter(true)}
+                  className="bg-bg-state-secondary border-border-darker text-text-default h-8 justify-start gap-2 text-sm font-medium"
+                >
+                  <ShareBox fill="var(--color-icon-default-muted)" className="size-4" />
+                  <span>Export</span>
+                </Button>
+              </PermissionCheck>
+              {hasActiveSubscription && (
+                <PermissionCheck permissionUtility={canManageStudentParentRecords}>
+                  <Button
+                    onClick={() => router.push(`student-and-parent-record/upload-students`)}
+                    className="bg-bg-state-secondary border-border-darker text-text-default h-8 justify-start gap-2 text-sm font-medium"
+                  >
+                    <Import fill="var(--color-icon-default-muted)" className="size-4" />
+                    <span>Import</span>
+                  </Button>
+                </PermissionCheck>
               )}
             </div>
+          </MobileDrawer>
+        )}
+
+        {/* Row manipulation */}
+        {selectedRows.length > 0 && (
+          <div className="mb-4 hidden items-center gap-1 md:flex">
+            <div className="bg-bg-state-soft text-text-default flex h-7 items-center justify-center gap-1 rounded-md px-2.5 text-sm font-medium">
+              <span> {selectedRows.length}</span>
+              <span>Selected Item{selectedRows.length !== 1 && "s"}</span>
+            </div>
+
+            <PermissionCheck permissionUtility={canManageStudentParentRecords}>
+              <Button
+                onClick={() => {
+                  setOpenWithdraw(true);
+                  setStudentIdsToWithdraw(selectedRows.map(row => row.id));
+                }}
+                className="bg-bg-state-secondary border-border-darker text-text-default h-7 border px-2.5 text-sm font-medium"
+              >
+                <span>Withdraw student{selectedRows.length !== 1 && "s"}</span>
+              </Button>
+
+              <Button
+                onClick={() => {
+                  setOpenDelete(true);
+                  setStudentIdsToDelete(selectedRows.map(row => row.id));
+                }}
+                className="bg-bg-state-secondary border-border-darker text-text-default h-7 border px-2.5 text-sm font-medium"
+              >
+                <span>Delete Student{selectedRows.length !== 1 && "s"}</span>
+              </Button>
+            </PermissionCheck>
           </div>
-        </div>
-      )}
+        )}
+
+        {isError && (
+          <div className="flex h-80 items-center justify-center">
+            <ErrorComponent title="Could not get Students" {...getErrorStateProps(error)} />
+          </div>
+        )}
+        {loadingStudents && <Skeleton className="bg-bg-input-soft h-100 w-full" />}
+
+        {!loadingStudents && !isError && students.length === 0 && (
+          <div className="flex h-80 items-center justify-center">
+            <ErrorComponent
+              title="No Students"
+              description="No student has been added yet"
+              {...(hasActiveSubscription && { buttonText: "Add a student", url: "/staff/student-and-parent-record/add-student" })}
+            />
+          </div>
+        )}
+
+        {!loadingStudents && !isError && students.length > 0 && (
+          <div>
+            <div className="hidden md:block">
+              <DataTable
+                columns={tableColumns}
+                data={dataForDesktop}
+                totalCount={data?.pages[0].totalElements}
+                page={page}
+                setCurrentPage={setPage}
+                pageSize={pageSize}
+                clickHandler={row => {
+                  router.push(`/staff/student-and-parent-record/students/${row.original.id}`);
+                }}
+                rowSelection={rowSelection}
+                setRowSelection={setRowSelection}
+                onSelectRows={setSelectedRows}
+                loadingContent={isFetchingNextPage}
+                showPagination={false}
+                headerBg
+                classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3" }}
+              />
+              <RecordPagination
+                page={page}
+                pageSize={pageSize}
+                totalCount={data?.pages[0].totalElements ?? 0}
+                pageCount={dataForDesktop.length}
+                onPageChange={setPage}
+                noun="students"
+              />
+            </div>
+
+            <div className="flex flex-col justify-center gap-4 md:hidden">
+              <div className="flex flex-col gap-4">
+                {students.map((student: Student) => (
+                  <MobileCard key={student.id} student={student} />
+                ))}
+
+                {hasNextPage && (
+                  <Button onClick={() => fetchNextPage()} className="bg-bg-state-soft text-text-subtle w-fit self-center px-10">
+                    Load More
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

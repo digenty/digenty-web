@@ -11,15 +11,18 @@ import { toast } from "@/components/Toast";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canDeleteInvoices, canManageInvoices } from "@/lib/permissions/invoices";
 import { getApiErrorReason } from "@/lib/apiError";
+import { getBadge } from "@/components/StudentAndParent/Students/StudentProfile/StudentInvoiceTable";
+import { formatInvoiceStatus } from "@/components/Invoices/types";
 
 type InvoiceIdHeaderProps = {
   invoiceNumber?: string;
   invoiceId?: number;
   urlInvoiceId?: string;
   loading: boolean;
+  status?: string;
 };
 
-export const InvoiceIdHeader = ({ invoiceNumber, invoiceId, urlInvoiceId, loading }: InvoiceIdHeaderProps) => {
+export const InvoiceIdHeader = ({ invoiceNumber, invoiceId, urlInvoiceId, loading, status }: InvoiceIdHeaderProps) => {
   const router = useRouter();
   const { mutate: deleteInvoice, isPending: deleting } = useDeleteInvoice();
   const { mutate: downloadPdf, isPending: downloadingPdf } = useDownloadInvoicePdf();
@@ -61,17 +64,29 @@ export const InvoiceIdHeader = ({ invoiceNumber, invoiceId, urlInvoiceId, loadin
   return (
     <div className="flex flex-col gap-3 md:flex-row md:justify-between">
       {loading || !invoiceNumber ? (
-        <Skeleton className="bg-bg-input-soft h-7 w-48" />
+        <Skeleton className="bg-bg-input-soft h-10 w-56 rounded-xl" />
       ) : (
-        <div className="text-text-default text-lg font-semibold">{invoiceNumber}</div>
+        <div className="flex min-w-0 flex-col gap-1">
+          <button
+            type="button"
+            onClick={() => router.push("/staff/invoices")}
+            className="text-text-muted hover:text-text-default w-fit cursor-pointer text-sm"
+          >
+            ← Invoices
+          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">{invoiceNumber}</h1>
+            {status && getBadge(formatInvoiceStatus(status))}
+          </div>
+        </div>
       )}
 
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-2">
         {loading || !invoiceId ? (
           <>
-            <Skeleton className="bg-bg-input-soft h-8 w-22" />
-            <Skeleton className="bg-bg-input-soft h-8 w-30.5" />
-            <Skeleton className="bg-bg-input-soft h-8 w-19" />
+            <Skeleton className="bg-bg-input-soft h-10 w-24 rounded-xl" />
+            <Skeleton className="bg-bg-input-soft h-10 w-32 rounded-xl" />
+            <Skeleton className="bg-bg-input-soft h-10 w-20 rounded-xl" />
           </>
         ) : (
           <>
@@ -88,7 +103,7 @@ export const InvoiceIdHeader = ({ invoiceNumber, invoiceId, urlInvoiceId, loadin
             <PermissionCheck permissionUtility={canManageInvoices}>
               <Button
                 onClick={() => router.push(`/staff/invoices/edit-invoice?id=${invoiceId}`)}
-                className="bg-bg-state-secondary border-border-darker text-text-default hover:bg-bg-state-secondary-hover! flex h-8 w-30.5 items-center gap-1 border"
+                className="bg-bg-default border-border-default text-text-default hover:bg-bg-state-secondary-hover! flex h-10 items-center gap-1.5 rounded-xl border px-4"
               >
                 <Edit fill="var(--color-icon-default-muted)" />
                 Edit Invoice
@@ -97,7 +112,7 @@ export const InvoiceIdHeader = ({ invoiceNumber, invoiceId, urlInvoiceId, loadin
             <Button
               onClick={handleDownloadPdf}
               disabled={downloadingPdf || !urlInvoiceId}
-              className="border-border-darker bg-bg-state-secondary text-text-default hover:bg-bg-state-secondary-hover! flex h-8 w-19 items-center gap-1 border disabled:opacity-60"
+              className="border-border-default bg-bg-default text-text-default hover:bg-bg-state-secondary-hover! flex h-10 items-center gap-1.5 rounded-xl border px-4 disabled:opacity-60"
             >
               {downloadingPdf ? <Spinner className="size-4" /> : <Printer fill="var(--color-icon-default-muted)" />}
               {downloadingPdf ? "..." : "Print"}

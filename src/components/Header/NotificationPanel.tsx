@@ -1,8 +1,13 @@
 "use client";
 
-import { Bill, Calendar, CheckboxCircleFill, Key, Notification2 } from "@digenty/icons";
+import { Bill, Calendar, CheckboxCircleFill, Key, Mail, Notification2 } from "@digenty/icons";
 import { NotificationType } from "@/api/notification";
-import { useGetNotifications, useMarkAllNotificationsRead, useMarkNotificationRead } from "@/hooks/queryHooks/useNotification";
+import {
+  mergeNotificationPages,
+  useGetNotificationsInfinite,
+  useMarkAllNotificationsRead,
+  useMarkNotificationRead,
+} from "@/hooks/queryHooks/useNotification";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useState } from "react";
@@ -49,6 +54,42 @@ const TYPE_CONFIG: Record<NotificationType, { icon: React.ElementType; bg: strin
     bg: "bg-bg-badge-blue",
     fill: "var(--color-bg-basic-blue-strong)",
   },
+  // A free in-app announcement from the school; its body can be long, so a click expands it in place.
+  ANNOUNCEMENT: {
+    icon: Mail,
+    bg: "bg-bg-badge-blue",
+    fill: "var(--color-bg-basic-blue-strong)",
+  },
+  DAILY_DIARY: {
+    icon: Calendar,
+    bg: "bg-bg-badge-blue",
+    fill: "var(--color-bg-basic-blue-strong)",
+  },
+  FEE_INVOICE: {
+    icon: Bill,
+    bg: "bg-bg-badge-orange",
+    fill: "var(--color-bg-basic-orange-strong)",
+  },
+  PAYMENT_RECEIVED: {
+    icon: Bill,
+    bg: "bg-bg-badge-green",
+    fill: "var(--color-bg-basic-green-strong)",
+  },
+  RESULT_PUBLISHED: {
+    icon: CheckboxCircleFill,
+    bg: "bg-bg-badge-green",
+    fill: "var(--color-bg-basic-green-strong)",
+  },
+  MIDTERM_RESULT_PUBLISHED: {
+    icon: CheckboxCircleFill,
+    bg: "bg-bg-badge-green",
+    fill: "var(--color-bg-basic-green-strong)",
+  },
+  PAYMENT_REJECTED: {
+    icon: Bill,
+    bg: "bg-bg-badge-red",
+    fill: "var(--color-bg-basic-red-strong)",
+  },
   // A parent paid or sent a receipt: the admin has something to review.
   PAYMENT_REVIEW: {
     icon: Bill,
@@ -57,10 +98,16 @@ const TYPE_CONFIG: Record<NotificationType, { icon: React.ElementType; bg: strin
   },
 };
 
+const invoiceLink = (notification: PanelNotification) => (notification.invoiceId ? `/staff/invoices/${notification.invoiceId}` : "/staff/invoices");
+
 /** Where a notification leads when clicked. Types not listed here only get marked as read. */
 const NOTIFICATION_LINKS: Partial<Record<NotificationType, (notification: PanelNotification) => string>> = {
   // `payment` makes the pending payments page highlight and scroll to that row.
   PAYMENT_REVIEW: notification => `/staff/invoices?tab=Pending%20Payments${notification.paymentId ? `&payment=${notification.paymentId}` : ""}`,
+  // Invoice and payment notices open the invoice they refer to, or the invoices list when none is attached.
+  FEE_INVOICE: notification => invoiceLink(notification),
+  PAYMENT_RECEIVED: notification => invoiceLink(notification),
+  PAYMENT_REJECTED: notification => invoiceLink(notification),
 };
 
 export type PanelNotification = {
@@ -95,12 +142,15 @@ const NotificationItem = ({
   const { icon: Icon, bg, fill } = config;
   const router = useRouter();
   const link = NOTIFICATION_LINKS[notification.type as NotificationType]?.(notification);
+  const isAnnouncement = notification.type === "ANNOUNCEMENT";
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <div
       role="button"
       onClick={() => {
         if (!notification.read) onMarkRead(notification.id);
+        if (isAnnouncement) setExpanded(open => !open);
         if (link) {
           router.push(link);
           onNavigate?.();
@@ -120,12 +170,25 @@ const NotificationItem = ({
           <div className="flex items-center gap-1.5">
             {!notification.read && <span className="size-1.5 shrink-0 rounded-full bg-blue-500" />}
             <p className={cn("text-sm leading-tight", notification.read ? "text-text-subtle" : "text-text-default font-medium")}>
-              {notification.title}
+              {notification.title?.trim() ||
+                notification.type
+                  .toLowerCase()
+                  .split("_")
+                  .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                  .join(" ")}
             </p>
           </div>
           <span className="text-text-hint mt-0.5 shrink-0 text-xs">{relativeTime(notification.createdAt)}</span>
         </div>
-        <p className="text-text-muted mt-1 line-clamp-2 text-xs leading-relaxed">{notification.message}</p>
+        <p
+          className={cn(
+            "text-text-muted mt-1 text-xs leading-relaxed",
+            isAnnouncement ? "whitespace-pre-line" : "",
+            !(isAnnouncement && expanded) && "line-clamp-2",
+          )}
+        >
+          {notification.message}
+        </p>
       </div>
     </div>
   );
@@ -142,6 +205,22 @@ const NotificationSkeleton = () => (
   </div>
 );
 
+// Bell icon plus red unread badge, shared by the staff and parent headers. Put it inside a `relative overflow-visible` button.
+export const NotificationBellIcon = ({ unreadCount }: { unreadCount: number }) => (
+  <>
+    <Notification2 fill={unreadCount > 0 ? "var(--color-icon-default)" : "var(--color-icon-default-subtle)"} className="size-6" />
+    {unreadCount > 0 && (
+      <span className="absolute -top-1.5 -right-2 flex">
+        {/* Soft pulse behind the badge so new notifications catch the eye. */}
+        <span className="bg-bg-basic-red-accent absolute inset-0 animate-ping rounded-full opacity-60" />
+        <span className="bg-bg-basic-red-accent text-text-white-default ring-bg-default text-2xs relative flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 leading-none font-semibold tabular-nums ring-2">
+          {unreadCount > 99 ? "99+" : unreadCount}
+        </span>
+      </span>
+    )}
+  </>
+);
+
 export const NotificationContent = ({
   unreadCount,
   notifications,
@@ -151,6 +230,9 @@ export const NotificationContent = ({
   onMarkRead,
   onNavigate,
   isMarkingAll,
+  hasMore = false,
+  isLoadingMore = false,
+  onLoadMore,
 }: {
   unreadCount: number;
   notifications: PanelNotification[];
@@ -160,13 +242,17 @@ export const NotificationContent = ({
   onMarkRead: (id: number) => void;
   onNavigate?: () => void;
   isMarkingAll: boolean;
+  /** More notifications exist on the server than are loaded; scrolling to the end (or the button) loads the next page. */
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  onLoadMore?: () => void;
 }) => (
   <div className="flex flex-col">
     <div className="border-border-default flex items-center justify-between border-b px-4 py-3">
       <div className="flex items-center gap-2">
         <p className="text-text-default text-sm font-semibold">Notifications</p>
         {unreadCount > 0 && (
-          <span className="bg-bg-state-primary text-text-white-default flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-semibold">
+          <span className="bg-bg-basic-red-accent text-text-white-default flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-semibold">
             {unreadCount}
           </span>
         )}
@@ -182,7 +268,13 @@ export const NotificationContent = ({
       )}
     </div>
 
-    <div className="hide-scrollbar max-h-[420px] overflow-y-auto">
+    <div
+      className="hide-scrollbar max-h-[420px] overflow-y-auto"
+      onScroll={e => {
+        const el = e.currentTarget;
+        if (hasMore && !isLoadingMore && onLoadMore && el.scrollHeight - el.scrollTop - el.clientHeight < 80) onLoadMore();
+      }}
+    >
       {isLoading ? (
         <div className="divide-border-default divide-y">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -205,6 +297,15 @@ export const NotificationContent = ({
           {notifications.map(n => (
             <NotificationItem key={n.id} notification={n} onMarkRead={onMarkRead} onNavigate={onNavigate} />
           ))}
+          {isLoadingMore && <NotificationSkeleton />}
+          {hasMore && !isLoadingMore && onLoadMore && (
+            <button
+              onClick={onLoadMore}
+              className="text-text-subtle hover:text-text-default hover:bg-bg-state-ghost-hover w-full py-3 text-center text-xs font-medium transition-colors"
+            >
+              Load more
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -215,24 +316,20 @@ export const NotificationPanel = () => {
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
 
-  const { data, isLoading, isError } = useGetNotifications({ pageSize: 20 });
+  const { data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = useGetNotificationsInfinite({ pageSize: 20 });
   const { mutate: markRead } = useMarkNotificationRead();
   const { mutate: markAllRead, isPending: isMarkingAll } = useMarkAllNotificationsRead();
 
-  const branchNotifications = data ? Object.values(data) : [];
-  const notifications = branchNotifications
-    .flatMap(branch => branch?.notifications ?? [])
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  const unreadCount = branchNotifications.reduce((sum, branch) => sum + (branch?.unreadCount ?? 0), 0);
+  const { notifications, unreadCount } = mergeNotificationPages(data?.pages ?? []);
 
   const triggerButton = (
-    <Button variant="ghost" className="relative p-0!" onClick={() => isMobile && setOpen(true)}>
-      <Notification2 fill="var(--color-icon-default-subtle)" />
-      {unreadCount > 0 && (
-        <span className="bg-bg-state-primary text-text-white-default absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold">
-          {unreadCount > 99 ? "99+" : unreadCount}
-        </span>
-      )}
+    <Button
+      variant="ghost"
+      className="relative overflow-visible p-0!"
+      onClick={() => isMobile && setOpen(true)}
+      aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+    >
+      <NotificationBellIcon unreadCount={unreadCount} />
     </Button>
   );
 
@@ -245,6 +342,9 @@ export const NotificationPanel = () => {
     onNavigate: () => setOpen(false),
     onMarkAllRead: () => markAllRead(),
     isMarkingAll,
+    hasMore: !!hasNextPage,
+    isLoadingMore: isFetchingNextPage,
+    onLoadMore: () => fetchNextPage(),
   };
 
   if (isMobile) {

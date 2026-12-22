@@ -60,13 +60,13 @@ export const ExpenseCategories = () => {
           </div>
 
           <div className="flex items-center justify-between">
-            <div className="text-text-default text-xl font-semibold">Categories</div>
+            <div className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">Categories</div>
             <PermissionCheck permissionUtility={canManageExpenses}>
               <Button
                 onClick={() => setOpenAddCategory(true)}
-                className="text-text-white-default bg-bg-state-primary hover:bg-bg-state-primary-hover! h-8! gap-1 text-sm"
+                className="h-10! gap-1 rounded-xl bg-[#FFB8E8] px-4 text-sm text-[#1c1b29] hover:bg-[#ffa6e2]!"
               >
-                <Plus className="text-texticon-white-default size-4" /> Add Category
+                <Plus fill="#1c1b29" className="size-4" /> Add Category
               </Button>
             </PermissionCheck>
           </div>
@@ -74,7 +74,7 @@ export const ExpenseCategories = () => {
           <SearchInput
             value={search}
             onChange={evt => setSearch(evt.target.value)}
-            className="bg-bg-input-soft! w-full border-none md:w-71"
+            className="bg-bg-default! border-border-default h-10 w-full rounded-xl border md:w-80"
             placeholder="Search"
           />
 
@@ -93,7 +93,7 @@ export const ExpenseCategories = () => {
                     key={category.id}
                     role="button"
                     onClick={() => router.push(`/staff/expense/expense-categories/${category.id}`)}
-                    className="border-border-default hover:bg-bg-state-ghost-hover flex cursor-pointer items-center justify-between rounded-md border px-3 py-2 transition-colors md:px-6 md:py-4"
+                    className="border-border-default bg-bg-default shadow-light hover:bg-bg-state-ghost-hover flex cursor-pointer items-center justify-between rounded-2xl border px-3 py-2 transition-colors md:px-6 md:py-4"
                   >
                     <div className="flex flex-col gap-1">
                       <div className="text-text-default text-md font-medium">{category.name}</div>

@@ -9,9 +9,9 @@ import { useGetInvoices } from "@/hooks/queryHooks/useInvoice";
 import { useGetTerms } from "@/hooks/queryHooks/useTerm";
 import useDebounce from "@/hooks/useDebounce";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { usePersistedLoad, usePersistValue } from "@/hooks/usePersistedState";
-import { OverviewCard } from "../OverviewCard";
+import { PastelCard, PastelCardTone } from "../PastelCard";
 import { InvoiceOverviewTable } from "./InvoiceOverviewTable";
 import { InvoicesHeader } from "./InvoicesHeader";
 import { InvoiceSearchAndExport } from "./InvoiceSearchAndExport";
@@ -19,6 +19,56 @@ import { ErrorComponent } from "../Error/ErrorComponent";
 import { toast } from "../Toast";
 import { formatNaira, InvoicesResponse } from "./types";
 import { Skeleton } from "../ui/skeleton";
+
+const FeeProgressCard = ({
+  tone,
+  title,
+  paid,
+  issued,
+  issuedLabel,
+  icon,
+}: {
+  tone: PastelCardTone;
+  title: string;
+  paid?: number;
+  issued?: number;
+  issuedLabel?: string;
+  icon: ReactNode;
+}) => {
+  const paidAmount = paid ?? 0;
+  const issuedAmount = issued ?? 0;
+  const percent = issuedAmount > 0 ? Math.min(100, Math.round((paidAmount / issuedAmount) * 100)) : 0;
+
+  return (
+    <PastelCard
+      tone={tone}
+      title={title}
+      icon={icon}
+      value={
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          {formatNaira(paid)}
+          <span className="text-xs font-normal tracking-normal md:text-sm">
+            {issuedLabel ? `${percent}% of ${formatNaira(issued)} ${issuedLabel}` : `of ${formatNaira(issued)}`}
+          </span>
+        </span>
+      }
+      footer={
+        <div className="flex items-center gap-2">
+          <div
+            className="h-2 w-full overflow-hidden rounded-full bg-white/60"
+            role="progressbar"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div className="h-full rounded-full bg-[#1c1b29]" style={{ width: `${percent}%` }} />
+          </div>
+          {!issuedLabel && <span className="shrink-0 font-medium">{percent}%</span>}
+        </div>
+      }
+    />
+  );
+};
 
 type InvoiceFilter = {
   branchSelected?: Branch;
@@ -133,88 +183,70 @@ const AllInvoicesView = ({ saved }: { saved?: SavedInvoiceView }) => {
         loadingTerms={loadingTerms}
       />
 
-      <div className="grid w-full grid-cols-2 gap-3 lg:grid-cols-5">
-        <OverviewCard
-          title="Required Issued"
-          Icon={() => (
-            <div className="bg-bg-basic-teal-subtle border-bg-basic-teal-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-              <FileList3Fill fill="var(--color-icon-default)" />
-            </div>
-          )}
-          value={formatNaira(invoiceData?.totalRequiredIssued ?? invoiceData?.totalIssued)}
+      <div className="grid w-full grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+        <FeeProgressCard
+          tone="blue"
+          title="Required Fees"
+          paid={invoiceData?.totalRequiredPaid ?? invoiceData?.totalPaid}
+          issued={invoiceData?.totalRequiredIssued ?? invoiceData?.totalIssued}
+          icon={<FileList3Fill fill="var(--color-icon-default)" />}
         />
-
-        <OverviewCard
-          title="Required Paid"
-          Icon={() => (
-            <div className="bg-bg-basic-sky-subtle border-bg-basic-sky-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-              <Approve fill="var(--color-icon-default)" />
-            </div>
-          )}
-          value={formatNaira(invoiceData?.totalRequiredPaid ?? invoiceData?.totalPaid)}
+        <FeeProgressCard
+          tone="lilac"
+          title="Optional Fees"
+          paid={invoiceData?.totalOptionalPaid}
+          issued={invoiceData?.totalOptionalIssued}
+          icon={<FileList3Fill fill="var(--color-icon-default)" />}
         />
-
-        <OverviewCard
-          title="Optional Issued"
-          Icon={() => (
-            <div className="bg-bg-basic-teal-subtle border-bg-basic-teal-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-              <FileList3Fill fill="var(--color-icon-default)" />
-            </div>
-          )}
-          value={formatNaira(invoiceData?.totalOptionalIssued)}
+        <FeeProgressCard
+          tone="yellow"
+          title="Total Collected"
+          paid={(invoiceData?.totalRequiredPaid ?? invoiceData?.totalPaid ?? 0) + (invoiceData?.totalOptionalPaid ?? 0)}
+          issued={(invoiceData?.totalRequiredIssued ?? invoiceData?.totalIssued ?? 0) + (invoiceData?.totalOptionalIssued ?? 0)}
+          issuedLabel="invoiced"
+          icon={<Approve fill="var(--color-icon-default)" />}
         />
-
-        <OverviewCard
-          title="Optional Paid"
-          Icon={() => (
-            <div className="bg-bg-basic-sky-subtle border-bg-basic-sky-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-              <Approve fill="var(--color-icon-default)" />
-            </div>
-          )}
-          value={formatNaira(invoiceData?.totalOptionalPaid)}
+        <PastelCard
+          tone="pink"
+          title="Outstanding Fees"
+          icon={<AlertFill fill="var(--color-icon-default)" />}
+          value={formatNaira(invoiceData?.outstandingFees)}
         />
-
-        <div className="col-span-2 lg:col-span-1">
-          <OverviewCard
-            title="Outstanding Fees"
-            Icon={() => (
-              <div className="bg-bg-basic-yellow-subtle border-bg-basic-yellow-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-                <AlertFill fill="var(--color-icon-default)" />
-              </div>
-            )}
-            value={formatNaira(invoiceData?.outstandingFees)}
-          />
-        </div>
       </div>
 
-      <InvoiceSearchAndExport
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        statusFilter={statusFilter}
-        setStatusFilter={setStatusFilter}
-        branches={branches}
-        terms={terms}
-        currentBranchId={effectiveBranchId}
-      />
-
-      {loadingInvoices && <Skeleton className="bg-bg-input-soft! h-screen w-full" />}
-
-      {!loadingInvoices && invoicesError && (
-        <div className="flex justify-center py-12">
-          <ErrorComponent title="Failed to load invoices" {...getRetryErrorProps(invoicesErrorObj, invoicesErrorMessage, () => refetchInvoices())} />
-        </div>
-      )}
-
-      {!invoicesError && !loadingInvoices && (
-        <InvoiceOverviewTable
-          invoices={invoices}
-          loading={loadingInvoices}
-          page={page}
-          setPage={setPage}
-          pageSize={pageSize}
-          totalCount={totalCount}
+      <div className="border-border-default bg-bg-default shadow-light space-y-4 rounded-2xl border p-4 md:p-5">
+        <InvoiceSearchAndExport
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          statusFilter={statusFilter}
+          setStatusFilter={setStatusFilter}
+          branches={branches}
+          terms={terms}
+          currentBranchId={effectiveBranchId}
         />
-      )}
+
+        {loadingInvoices && <Skeleton className="bg-bg-input-soft! h-screen w-full" />}
+
+        {!loadingInvoices && invoicesError && (
+          <div className="flex justify-center py-12">
+            <ErrorComponent
+              title="Failed to load invoices"
+              {...getRetryErrorProps(invoicesErrorObj, invoicesErrorMessage, () => refetchInvoices())}
+            />
+          </div>
+        )}
+
+        {!invoicesError && !loadingInvoices && (
+          <InvoiceOverviewTable
+            invoices={invoices}
+            loading={loadingInvoices}
+            page={page}
+            setPage={setPage}
+            pageSize={pageSize}
+            totalCount={totalCount}
+          />
+        )}
+      </div>
     </div>
   );
 };

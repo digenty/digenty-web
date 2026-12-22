@@ -1,41 +1,58 @@
-import { Building, Flag, Mail, Map, PhoneFill, User } from "@digenty/icons";
+"use client";
+
 import { Parent } from "@/api/types";
 import { ContactDetail } from "@/components/StudentAndParent/ContactDetail";
+import { Pencil } from "lucide-react";
+import { ReactNode } from "react";
+import { useRouter } from "next/navigation";
 
-import { Phone } from "lucide-react";
+const card = "border-border-default bg-bg-default shadow-light rounded-2xl border p-5 md:p-6";
 
+const Field = ({ label, children, className }: { label: string; children: ReactNode; className?: string }) => (
+  <div className={className}>
+    <p className="text-text-muted text-xs">{label}</p>
+    <div className="text-text-default mt-1 text-sm font-medium wrap-break-word">{children || "--"}</div>
+  </div>
+);
+
+/** The right-hand cards of the parent profile: contact details and personal details. */
 export const Biodata = ({ parent }: { parent: Parent }) => {
-  const biodata = [
-    { bio: "Branch", detail: parent.branch, icon: <Building fill="var(--color-icon-default-muted)" /> },
-    { bio: "Gender", detail: parent.gender ? parent.gender.toLowerCase() : "--", icon: <User fill="var(--color-icon-default-muted)" /> },
-    { bio: "Address", detail: parent.address, icon: <Map fill="var(--color-icon-default-muted)" /> },
-    { bio: "Nationality", detail: parent.nationality, icon: <Flag fill="var(--color-icon-default-muted)" /> },
-    { bio: "State of Origin", detail: parent.stateOfOrigin, icon: <Flag fill="var(--color-icon-default-muted)" /> },
-    { bio: "Email Address", detail: parent.email, icon: <Mail fill="var(--color-icon-default-muted)" />, sensitive: true },
-    { bio: "Primary Phone Number", detail: parent.phoneNumber, icon: <Phone size={16} />, sensitive: true },
-    {
-      bio: "Secondary Phone Number",
-      detail: parent.secondaryPhoneNumber,
-      icon: <PhoneFill fill="var(--color-icon-default-muted)" />,
-      sensitive: true,
-    },
-  ];
+  const router = useRouter();
 
   return (
-    <div className="bg-bg-muted border-border-default w-full overflow-hidden rounded-md border p-6">
-      {biodata.map(item => {
-        return (
-          <div key={item.bio} className="border-border-default flex items-center justify-between gap-2 border-b py-2.5 last:border-none">
-            <div className="flex max-w-2/4 flex-1 items-center gap-2">
-              {item.icon}
-              <span className="text-text-muted truncate text-sm font-medium">{item.bio}</span>
-            </div>
-            <span className="text-text-default max-w-2/4 truncate text-right text-sm font-medium capitalize">
-              {item.sensitive ? <ContactDetail value={item.detail} /> : item.detail || "--"}
-            </span>
-          </div>
-        );
-      })}
-    </div>
+    <aside className="space-y-4">
+      <section className={card}>
+        <div className="mb-5 flex items-center justify-between">
+          <h3 className="text-text-default text-base font-semibold">Contact Information</h3>
+          <button
+            type="button"
+            aria-label="Edit parent information"
+            onClick={() => router.push(`/staff/student-and-parent-record/parents/${parent.id}/edit`)}
+            className="text-text-muted hover:text-text-default cursor-pointer"
+          >
+            <Pencil className="size-4" />
+          </button>
+        </div>
+
+        <div className="space-y-5">
+          <Field label="Phone">{parent.phoneNumber ? <ContactDetail value={parent.phoneNumber} /> : ""}</Field>
+          <Field label="Alternate phone">{parent.secondaryPhoneNumber ? <ContactDetail value={parent.secondaryPhoneNumber} /> : ""}</Field>
+          <Field label="Email">{parent.email ? <ContactDetail value={parent.email} /> : ""}</Field>
+          <Field label="Home address">{parent.address}</Field>
+        </div>
+      </section>
+
+      <section className={card}>
+        <h3 className="text-text-default mb-5 text-base font-semibold">Personal</h3>
+        <div className="grid grid-cols-2 gap-5">
+          <Field label="Gender" className="capitalize">
+            {parent.gender?.toLowerCase()}
+          </Field>
+          <Field label="Branch">{parent.branch}</Field>
+          <Field label="Nationality">{parent.nationality}</Field>
+          <Field label="State of origin">{parent.stateOfOrigin}</Field>
+        </div>
+      </section>
+    </aside>
   );
 };

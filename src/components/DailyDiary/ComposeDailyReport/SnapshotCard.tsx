@@ -41,7 +41,7 @@ export const SnapshotCard = ({ fields, values, onChange, disabled }: Props) => {
                     className={cn(
                       "rounded-full border px-3 py-1.5 text-[13px] leading-[18px] transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                       isActive
-                        ? "border-border-blue bg-bg-badge-blue text-text-default font-medium"
+                        ? "border-[#DCE8FF] bg-[#DCE8FF] font-medium text-[#1c1b29]"
                         : "border-border-darker bg-bg-card text-text-muted hover:text-text-default",
                     )}
                   >

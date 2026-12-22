@@ -353,8 +353,8 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
 
   return (
     <section>
-      <div className="mx-auto flex w-full flex-col gap-4 md:w-150 md:px-4">
-        <div className="text-text-default text-lg font-semibold">Academic Session & Term</div>
+      <div className="flex w-full flex-col gap-4">
+        <h2 className="text-text-default text-lg font-semibold md:text-xl">Academic session &amp; terms</h2>
 
         <div className="border-border-default grid w-full grid-cols-1 items-center gap-6 border-b pb-6 md:grid-cols-2">
           <div className="flex flex-col gap-2">
@@ -362,10 +362,10 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
               Academic Session <span className="text-text-destructive text-sm">*</span>
             </Label>
             <Select value={formik.values.name} onValueChange={val => formik.setFieldValue("name", val)}>
-              <SelectTrigger className="text-text-muted bg-bg-input-soft! w-full border-none text-sm font-normal">
+              <SelectTrigger className="text-text-muted bg-bg-default! border-border-default w-full border text-sm font-normal">
                 <SelectValue placeholder="Select Session" />
               </SelectTrigger>
-              <SelectContent className="bg-bg-card border-border-default">
+              <SelectContent className="bg-bg-default shadow-light border-border-default">
                 {getAcademicYears(new Date().getFullYear() - 2).map(session => (
                   <SelectItem key={session} className="text-text-default" value={session}>
                     {session}
@@ -381,10 +381,10 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
               Current Term <span className="text-text-destructive text-sm">*</span>
             </Label>
             <Select value={formik.values.currentTerm} onValueChange={val => formik.setFieldValue("currentTerm", val)}>
-              <SelectTrigger className="text-text-muted bg-bg-input-soft! w-full border-none text-sm font-normal">
+              <SelectTrigger className="text-text-muted bg-bg-default! border-border-default w-full border text-sm font-normal">
                 <SelectValue placeholder="Select Term" />
               </SelectTrigger>
-              <SelectContent className="bg-bg-card border-border-default">
+              <SelectContent className="bg-bg-default shadow-light border-border-default">
                 {terms.map(term => (
                   <SelectItem key={term.label} className="text-text-default" value={term.value}>
                     {term.label}
@@ -403,7 +403,7 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
           <DateRangePicker label="Third Term End Date" date={termDates.thirdTermEnd} setDate={value => setTermDate("thirdTermEnd", value)} />
         </div>
 
-        {isLoadingBranches && <Skeleton className="bg-bg-state-soft! h-100 w-full" />}
+        {isLoadingBranches && <Skeleton className="bg-bg-default! border-border-default h-100 w-full border" />}
         {isError && (
           <div className="flex items-center justify-center py-6">
             <ErrorComponent
@@ -425,22 +425,30 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
               const isBusyWithLevels = isAddingLevel || isRemovingLevel;
 
               return (
-                <div key={branch.branch.id} className="bg-bg-state-soft rounded-md p-1">
+                <div key={branch.branch.id} className="rounded-2xl bg-[#F6F8FC] p-2 dark:bg-white/5">
                   <div className="flex items-center justify-between px-5 py-2">
                     <Badge className="bg-bg-badge-default! text-text-subtle rounded-md">{branch.branch.name}</Badge>
                   </div>
-                  <div className="bg-bg-card flex flex-col gap-4 rounded-md px-5 py-6">
+                  <div className="bg-bg-default shadow-light flex flex-col gap-4 rounded-2xl px-5 py-6">
                     <div className="flex flex-col gap-2">
                       <Label className="text-text-default text-sm font-medium">Branch Name</Label>
-                      <Input className="bg-bg-input-soft! text-text-muted rounded-md border-none" disabled value={String(branch.branch.name)} />
+                      <Input
+                        className="bg-bg-default! border-border-default text-text-muted rounded-xl border"
+                        disabled
+                        value={String(branch.branch.name)}
+                      />
                     </div>
                     <div className="flex flex-col gap-2">
                       <Label className="text-text-default text-sm font-medium">
                         <Map fill="var(--color-icon-default-muted)" /> Branch Address
                       </Label>
-                      <Input className="bg-bg-input-soft! text-text-muted rounded-md border-none" disabled value={String(branch.branch.address)} />
+                      <Input
+                        className="bg-bg-default! border-border-default text-text-muted rounded-xl border"
+                        disabled
+                        value={String(branch.branch.address)}
+                      />
                     </div>
-                    <div className="border-border-darker rounded-md border p-3">
+                    <div className="border-border-default rounded-xl border p-3">
                       <div className="text-text-default mb-3 text-sm font-medium">Select Levels</div>
                       <div className="flex flex-wrap gap-3">
                         {LEVELS.map(level => {
@@ -449,7 +457,7 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
                             <div
                               key={level.value}
                               onClick={() => toggleExistingBranchLevel(branch.branch.id, level.value)}
-                              className="bg-bg-card text-text-default border-border-darker flex h-8 cursor-pointer items-center gap-3 rounded-md border p-2.5 text-sm shadow-xs md:h-9"
+                              className="bg-bg-default shadow-light text-text-default border-border-darker flex h-8 cursor-pointer items-center gap-3 rounded-2xl border p-2.5 text-sm shadow-xs md:h-9"
                             >
                               <Checkbox checked={checked} onCheckedChange={() => toggleExistingBranchLevel(branch.branch.id, level.value)} />
                               {level.label}
@@ -465,7 +473,7 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
                               type="button"
                               disabled={isBusyWithLevels}
                               onClick={() => handleSaveBranchLevels(branch, levelsToAdd, levelsToRemove)}
-                              className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7! w-fit"
+                              className="h-10! w-fit bg-[#FFB8E8]! text-[#1c1b29]! hover:bg-[#ffa6e2]!"
                             >
                               {isBusyWithLevels && <Spinner className="text-text-white-default size-3" />}
                               Save Levels
@@ -484,12 +492,12 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
         {newBranches.length > 0 && (
           <div className="flex flex-col gap-6">
             {newBranches.map(branch => (
-              <div key={branch.id} className="bg-bg-state-soft rounded-md p-1">
-                <div className="bg-bg-card flex flex-col gap-4 rounded-md px-5 py-6">
+              <div key={branch.id} className="rounded-2xl bg-[#F6F8FC] p-2 dark:bg-white/5">
+                <div className="bg-bg-default shadow-light flex flex-col gap-4 rounded-2xl px-5 py-6">
                   <div className="flex flex-col gap-2">
                     <Label className="text-text-default text-sm font-medium">Branch Name</Label>
                     <Input
-                      className="bg-bg-input-soft! text-text-muted rounded-md border-none"
+                      className="bg-bg-default! border-border-default text-text-muted rounded-xl border"
                       placeholder="e.g Lawanson Branch"
                       value={branch.branchName}
                       onChange={e => updateNewBranch(branch.id, "branchName", e.target.value)}
@@ -500,13 +508,13 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
                       <Map fill="var(--color-icon-default-muted)" /> Branch Address
                     </Label>
                     <Input
-                      className="bg-bg-input-soft! text-text-muted rounded-md border-none"
+                      className="bg-bg-default! border-border-default text-text-muted rounded-xl border"
                       placeholder="e.g 11 example street"
                       value={branch.address}
                       onChange={e => updateNewBranch(branch.id, "address", e.target.value)}
                     />
                   </div>
-                  <div className="border-border-darker rounded-md border p-3">
+                  <div className="border-border-default rounded-xl border p-3">
                     <div className="text-text-default mb-3 text-sm font-medium">Select Levels</div>
                     <div className="flex flex-wrap gap-3">
                       {LEVELS.map(level => {
@@ -515,7 +523,7 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
                           <div
                             key={level.value}
                             onClick={() => toggleNewBranchLevel(branch.id, level.value)}
-                            className="bg-bg-card text-text-default border-border-darker flex h-8 cursor-pointer items-center gap-3 rounded-md border p-2.5 text-sm shadow-xs md:h-9"
+                            className="bg-bg-default shadow-light text-text-default border-border-darker flex h-8 cursor-pointer items-center gap-3 rounded-2xl border p-2.5 text-sm shadow-xs md:h-9"
                           >
                             <Checkbox checked={selected} onCheckedChange={() => toggleNewBranchLevel(branch.id, level.value)} />
                             {level.label}
@@ -529,7 +537,7 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
                 <div className="flex items-center justify-between px-2 py-2">
                   <Button
                     type="button"
-                    className="bg-bg-state-soft! hover:bg-bg-state-soft-hover! text-text-muted h-7! w-fit"
+                    className="bg-bg-default! border-border-default hover:bg-bg-state-ghost-hover! text-text-muted h-10! w-fit border"
                     onClick={() => handleCancelNewBranch(branch.id)}
                     disabled={branch.isSubmitting}
                   >
@@ -538,7 +546,7 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
                   <PermissionCheck permissionUtility={canManageSettings}>
                     <Button
                       type="button"
-                      className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7! w-fit"
+                      className="h-10! w-fit bg-[#FFB8E8]! text-[#1c1b29]! hover:bg-[#ffa6e2]!"
                       onClick={() => handleAddBranch(branch.id)}
                       disabled={branch.isSubmitting}
                     >
@@ -555,7 +563,7 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
         <PermissionCheck permissionUtility={canManageSettings}>
           <Button
             type="button"
-            className="text-text-subtle bg-bg-state-soft! hover:bg-bg-state-soft-hover! w-fit text-sm"
+            className="text-text-default bg-bg-default! border-border-default hover:bg-bg-state-ghost-hover! w-fit border text-sm"
             onClick={() => setNewBranches(prev => [...prev, emptyNewBranch()])}
           >
             <AddFill fill="var(--color-icon-default-muted)" className="size-3" /> Add Branch

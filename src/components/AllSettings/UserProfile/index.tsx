@@ -4,6 +4,8 @@ import { CheckboxCircleFill, CircleFill, Edit, IdCard, Mail, Phone, Save, Timee,
 import { Avatar } from "@/components/Avatar";
 
 import { toast } from "@/components/Toast";
+import { PageTrail } from "@/components/PageTrail";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,6 +37,42 @@ type Timezone = {
 type EditProps = "editName" | "editPhoneNum" | "editTimezone" | null;
 
 const PASSWORD_DOTS = 10;
+
+const CARD = "border-border-default bg-bg-default shadow-light flex flex-col gap-5 rounded-2xl border p-4 md:p-6";
+const FIELD = "bg-bg-default! border-border-default text-text-default h-11 rounded-xl border text-sm font-normal";
+const OUTLINE_BTN =
+  "bg-bg-default! border border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 shrink-0 rounded-xl px-4 text-sm font-medium whitespace-nowrap";
+const PINK_BTN = "bg-[#FFB8E8]! hover:bg-[#ffa6e2]! text-[#1c1b29]! h-10 shrink-0 rounded-xl px-4 text-sm font-medium whitespace-nowrap";
+
+const DetailRow = ({
+  icon,
+  label,
+  value,
+  action,
+  children,
+  last,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value?: string;
+  action?: React.ReactNode;
+  children?: React.ReactNode;
+  last?: boolean;
+}) => (
+  <div className={cn("flex flex-col gap-4 py-4 first:pt-0", !last && "border-border-default border-b", last && "pb-0")}>
+    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="flex items-center gap-3">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#F3F4F8] dark:bg-white/10">{icon}</div>
+        <div className="flex min-w-0 flex-col">
+          <span className="text-text-muted text-sm">{label}</span>
+          {value !== undefined && <span className="text-text-default truncate text-sm font-medium md:text-base">{value}</span>}
+        </div>
+      </div>
+      {action}
+    </div>
+    {children}
+  </div>
+);
 
 const getStrengthMeta = (strength: string | undefined) => {
   const normalized = (strength ?? "").toLowerCase().trim();
@@ -193,229 +231,203 @@ export const UserProfile = () => {
     );
   };
 
+  const fullName = `${firstName} ${lastName}`.trim();
+  const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+
+  const cancelName = () => {
+    setFirstName(profileData?.firstName || "");
+    setMiddleName(profileData?.middleName || "");
+    setLastName(profileData?.lastName || "");
+    setEdit(null);
+  };
+
   return (
-    <div className="p-4 md:p-8">
-      <div className="text-text-default mb-8 text-xl font-semibold">Profile</div>
-      <div className="flex w-full flex-col md:max-w-150">
-        <div className="">
-          <div className="text-text-default mb-4 text-sm font-medium">Profile Picture</div>
-          <div className="flex flex-col gap-4">
-            <div className="border-border-default flex items-center gap-4 border-b pb-4">
-              <input
-                ref={inputRef}
-                type="file"
-                accept="image/png,image/jpeg"
-                className="hidden"
-                onChange={handleFileChange}
-                aria-label="Upload profile picture"
-              />
+    <div className="flex flex-col gap-5 px-4 py-5 md:px-8 md:py-8">
+      <div className="flex flex-col gap-1">
+        <PageTrail items={[{ label: "Settings", href: "/staff/settings" }, { label: "Profile" }]} />
+        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Profile</h1>
+        <p className="text-text-muted max-w-xl text-sm">Your own details, signature and password.</p>
+      </div>
 
-              <Avatar className="size-10" url={image} />
-              <Button
-                onClick={handleUploadClick}
-                disabled={isUploading || isPending}
-                className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! rounded-md border text-sm font-medium shadow"
-              >
-                {isUploading || isPending ? <Spinner className="size-3" /> : "Upload"}
-              </Button>
-              <div className="text-text-muted text-xs">JPG or PNG. 1MB Max.</div>
+      <div className="flex w-full max-w-3xl flex-col gap-4">
+        <section className={CARD}>
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/png,image/jpeg"
+            className="hidden"
+            onChange={handleFileChange}
+            aria-label="Upload profile picture"
+          />
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="relative shrink-0">
+              <Avatar className="size-20" url={image} />
+              {!image && initials && <span className="sr-only">{initials}</span>}
             </div>
-            <div className="border-border-default flex flex-col gap-4 border-b pb-4">
-              <div className="flex items-center justify-between">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2">
-                    <User fill="var(--color-icon-default-muted)" />
-                    <div className="text-text-default text-sm font-medium">Name</div>
-                  </div>
-                  <div className="text-text-muted text-sm">{firstName || lastName ? `${firstName} ${lastName}`.trim() : "—-"}</div>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="truncate text-xl font-semibold md:text-2xl">{fullName || "—"}</div>
+              <div className="text-text-muted truncate text-sm">{email || "—"}</div>
+              {role.length > 0 && (
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {role.map(r => (
+                    <span key={r} className="rounded-full bg-[#EDE4FF] px-2.5 py-0.5 text-xs font-medium text-[#4A2FA0]">
+                      {r}
+                    </span>
+                  ))}
                 </div>
-                <Button
-                  onClick={() => setEdit("editName")}
-                  className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! rounded-md border text-sm font-medium shadow"
-                >
-                  <Edit fill="var(--color-icon-default-muted)" /> Edit
-                </Button>
-              </div>
+              )}
+            </div>
+            <div className="flex flex-col items-start gap-1 sm:items-end">
+              <Button onClick={handleUploadClick} disabled={isUploading || isPending} className={OUTLINE_BTN}>
+                {isUploading || isPending ? <Spinner className="size-4" /> : "Change photo"}
+              </Button>
+              <span className="text-text-muted text-xs">JPG or PNG, 1MB max</span>
+            </div>
+          </div>
+        </section>
 
+        <section className={CARD}>
+          <div>
+            <h2 className="text-lg font-semibold md:text-xl">Your details</h2>
+            <p className="text-text-muted text-sm">What the school sees about you.</p>
+          </div>
+
+          <div className="flex flex-col">
+            <DetailRow
+              icon={<User fill="var(--color-icon-default-muted)" />}
+              label="Name"
+              value={fullName || "—"}
+              action={
+                edit !== "editName" && (
+                  <Button onClick={() => setEdit("editName")} className={OUTLINE_BTN}>
+                    <Edit fill="var(--color-icon-default-muted)" /> Edit
+                  </Button>
+                )
+              }
+            >
               {edit === "editName" && (
                 <div className="flex flex-col gap-4">
-                  <div className="flex flex-col gap-2">
-                    <Label className="text-text-default text-sm font-medium">First Name</Label>
-                    <Input
-                      className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm font-normal"
-                      value={firstName}
-                      onChange={e => setFirstName(e.target.value)}
-                      placeholder="First name"
-                    />
+                  <div className="grid gap-4 md:grid-cols-3">
+                    <div className="flex flex-col gap-1.5">
+                      <Label className="text-text-default text-sm font-medium">First name</Label>
+                      <Input className={FIELD} value={firstName} onChange={e => setFirstName(e.target.value)} placeholder="First name" />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <Label className="text-text-default text-sm font-medium">Middle name</Label>
+                      <Input className={FIELD} value={middleName} onChange={e => setMiddleName(e.target.value)} placeholder="Middle name" />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <Label className="text-text-default text-sm font-medium">Last name</Label>
+                      <Input className={FIELD} value={lastName} onChange={e => setLastName(e.target.value)} placeholder="Last name" />
+                    </div>
                   </div>
-
-                  <div className="flex flex-col gap-2">
-                    <Label className="text-text-default text-sm font-medium">Middle Name</Label>
-                    <Input
-                      className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm font-normal"
-                      value={middleName}
-                      onChange={e => setMiddleName(e.target.value)}
-                      placeholder="Middle name"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <Label className="text-text-default text-sm font-medium">Last Name</Label>
-                    <Input
-                      className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm font-normal"
-                      value={lastName}
-                      onChange={e => setLastName(e.target.value)}
-                      placeholder="Last name"
-                    />
-                  </div>
-
-                  <div className="flex items-center gap-4">
-                    <Button
-                      className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! w-fit rounded-md border text-sm font-medium"
-                      onClick={() => {
-                        setFirstName(profileData?.firstName || "");
-                        setMiddleName(profileData?.middleName || "");
-                        setLastName(profileData?.lastName || "");
-                        setEdit(null);
-                      }}
-                    >
+                  <div className="flex items-center gap-2">
+                    <Button className={OUTLINE_BTN} onClick={cancelName}>
                       Cancel
                     </Button>
-                    <Button
-                      className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7!"
-                      onClick={() => handleSaveProfile({ firstName, middleName, lastName })}
-                      disabled={isPending}
-                    >
-                      {isPending ? <Spinner className="size-3" /> : <Save fill="var(--color-icon-white-default)" />}
+                    <Button className={PINK_BTN} onClick={() => handleSaveProfile({ firstName, middleName, lastName })} disabled={isPending}>
+                      {isPending ? <Spinner className="size-4" /> : <Save fill="#1c1b29" />}
                       Save
                     </Button>
                   </div>
                 </div>
               )}
-            </div>
-          </div>
-        </div>
+            </DetailRow>
 
-        <div className="border-border-default border-b py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <Phone fill="var(--color-icon-default-muted)" />
-                <div className="text-text-default text-sm font-medium">Phone Number</div>
-              </div>
-              <div className="text-text-muted text-sm">{phoneNumber || "—-"}</div>
-            </div>
-            <Button
-              onClick={() => setEdit("editPhoneNum")}
-              className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! rounded-md border text-sm font-medium shadow"
+            <DetailRow
+              icon={<Phone fill="var(--color-icon-default-muted)" />}
+              label="Phone number"
+              value={phoneNumber || "—"}
+              action={
+                edit !== "editPhoneNum" && (
+                  <Button onClick={() => setEdit("editPhoneNum")} className={OUTLINE_BTN}>
+                    <Edit fill="var(--color-icon-default-muted)" /> Edit
+                  </Button>
+                )
+              }
             >
-              <Edit fill="var(--color-icon-default-muted)" /> Edit
-            </Button>
-          </div>
-          {edit === "editPhoneNum" && (
-            <div className="mt-4">
-              <div className="flex flex-col gap-2">
-                <Label className="text-text-default text-sm font-medium">Phone Number</Label>
-                <Input
-                  className="bg-bg-input-soft! text-text-default rounded-md border-none text-sm font-normal"
-                  value={phoneNumber}
-                  onChange={e => setPhoneNumber(e.target.value)}
-                  placeholder="e.g. 09040000000"
-                />
-              </div>
+              {edit === "editPhoneNum" && (
+                <div className="flex flex-col gap-4">
+                  <div className="flex max-w-sm flex-col gap-1.5">
+                    <Label className="text-text-default text-sm font-medium">Phone number</Label>
+                    <Input className={FIELD} value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} placeholder="e.g. 09040000000" />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      className={OUTLINE_BTN}
+                      onClick={() => {
+                        setPhoneNumber(profileData?.phoneNumber || "");
+                        setEdit(null);
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button className={PINK_BTN} onClick={() => handleSaveProfile({ phoneNumber })} disabled={isPending}>
+                      {isPending ? <Spinner className="size-4" /> : <Save fill="#1c1b29" />}
+                      Save
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </DetailRow>
 
-              <div className="mt-4 flex items-center gap-4">
-                <Button
-                  className="text-text-default border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-7! w-fit rounded-md border text-sm font-medium"
-                  onClick={() => {
-                    setPhoneNumber(profileData?.phoneNumber || "");
-                    setEdit(null);
+            <DetailRow icon={<Mail fill="var(--color-icon-default-muted)" />} label="Email address" value={email || "—"} />
+            <DetailRow icon={<IdCard fill="var(--color-icon-default-muted)" />} label="Role" value={role.length > 0 ? role.join(", ") : "—"} />
+
+            <DetailRow
+              icon={<Timee fill="var(--color-icon-default-muted)" />}
+              label="Time zone"
+              action={
+                <SearchableSelect
+                  options={uniqueTimezones}
+                  value={timeZone}
+                  onValueChange={val => {
+                    setTimeZone(val);
+                    handleSaveProfile({ timezone: val });
                   }}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! flex h-7! items-center gap-1"
-                  onClick={() => handleSaveProfile({ phoneNumber })}
-                  disabled={isPending}
-                >
-                  {isPending ? <Spinner className="size-3" /> : <Save fill="var(--color-icon-white-default)" />}
-                  Save
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="border-border-default flex items-center justify-between border-b py-4">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <Mail fill="var(--color-icon-default-muted)" />
-              <div className="text-text-default text-sm font-medium">Email Address</div>
-            </div>
-            <div className="text-text-muted text-sm">{email || "—-"}</div>
+                  placeholder="Select Time Zone"
+                  searchPlaceholder="Search time zone..."
+                  className="border-border-default h-10! w-full rounded-xl border md:w-72"
+                />
+              }
+              last
+            />
           </div>
-        </div>
-
-        <div className="border-border-default flex items-center justify-between border-b py-4">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <IdCard fill="var(--color-icon-default-muted)" />
-              <div className="text-text-default text-sm font-medium">Role</div>
-            </div>
-            <div className="text-text-muted text-sm">{role.length > 0 ? role.map(rol => rol).join(", ") : "—-"}</div>
-          </div>
-        </div>
-
-        <div className="border-border-default flex flex-col gap-3 border-b py-4 md:h-20 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <Timee fill="var(--color-icon-default-muted)" />
-              <div className="text-text-default text-sm font-medium">Time Zone</div>
-            </div>
-          </div>
-          <SearchableSelect
-            options={uniqueTimezones}
-            value={timeZone}
-            onValueChange={val => {
-              setTimeZone(val);
-              handleSaveProfile({ timezone: val });
-            }}
-            placeholder="Select Time Zone"
-            searchPlaceholder="Search time zone..."
-            className="border-border-darker h-8! w-full rounded-md border md:w-auto"
-          />
-        </div>
+        </section>
 
         {canSign && <SignatureSection signature={profileData?.signature} isSaving={isPending} onSave={handleSaveSignature} />}
 
-        <div className="border-border-default flex flex-col gap-3 border-b py-4 md:flex-row md:items-center md:justify-between md:gap-4">
-          <Label className="text-text-default text-sm font-medium">Password</Label>
-          <div className="flex flex-wrap items-center gap-1">
-            {isLoadingSecurity ? (
-              <Skeleton className="h-4 w-32" />
-            ) : (
-              <>
-                <div className="flex flex-wrap gap-1">
-                  {Array.from({ length: PASSWORD_DOTS }).map((_, i) => (
-                    <CircleFill key={i} fill={i < strengthMeta.filled ? strengthMeta.color : "var(--color-icon-default)"} />
-                  ))}
-                </div>
-                <div className="flex items-center gap-1">
-                  <CheckboxCircleFill fill={strengthMeta.color} className="size-3" />
-                  <div className={`text-sm font-medium ${strengthMeta.textClass}`}>{strengthMeta.label}</div>
-                </div>
-              </>
-            )}
+        <section className={CARD}>
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold md:text-xl">Password</h2>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                {isLoadingSecurity ? (
+                  <Skeleton className="h-4 w-32" />
+                ) : (
+                  <>
+                    <div className="flex flex-wrap gap-1">
+                      {Array.from({ length: PASSWORD_DOTS }).map((_, i) => (
+                        <CircleFill key={i} fill={i < strengthMeta.filled ? strengthMeta.color : "var(--color-icon-default)"} />
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <CheckboxCircleFill fill={strengthMeta.color} className="size-3" />
+                      <div className={`text-sm font-medium ${strengthMeta.textClass}`}>{strengthMeta.label}</div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+            <Button
+              disabled={isSendingOtp}
+              onClick={handleChangePassword}
+              className={cn(OUTLINE_BTN, "w-fit disabled:cursor-not-allowed disabled:opacity-60")}
+            >
+              {isSendingOtp && <Spinner className="size-4" />} Change password
+            </Button>
           </div>
-          <Button
-            disabled={isSendingOtp}
-            onClick={handleChangePassword}
-            className="border-border-darker text-text-default bg-bg-state-secondary! h-8 w-fit rounded-md border disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isSendingOtp && <Spinner className="size-3" />} Change Password
-          </Button>
-        </div>
+        </section>
       </div>
 
       <ChangePasswordDialog open={open} setOpen={setOpen} />

@@ -136,7 +136,7 @@ export const MessageEditor = ({ value, onChange, error, channel }: MessageEditor
 
       <div
         className={cn(
-          "border-border-default focus-within:border-ring focus-within:ring-border-highlight overflow-hidden rounded-md border focus-within:ring-2",
+          "border-border-default focus-within:border-ring focus-within:ring-border-highlight overflow-hidden rounded-xl border focus-within:ring-2",
           error && "border-red-500",
         )}
       >

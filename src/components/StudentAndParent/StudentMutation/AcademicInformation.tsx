@@ -14,14 +14,16 @@ import { Label } from "../../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../ui/select";
 import { AdmissionStatusValues, BoardingStatusValues } from "../constants";
 import { StudentInputValues } from "../types";
-import { AdmissionNumberField } from "./AdmissionNumberField";
+import { AdmissionNumberClash, AdmissionNumberField } from "./AdmissionNumberField";
 
 export const AcademicInformation = ({
   formik,
   onAdmissionNumberGenerated,
+  admissionClash,
 }: {
   formik: FormikProps<StudentInputValues>;
   onAdmissionNumberGenerated?: (number: string) => void;
+  admissionClash?: AdmissionNumberClash | null;
 }) => {
   const [classId, setClassId] = useState<number | null>(null);
   const [branchId, setBranchId] = useState<number | undefined>();
@@ -148,7 +150,7 @@ export const AcademicInformation = ({
           )}
         </div>
 
-        <AdmissionNumberField formik={formik} onGenerated={onAdmissionNumberGenerated} />
+        <AdmissionNumberField formik={formik} onGenerated={onAdmissionNumberGenerated} clash={admissionClash} />
 
         <div className="space-y-2">
           <Label htmlFor="joinedSchoolSession" className="text-text-default text-sm font-medium">

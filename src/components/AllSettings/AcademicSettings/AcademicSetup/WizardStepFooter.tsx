@@ -22,12 +22,12 @@ export const WizardStepFooter = ({
   showContinueArrow?: boolean;
 }) => {
   return (
-    <div className="border-border-default bg-bg-default fixed right-0 bottom-0 left-0 z-10 flex justify-between border-t px-4 py-3 md:left-(--sidebar-w) lg:px-40">
+    <div className="border-border-default mt-6 flex w-full items-center justify-between gap-3 border-t pt-4">
       <Button
         type="button"
         onClick={onBack}
         disabled={backDisabled || !onBack}
-        className="border-border-darker text-text-default flex h-9! items-center gap-1 rounded-full border bg-transparent! px-4 disabled:opacity-40"
+        className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! flex h-10 items-center gap-1 rounded-xl border px-4 text-sm font-medium whitespace-nowrap disabled:opacity-40"
       >
         <ChevronLeft className="size-4" /> Back
       </Button>
@@ -36,9 +36,9 @@ export const WizardStepFooter = ({
         type="button"
         onClick={onContinue}
         disabled={continueDisabled}
-        className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! flex h-9! items-center gap-1 rounded-full px-5"
+        className="flex h-10 items-center gap-1 rounded-xl bg-[#FFB8E8]! px-5 text-sm font-medium whitespace-nowrap text-[#1c1b29]! hover:bg-[#ffa6e2]!"
       >
-        {isLoading && <Spinner className="text-text-white-default size-4" />}
+        {isLoading && <Spinner className="size-4" />}
         {continueLabel} {showContinueArrow && <ChevronRight className="size-4" />}
       </Button>
     </div>

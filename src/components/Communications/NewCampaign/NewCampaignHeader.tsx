@@ -29,18 +29,18 @@ export const NewCampaignHeader = ({ totalCost, scheduled, onSaveDraft, onSchedul
   const ctaLabel = scheduled ? `Pay ${formattedCost} & Schedule` : `Pay ${formattedCost} & Continue`;
 
   return (
-    <div className="border-border-default bg-bg-card-subtle border-b px-4 py-3 md:px-8">
+    <div className="px-4 py-4 md:px-8 md:pt-6">
       <div className="mb-2 md:hidden">
         <BackLink href="/staff/communications" />
       </div>
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <h1 className="text-text-default text-xl font-semibold">New Campaign</h1>
+        <h1 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">New Campaign</h1>
 
         <div className="flex flex-wrap items-center gap-2">
           <Button
             onClick={onSaveDraft}
-            className="bg-bg-state-secondary text-text-default border-border-darker flex h-8 items-center gap-1 border px-2.5 py-1.5 text-sm font-medium"
+            className="bg-bg-default text-text-default border-border-default flex h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-medium"
           >
             <Save fill="var(--color-icon-default-muted)" className="size-4" />
             Save as Draft
@@ -49,7 +49,7 @@ export const NewCampaignHeader = ({ totalCost, scheduled, onSaveDraft, onSchedul
           {!scheduled && (
             <Button
               onClick={onSchedule}
-              className="bg-bg-state-secondary text-text-default border-border-darker flex h-8 items-center gap-1 border px-2.5 py-1.5 text-sm font-medium"
+              className="bg-bg-default text-text-default border-border-default flex h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-medium"
             >
               <CalendarEventFill fill="var(--color-icon-default-muted)" className="size-4" />
               Schedule
@@ -59,9 +59,9 @@ export const NewCampaignHeader = ({ totalCost, scheduled, onSaveDraft, onSchedul
           <Button
             onClick={onSubmit}
             disabled={submitting}
-            className="bg-bg-state-primary hover:bg-bg-state-primary/90! text-text-white-default flex h-8 items-center gap-1 px-2.5 py-1.5 text-sm font-medium"
+            className="flex h-10 items-center gap-1.5 rounded-xl bg-[#FFB8E8] px-4 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
           >
-            <CalendarEventFill fill="var(--color-icon-white-default)" className="size-4" />
+            <CalendarEventFill fill="#1c1b29" className="size-4" />
             {isMobile ? ctaLabel.replace(" & Continue", "").replace(" & Schedule", "") : ctaLabel}
           </Button>
         </div>

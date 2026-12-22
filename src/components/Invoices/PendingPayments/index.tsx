@@ -8,7 +8,7 @@ import { BillFill, QuickReferenceAll } from "@digenty/icons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DataTable } from "@/components/DataTable";
-import { OverviewCard } from "@/components/OverviewCard";
+import { PastelCard } from "@/components/PastelCard";
 import { SearchInput } from "@/components/SearchInput";
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
 import { useGetBranches } from "@/hooks/queryHooks/useBranch";
@@ -93,15 +93,7 @@ const PendingPaymentsView = ({ saved, highlightId }: { saved?: SavedView; highli
   return (
     <div className="space-y-4 md:space-y-6">
       <div className="grid w-full grid-cols-1 gap-3 md:grid-cols-2">
-        <OverviewCard
-          title="Awaiting Review"
-          Icon={() => (
-            <div className="bg-bg-basic-orange-subtle border-bg-basic-orange-accent flex h-5 w-5 items-center justify-center rounded-xs border p-1">
-              <BillFill fill="var(--color-icon-default)" />
-            </div>
-          )}
-          value={formatNaira(data?.totalAmount)}
-        />
+        <PastelCard tone="pink" title="Awaiting Review" icon={<BillFill fill="var(--color-icon-default)" />} value={formatNaira(data?.totalAmount)} />
       </div>
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center">

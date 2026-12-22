@@ -140,6 +140,10 @@ export const formatRelativeDate = (date: Date) => {
   return `${months} months ago`;
 };
 
+// The backend stores person names trimmed and in UPPERCASE ("ODUNUKWE"); show them as "Odunukwe", "Mary-Jane", "O'Neil".
+export const formatPersonName = (value?: string | null) =>
+  (value ?? "").toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_m, sep: string, ch: string) => sep + ch.toUpperCase());
+
 export const toTitleCase = (value: string) =>
   value
     .replaceAll("_", " ")

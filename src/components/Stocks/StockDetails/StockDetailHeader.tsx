@@ -69,14 +69,14 @@ export const StockDetailHeader = ({ stock }: Props) => {
         </Modal>
       )}
 
-      <div className="border-border-default flex w-full flex-col gap-3 rounded-md border p-3 md:flex-row md:items-center md:justify-between md:p-6">
-        <div className="flex items-center gap-2">
-          <Image src={image} alt="stock image" width={64} height={64} className="rounded-md object-cover" />
+      <div className="flex w-full flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center gap-4">
+          <Image src={image} alt="stock image" width={64} height={64} className="size-16 rounded-2xl bg-[#DCE8FF] object-cover" />
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-1">
-              <div className="text-text-default text-lg font-semibold">{name}</div>
+              <div className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">{name}</div>
               {categoryName && (
-                <Badge className="bg-bg-badge-lime text-bg-basic-lime-strong border-border-default rounded-md border font-medium">
+                <Badge className="bg-bg-badge-lime text-bg-basic-lime-strong rounded-full border-transparent px-2.5 font-medium">
                   {categoryName}
                 </Badge>
               )}
@@ -85,7 +85,7 @@ export const StockDetailHeader = ({ stock }: Props) => {
           </div>
         </div>
 
-        <div className="border-border-default flex items-center gap-3 border-t pt-4 md:border-none md:p-0">
+        <div className="flex items-center gap-3">
           {/* <PermissionCheck permissionUtility={canDeleteStock}>
             <Button
               onClick={() => setConfirmDelete(true)}
@@ -97,9 +97,9 @@ export const StockDetailHeader = ({ stock }: Props) => {
           <PermissionCheck permissionUtility={canManageStock}>
             <Button
               onClick={() => stock?.id && router.push(`/staff/stock/add-stock?id=${stock.id}`)}
-              className="border-border-darker text-text-default bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-8! rounded-md border text-sm font-medium"
+              className="border-border-default text-text-default bg-bg-default! hover:bg-bg-state-secondary-hover! h-10! gap-1.5 rounded-xl border px-4 text-sm font-medium"
             >
-              <Edit fill="var(--color-icon-default)" /> Edit Stock
+              <Edit fill="var(--color-icon-default)" className="size-4" /> Edit item
             </Button>
           </PermissionCheck>
         </div>

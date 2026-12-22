@@ -2,13 +2,11 @@
 
 import { BillingHistoryDto, SubscriptionStatus } from "@/api/subscription";
 import { DataTable } from "@/components/DataTable";
-import { AddFill, AlertFill, Group, ListCheck, VipDiamond } from "@digenty/icons";
+import { AddFill, AlertFill, ListCheck, VipDiamond } from "@digenty/icons";
 import { Modal } from "@/components/Modal";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canManageSettings } from "@/lib/permissions/settings";
-import { paymentStatus } from "@/components/Status";
 import { toast } from "@/components/Toast";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCancelSubscription, useGetBillingHistory, useGetCurrentSubscription, useRenewSubscription } from "@/hooks/queryHooks/useSubscription";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -26,12 +24,24 @@ import { getApiErrorReason } from "@/lib/apiError";
 
 const PAGE_SIZE = 10;
 
-const STATUS_BADGE_CLASS: Record<SubscriptionStatus, string> = {
-  ACTIVE: "bg-bg-badge-green text-bg-basic-green-strong",
-  PENDING: "bg-bg-badge-orange text-bg-basic-orange-strong",
-  EXPIRED: "bg-bg-badge-red text-bg-basic-red-strong",
-  CANCELLED: "bg-bg-badge-red text-bg-basic-red-strong",
+const STATUS_PILL: Record<SubscriptionStatus, string> = {
+  ACTIVE: "bg-white text-[#1B7A4B]",
+  PENDING: "bg-white text-[#9A6700]",
+  EXPIRED: "bg-white text-[#B42318]",
+  CANCELLED: "bg-white text-[#B42318]",
 };
+
+const PAY_PILL: Record<string, string> = {
+  Paid: "bg-[#E3F6EA] text-[#1B7A4B]",
+  Failed: "bg-[#FFE3E1] text-[#B42318]",
+  Pending: "bg-[#FFF1CC] text-[#9A6700]",
+};
+
+const PayPill = ({ status }: { status: string }) => (
+  <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium", PAY_PILL[status] ?? "text-text-muted bg-[#F3F4F8]")}>
+    {status}
+  </span>
+);
 
 const toRow = (dto: BillingHistoryDto): BillingHistoryRow => ({
   period: `${format(dto.periodStart, "MMM dd, yyyy")} – ${format(dto.periodEnd, "MMM dd, yyyy")}`,
@@ -41,8 +51,8 @@ const toRow = (dto: BillingHistoryDto): BillingHistoryRow => ({
 });
 
 const BillingHistoryMobileCard = ({ row }: { row: BillingHistoryRow }) => (
-  <div className="border-border-default bg-bg-default overflow-hidden rounded-lg border">
-    <div className="bg-bg-subtle flex items-center justify-between gap-3 px-4 py-3">
+  <div className="border-border-default bg-bg-default overflow-hidden rounded-2xl border">
+    <div className="flex items-center justify-between gap-3 bg-[#F6F8FC] px-4 py-3 dark:bg-white/5">
       <span className="text-text-default text-sm font-medium">{row.period}</span>
       <button type="button" className="text-text-muted cursor-pointer" aria-label="Actions">
         <MoreHorizontal className="h-4 w-4" />
@@ -54,7 +64,7 @@ const BillingHistoryMobileCard = ({ row }: { row: BillingHistoryRow }) => (
     </div>
     <div className="border-border-default flex items-center justify-between border-t px-4 py-3">
       <span className="text-text-muted text-sm">Status</span>
-      {paymentStatus(row.status)}
+      <PayPill status={row.status} />
     </div>
     <div className="border-border-default flex items-center justify-between border-t px-4 py-3">
       <span className="text-text-muted text-sm">Amount</span>
@@ -104,14 +114,14 @@ const CancelSubscriptionModal = ({ open, setOpen, subscriptionId }: CancelSubscr
             <Button
               onClick={handleConfirm}
               disabled={isPending}
-              className="bg-bg-state-destructive hover:bg-bg-state-destructive-hover! text-text-white-default h-7 rounded-md px-3 text-sm font-medium"
+              className="bg-bg-state-destructive hover:bg-bg-state-destructive-hover! text-text-white-default h-10 rounded-xl px-4 text-sm font-medium"
             >
               {isPending ? "Cancelling…" : "Yes, cancel"}
             </Button>
           }
         >
           <div className="flex flex-col gap-4 p-4">
-            <div className="bg-bg-badge-red flex gap-3 rounded-md p-3">
+            <div className="flex gap-3 rounded-xl bg-[#FFE3E1] p-3">
               <AlertFill fill="var(--color-icon-destructive)" className="mt-0.5 h-4 w-4 shrink-0" />
               <p className="text-text-subtle text-xs leading-relaxed">
                 Cancelling your subscription will end your access to all paid features at the end of the current billing period. This action cannot be
@@ -124,7 +134,7 @@ const CancelSubscriptionModal = ({ open, setOpen, subscriptionId }: CancelSubscr
       ) : (
         <MobileDrawer open={open} setIsOpen={setOpen} title="Cancel Subscription">
           <div className="flex flex-col gap-4 p-4">
-            <div className="bg-bg-badge-red flex gap-3 rounded-md p-3">
+            <div className="flex gap-3 rounded-xl bg-[#FFE3E1] p-3">
               <AlertFill fill="var(--color-icon-destructive)" className="mt-0.5 h-4 w-4 shrink-0" />
               <p className="text-text-subtle text-xs leading-relaxed">
                 Cancelling your subscription will end your access to all paid features at the end of the current billing period. This action cannot be
@@ -137,13 +147,15 @@ const CancelSubscriptionModal = ({ open, setOpen, subscriptionId }: CancelSubscr
           <DrawerFooter className="border-border-default border-t">
             <div className="flex justify-between">
               <DrawerClose asChild>
-                <Button className="bg-bg-state-soft text-text-subtle h-7! rounded-md! px-4 py-2 text-sm font-medium">Keep Subscription</Button>
+                <Button className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium">
+                  Keep Subscription
+                </Button>
               </DrawerClose>
 
               <Button
                 onClick={handleConfirm}
                 disabled={isPending}
-                className="bg-bg-state-destructive hover:bg-bg-state-destructive-hover! text-text-white-default h-7! rounded-md px-3 text-sm font-medium"
+                className="bg-bg-state-destructive hover:bg-bg-state-destructive-hover! text-text-white-default h-10! rounded-xl px-4 text-sm font-medium"
               >
                 {isPending && <Spinner className="text-text-white-default" />}
                 {isPending ? "Cancelling…" : "Yes, cancel"}
@@ -170,7 +182,7 @@ const billingColumns: ColumnDef<BillingHistoryRow>[] = [
   {
     accessorKey: "status",
     header: () => <div className="text-text-muted text-sm font-medium">Status</div>,
-    cell: ({ row }) => paymentStatus(row.original.status),
+    cell: ({ row }) => <PayPill status={row.original.status} />,
   },
   {
     accessorKey: "amount",
@@ -226,126 +238,132 @@ export const SubscriptionDashboard = () => {
     });
   };
 
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-text-default text-lg font-semibold sm:text-xl">Subscription</h2>
-        <Button
-          asChild
-          variant="ghost"
-          className="bg-bg-state-soft hover:bg-bg-state-soft-hover! text-text-subtle h-8 shrink-0 rounded-md px-2.5! text-sm font-medium"
-        >
-          <Link href="/staff/settings/subscription/plans">
-            <ListCheck fill="var(--color-icon-default-muted)" className="size-3" />
-            See All Plans
-          </Link>
-        </Button>
-      </div>
+  const planName = subscription?.data?.planName ? subscription.data.planName.toLowerCase() : "";
+  const isFull = studentCapacityTotal > 0 && studentCapacityUsed >= studentCapacityTotal;
+  const status = subscription?.data?.status as SubscriptionStatus | undefined;
+  const endDate = subscription?.data?.endDate ? format(new Date(subscription.data.endDate), "d MMM yyyy") : null;
 
-      <div className="bg-bg-subtle border-border-default flex w-full max-w-81 flex-col gap-6 rounded-lg border p-4 sm:p-6">
-        {isLoadingSubscription ? (
+  return (
+    <div className="flex flex-col gap-4">
+      {subscription && cancelOpen && (
+        <CancelSubscriptionModal open={cancelOpen} setOpen={setCancelOpen} subscriptionId={subscription?.data?.subscriptionId} />
+      )}
+
+      <section className="relative flex flex-col gap-5 overflow-hidden rounded-2xl bg-[#14131F] p-4 text-white md:p-6">
+        <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-[#FFB8E8]/20 blur-3xl" />
+        {isLoadingSubscription || !subscription ? (
           <div className="flex flex-col gap-3">
-            <div className="bg-bg-state-soft h-4 w-24 animate-pulse rounded" />
-            <div className="bg-bg-state-soft h-3 w-40 animate-pulse rounded" />
-            <div className="bg-bg-state-soft h-1 w-full animate-pulse rounded-full" />
+            <div className="h-4 w-24 animate-pulse rounded bg-white/20" />
+            <div className="h-8 w-40 animate-pulse rounded bg-white/20" />
+            <div className="h-24 w-full animate-pulse rounded-2xl bg-white/10" />
           </div>
         ) : (
-          subscription && (
-            <>
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center justify-between">
-                  <p className="text-text-default text-xs font-medium">Main Campus</p>
-                  <Badge
-                    className={cn(
-                      "border-border-default h-5 rounded-md px-1.5 text-xs font-medium",
-                      STATUS_BADGE_CLASS[subscription?.data?.status] ?? STATUS_BADGE_CLASS.PENDING,
-                    )}
-                  >
-                    {subscriptionStatusLabel[subscription?.data?.status] ?? subscription?.data?.status}
-                  </Badge>
-                </div>
-                <p className="text-text-muted text-xs capitalize">{subscription?.data?.planName.toLowerCase()} Plan</p>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Group fill="var(--color-icon-default-muted)" className="h-4 w-4" />
-                    <span className="text-text-default text-sm font-medium">Student Capacity</span>
+          <>
+            <div className="relative flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-xs font-medium tracking-wide text-white/60 uppercase">Your plan</div>
+                <div className="mt-1 text-4xl font-semibold tracking-tight capitalize">{planName}</div>
+                {endDate && (
+                  <div className="text-sm text-white/70">
+                    {isInactive ? "ended" : "renews"} {endDate}
                   </div>
-                  <span className="text-text-muted text-sm">
-                    {studentCapacityUsed} / {studentCapacityTotal}
-                  </span>
-                </div>
-                <div className="bg-bg-basic-gray-alpha-10 h-1 w-full overflow-hidden rounded-full">
-                  <div className="bg-bg-basic-emerald-accent h-full rounded-full" style={{ width: `${percentUsed}%` }} />
-                </div>
+                )}
               </div>
+              <span className={cn("shrink-0 rounded-full px-3 py-1 text-xs font-medium", status ? STATUS_PILL[status] : STATUS_PILL.PENDING)}>
+                {status ? (subscriptionStatusLabel[status] ?? status) : ""}
+              </span>
+            </div>
 
+            <div className="bg-bg-default text-text-default relative flex flex-col gap-3 rounded-2xl p-4 md:p-5">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-base font-semibold">Student places</span>
+                <span className="text-text-muted text-sm">
+                  <span className="text-text-default text-2xl font-semibold">{studentCapacityUsed}</span> of {studentCapacityTotal} used
+                </span>
+              </div>
+              <div className="h-3 w-full overflow-hidden rounded-full bg-[#EEF0F5] dark:bg-white/10">
+                <div
+                  className={cn("h-full rounded-full transition-all", isFull ? "bg-[#EF4444]" : percentUsed > 85 ? "bg-[#F59E0B]" : "bg-[#22C55E]")}
+                  style={{ width: `${percentUsed}%` }}
+                />
+              </div>
+              {isFull && <p className="text-sm text-[#B42318]">Full — new students can&apos;t be admitted until you add places.</p>}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
               {isActive && (
                 <>
-                  <div className="flex items-center gap-3">
-                    <PermissionCheck permissionUtility={canManageSettings}>
-                      <Button
-                        asChild
-                        variant="ghost"
-                        className="bg-bg-state-soft hover:bg-bg-state-soft-hover! text-text-subtle h-7 flex-1 rounded-md text-xs font-medium"
-                      >
-                        <Link href="/staff/settings/subscription/add-students">
-                          <AddFill fill="var(--color-icon-default-subtle)" className="size-3" />
-                          Add Students
-                        </Link>
-                      </Button>
-                    </PermissionCheck>
-                    <PermissionCheck permissionUtility={canManageSettings}>
-                      <Button
-                        asChild
-                        variant="ghost"
-                        className="bg-bg-state-soft hover:bg-bg-state-soft-hover! text-text-informative h-7 flex-1 rounded-md text-xs font-medium"
-                      >
-                        <Link href="/staff/settings/subscription/upgrade">
-                          <VipDiamond fill="var(--color-icon-informative)" className="h-3.5 w-3.5" />
-                          Upgrade Plan
-                        </Link>
-                      </Button>
-                    </PermissionCheck>
-                  </div>
                   <PermissionCheck permissionUtility={canManageSettings}>
-                    <button
-                      type="button"
-                      onClick={() => setCancelOpen(true)}
-                      className="text-text-destructive hover:text-text-destructive/80 w-fit cursor-pointer text-xs font-medium transition-colors"
+                    <Button
+                      asChild
+                      variant="ghost"
+                      className="h-9 gap-2 rounded-lg bg-[#FFB8E8]! px-4! text-sm font-medium whitespace-nowrap text-[#1c1b29]! hover:bg-[#ffa6e2]!"
                     >
-                      Cancel Subscription
-                    </button>
+                      <Link href="/staff/settings/subscription/add-students">
+                        <AddFill fill="#1c1b29" className="size-3.5" />
+                        Add student places
+                      </Link>
+                    </Button>
+                  </PermissionCheck>
+                  <PermissionCheck permissionUtility={canManageSettings}>
+                    <Button
+                      asChild
+                      variant="ghost"
+                      className="h-9 gap-2 rounded-lg border-0 bg-white! px-4! text-sm font-medium whitespace-nowrap text-[#1c1b29]! hover:bg-white/90!"
+                    >
+                      <Link href="/staff/settings/subscription/upgrade">
+                        <VipDiamond fill="#1c1b29" className="size-4" />
+                        Change plan
+                      </Link>
+                    </Button>
                   </PermissionCheck>
                 </>
               )}
-
               {isInactive && (
                 <PermissionCheck permissionUtility={canManageSettings}>
                   <Button
                     variant="ghost"
                     onClick={handleRenew}
                     disabled={isRenewing}
-                    className="bg-bg-state-soft hover:bg-bg-state-soft-hover! text-text-informative h-7 w-full rounded-md text-xs font-medium"
+                    className="h-9 gap-2 rounded-lg bg-[#FFB8E8]! px-4! text-sm font-medium whitespace-nowrap text-[#1c1b29]! hover:bg-[#ffa6e2]!"
                   >
-                    <VipDiamond fill="var(--color-icon-informative)" className="h-3.5 w-3.5" />
-                    {isRenewing ? "Redirecting…" : "Renew Plan"}
+                    <VipDiamond fill="#1c1b29" className="size-4" />
+                    {isRenewing ? "Redirecting…" : "Renew plan"}
                   </Button>
                 </PermissionCheck>
               )}
-            </>
-          )
+            </div>
+
+            <div className="relative flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+              <Button
+                asChild
+                variant="ghost"
+                className="h-9 gap-2 rounded-lg border border-white/25 bg-transparent! px-4! text-sm font-medium whitespace-nowrap text-white! hover:bg-white/10!"
+              >
+                <Link href="/staff/settings/subscription/plans">
+                  <ListCheck fill="#ffffff" className="size-4" />
+                  See all plans
+                </Link>
+              </Button>
+              {isActive && (
+                <PermissionCheck permissionUtility={canManageSettings}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setCancelOpen(true)}
+                    className="h-9 gap-2 rounded-lg border border-[#F87171]/40 bg-[#F87171]/10! px-4! text-sm font-medium whitespace-nowrap text-[#FCA5A5]! hover:bg-[#F87171]/20!"
+                  >
+                    Cancel plan
+                  </Button>
+                </PermissionCheck>
+              )}
+            </div>
+          </>
         )}
-      </div>
+      </section>
 
-      {subscription && cancelOpen && (
-        <CancelSubscriptionModal open={cancelOpen} setOpen={setCancelOpen} subscriptionId={subscription?.data?.subscriptionId} />
-      )}
-
-      <div className="flex flex-col gap-4 sm:gap-6">
-        <h3 className="text-text-default text-lg font-semibold sm:text-xl">Billing History</h3>
+      <section className="border-border-default bg-bg-default shadow-light flex flex-col gap-4 rounded-2xl border p-4 md:p-6">
+        <h2 className="text-lg font-semibold md:text-xl">Payments</h2>
         <div className="hidden md:block">
           <DataTable
             columns={billingColumns}
@@ -365,7 +383,7 @@ export const SubscriptionDashboard = () => {
             billingRows.map((row, idx) => <BillingHistoryMobileCard key={`${row.period}-${idx}`} row={row} />)
           )}
         </div>
-      </div>
+      </section>
     </div>
   );
 };

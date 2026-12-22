@@ -152,7 +152,7 @@ const FeesGroupView = ({ saved }: { saved?: SavedView }) => {
       {isPending && (
         <div className="flex flex-col gap-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="bg-bg-input-soft h-12 w-full rounded-md" />
+            <Skeleton key={i} className="bg-bg-input-soft h-12 w-full rounded-xl" />
           ))}
         </div>
       )}
@@ -169,7 +169,7 @@ const FeesGroupView = ({ saved }: { saved?: SavedView }) => {
       )}
       {!isPending && !isError && feesGroup.length > 0 && (
         <>
-          <div className="hidden md:block">
+          <div className="border-border-default bg-bg-default shadow-light hidden rounded-2xl border p-3 md:block md:p-4">
             <DataTable
               columns={FeeGroupColumn}
               data={feesGroup}
@@ -184,15 +184,14 @@ const FeesGroupView = ({ saved }: { saved?: SavedView }) => {
               setRowSelection={setRowSelection}
               onSelectRows={setSelectedRows}
               showPagination={true}
-              classNames={{
-                tableRow: "cursor-pointer",
-              }}
+              headerBg
+              classNames={{ tableWrapper: "rounded-xl", tableHeadCell: "h-11", tableBodyCell: "py-3", tableRow: "cursor-pointer" }}
             />
           </div>
           <div className="flex flex-col gap-4 md:hidden">
             {feesGroup.slice(0, visibleCount).map(item => {
               return (
-                <div key={item.feeGroupId} className="border-border-default bg-bg-subtle rounded-md border">
+                <div key={item.feeGroupId} className="border-border-default bg-bg-default shadow-light rounded-2xl border">
                   <div className="flex h-[38px] items-center justify-between px-3 py-1.5">
                     <span className="text-text-default text-sm font-medium">{item.name}</span>
                     <Button onClick={() => setActiveItemId(item.feeGroupId)} className="text-text-muted cursor-pointer p-0! focus-visible:ring-0!">

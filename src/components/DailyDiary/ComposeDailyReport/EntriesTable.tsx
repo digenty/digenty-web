@@ -57,7 +57,7 @@ export const EntriesTable = ({ entries, onChange, allowedTypes, disabled }: Prop
 
   const renderTypeSelect = (value: DiaryEntryType, onValueChange: (type: DiaryEntryType) => void, label: string) => (
     <Select value={value} onValueChange={next => onValueChange(next as DiaryEntryType)} disabled={disabled}>
-      <SelectTrigger className="border-border-default h-9 w-full border text-[13px] focus-visible:ring-0" aria-label={label}>
+      <SelectTrigger className="border-border-default h-10 w-full rounded-xl border text-[13px] focus-visible:ring-0" aria-label={label}>
         <SelectValue placeholder="Select type" />
       </SelectTrigger>
       <SelectContent className="bg-bg-card border-border-default border">
@@ -213,7 +213,12 @@ export const EntriesTable = ({ entries, onChange, allowedTypes, disabled }: Prop
       </div>
 
       <div className="flex flex-col gap-3 px-4 pt-3 pb-4 sm:flex-row sm:items-center">
-        <Button variant="outline" onClick={addBlankRow} disabled={disabled} className="border-border-darker text-text-default bg-bg-card rounded-md">
+        <Button
+          variant="outline"
+          onClick={addBlankRow}
+          disabled={disabled}
+          className="border-border-darker text-text-default bg-bg-card h-10 rounded-xl px-4"
+        >
           + Add row
         </Button>
         <div className="flex-1" />

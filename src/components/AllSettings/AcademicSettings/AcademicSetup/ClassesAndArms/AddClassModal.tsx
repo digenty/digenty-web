@@ -47,16 +47,16 @@ export const AddClassModal = ({
   };
 
   const content = (
-    <div className="flex flex-col gap-4 px-3 py-4">
+    <div className="flex flex-col gap-4 px-5 py-5">
       <p className="text-text-subtle text-sm">
         The next class <span className="text-text-default font-medium">{toTitleCase(nextClassName)}</span> will be added to the{" "}
         <span className="text-text-default font-medium">{toTitleCase(level.levelName)}</span> level.
       </p>
-      <div className="flex items-center justify-between gap-2 pt-2">
+      <div className="flex items-center justify-between gap-2 pt-1">
         <Button
           variant="outline"
           onClick={() => setOpen(false)}
-          className="bg-bg-state-soft! hover:bg-bg-state-soft! text-text-subtle h-7 border-none px-3 text-sm"
+          className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium"
         >
           Cancel
         </Button>
@@ -64,10 +64,10 @@ export const AddClassModal = ({
           <Button
             onClick={handleCreate}
             disabled={isPending}
-            className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default hover:text-text-white-default! h-7 border-none px-3 text-sm"
+            className="h-10 rounded-xl border-none bg-[#FFB8E8]! px-4 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]! disabled:opacity-50"
           >
-            {isPending && <Spinner className="text-text-white-default size-3" />}
-            Add Class
+            {isPending && <Spinner className="size-3" />}
+            Add class
           </Button>
         </PermissionCheck>
       </div>
@@ -76,7 +76,7 @@ export const AddClassModal = ({
 
   if (isMobile) {
     return (
-      <MobileDrawer open={open} setIsOpen={setOpen} title="Add Class" showCloseButton>
+      <MobileDrawer open={open} setIsOpen={setOpen} title="Add class" showCloseButton>
         {content}
       </MobileDrawer>
     );
@@ -84,9 +84,9 @@ export const AddClassModal = ({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="bg-bg-card border-border-default max-w-sm p-0!">
-        <DialogHeader className="border-border-darker bg-bg-card-subtle rounded-t-md border-b px-4 py-3">
-          <DialogTitle className="text-text-default text-md font-semibold">Add Class</DialogTitle>
+      <DialogContent className="bg-bg-default border-border-default max-w-sm overflow-hidden rounded-2xl p-0!">
+        <DialogHeader className="border-border-default border-b px-5 py-4">
+          <DialogTitle className="text-text-default text-lg font-semibold">Add class</DialogTitle>
         </DialogHeader>
         {content}
       </DialogContent>

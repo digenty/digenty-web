@@ -14,7 +14,7 @@ import { useStudentFilterStore } from "@/store/parent";
 import { InvoiceStatus, PendingFeeItem, getInvoiceSentDate } from "@/api/parent-fees";
 import { FeeGroups } from "./FeeGroups";
 import { InvoiceCards, sortInvoices } from "./InvoiceCards";
-import { GroupedFee, getAmountOwed } from "./feeGrouping";
+import { FeeGroupKey, GroupedFee, getAmountOwed } from "./feeGrouping";
 import { exportToImage } from "@/lib/export-utils";
 import { AlertFill, Bank, BankCard, CheckboxCircleFill, Download2, FileCopy } from "@digenty/icons";
 import { X } from "lucide-react";
@@ -33,6 +33,7 @@ const invoiceStatusConfig: Record<InvoiceStatus, { label: string; className: str
 
 export const FeesBreakdown = ({ termId, onSendReceipt }: { termId?: number; onSendReceipt?: (invoiceId?: number) => void }) => {
   const [isDownloading, setIsDownloading] = useState(false);
+  const [feeFilter, setFeeFilter] = useState<FeeGroupKey | "ALL">("ALL");
   const [selectedFeeIds, setSelectedFeeIds] = useState<Set<number>>(new Set());
   const { selectedStudentId } = useStudentFilterStore();
   const { data: profile } = useGetUserProfile();
@@ -194,6 +195,8 @@ export const FeesBreakdown = ({ termId, onSendReceipt }: { termId?: number; onSe
   const anyPaid = allFees.some(fee => fee.amountPaid > 0);
   // Decided by the fees themselves, so a fee with a balance can always be selected, even if the invoice badge disagrees.
   const hasPayable = allFees.some(fee => fee.balance > 0);
+  // While only the fully paid fees are on screen there is nothing to pay, so online payment is switched off.
+  const viewingPaidOnly = feeFilter === "PAID";
   const displayStatus: InvoiceStatus | undefined =
     invoice?.status === "DRAFT" ? "DRAFT" : invoice ? (totalLeft <= 0 ? "PAID" : anyPaid ? "PARTIALLY_PAID" : "UNPAID") : undefined;
   const status = displayStatus ? invoiceStatusConfig[displayStatus] : null;
@@ -307,6 +310,7 @@ export const FeesBreakdown = ({ termId, onSendReceipt }: { termId?: number; onSe
                 selectedIds={selectedFeeIds}
                 onToggle={toggleFeeSelection}
                 onSelectGroup={selectGroup}
+                onFilterChange={setFeeFilter}
               />
 
               <div className="border-border-default flex items-center justify-between border-y py-4">
@@ -332,10 +336,10 @@ export const FeesBreakdown = ({ termId, onSendReceipt }: { termId?: number; onSe
                   <div className="text-text-subtle text-sm">Pay securely with card or bank transfer.</div>
                   <Button
                     onClick={handlePayOnline}
-                    disabled={initiatePayment.isPending || !hasPayable}
+                    disabled={initiatePayment.isPending || !hasPayable || viewingPaidOnly}
                     className="pdf-ignore text-text-white-default bg-bg-state-primary hover:bg-bg-state-primary/90! h-10 w-full text-sm disabled:opacity-50"
                   >
-                    {!hasPayable ? "Paid" : initiatePayment.isPending ? "Redirecting…" : "Pay Online"}
+                    {!hasPayable || viewingPaidOnly ? "Paid" : initiatePayment.isPending ? "Redirecting…" : "Pay Online"}
                   </Button>
                 </div>
               </div>
@@ -412,8 +416,8 @@ export const FeesBreakdown = ({ termId, onSendReceipt }: { termId?: number; onSe
             )}
             <Button
               onClick={handlePayOnline}
-              disabled={initiatePayment.isPending}
-              className="text-text-white-default bg-bg-state-primary hover:bg-bg-state-primary/90! h-9 rounded-md px-3 text-sm font-medium"
+              disabled={initiatePayment.isPending || viewingPaidOnly}
+              className="text-text-white-default bg-bg-state-primary hover:bg-bg-state-primary/90! h-9 rounded-md px-3 text-sm font-medium disabled:opacity-50"
             >
               {initiatePayment.isPending ? "Redirecting…" : `Pay ₦${selectedTotal.toLocaleString()} online`}
             </Button>

@@ -46,10 +46,13 @@ export const InvoicesHeader = ({
   return (
     <div>
       <div className="flex w-full justify-between align-middle">
-        <h2 className="text-text-default text-xl font-semibold">Overview</h2>
+        <div>
+          <p className="text-text-muted text-xs">Finance / Invoices</p>
+          <h2 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">Invoices</h2>
+        </div>
         <div className="hidden gap-2 align-middle md:flex">
           {loadingBranches || !branches ? (
-            <Skeleton className="bg-bg-input-soft h-8 w-32" />
+            <Skeleton className="bg-bg-input-soft h-10 w-32 rounded-xl" />
           ) : (
             <Select
               value={filter.branchSelected ? String(filter.branchSelected.id) : ""}
@@ -58,7 +61,7 @@ export const InvoicesHeader = ({
                 onFilterChange("branchSelected", branch?.branch);
               }}
             >
-              <SelectTrigger className="border-border-darker h-8! w-auto border">
+              <SelectTrigger className="border-border-default bg-bg-default h-10! w-auto rounded-xl border px-3">
                 <SelectValue>
                   <Image src="/staff/icons/school.svg" alt="branch" width={14} height={14} />
                   <span className="text-text-default text-sm font-medium">{filter.branchSelected?.name ?? "Select Branch"}</span>
@@ -75,7 +78,7 @@ export const InvoicesHeader = ({
           )}
 
           {loadingClasses ? (
-            <Skeleton className="bg-bg-input-soft h-8 w-32" />
+            <Skeleton className="bg-bg-input-soft h-10 w-32 rounded-xl" />
           ) : (
             <Select
               value={filter.classSelected ? String(filter.classSelected.id) : "none"}
@@ -85,7 +88,7 @@ export const InvoicesHeader = ({
                 onFilterChange("classSelected", cls);
               }}
             >
-              <SelectTrigger className="border-border-darker h-8! w-auto border">
+              <SelectTrigger className="border-border-default bg-bg-default h-10! w-auto rounded-xl border px-3">
                 <SelectValue>
                   <GraduationCap fill="var(--color-icon-black-muted)" className="size-4" />
                   <span className="text-text-default text-sm font-medium">{filter.classSelected?.name ?? "All Classes"}</span>
@@ -105,7 +108,7 @@ export const InvoicesHeader = ({
           )}
 
           {loadingTerms || !terms ? (
-            <Skeleton className="bg-bg-input-soft h-8 w-32" />
+            <Skeleton className="bg-bg-input-soft h-10 w-32 rounded-xl" />
           ) : (
             <Select
               value={filter.termSelected ? String(filter.termSelected.termId) : "none"}
@@ -115,7 +118,7 @@ export const InvoicesHeader = ({
                 onFilterChange("termSelected", term);
               }}
             >
-              <SelectTrigger className="border-border-darker h-8! w-auto border">
+              <SelectTrigger className="border-border-default bg-bg-default h-10! w-auto rounded-xl border px-3">
                 <SelectValue>
                   <Calendar fill="var(--color-icon-black-muted)" className="size-4" />
                   <span className="text-text-default text-sm font-medium capitalize">

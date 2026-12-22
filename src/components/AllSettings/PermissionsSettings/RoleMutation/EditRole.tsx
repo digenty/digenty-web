@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ModulePermission } from "./ModulePermission";
+import { ROLE_CARD, RoleFormShell } from "./RoleFormShell";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import { getApiErrorReason } from "@/lib/apiError";
 
@@ -80,84 +81,73 @@ export const EditRoleSettings = () => {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="bg-bg-card-subtle border-border-default border-b p-3">
-        <div className="justify-left mx-auto flex w-full items-center px-4 md:max-w-225">
-          <div className="text-text-default text-md text-left font-semibold">Edit Role</div>
+    <RoleFormShell title="Edit role" subtitle="Change the name or what everyone with this role can do.">
+      <section className={ROLE_CARD}>
+        <div>
+          <h2 className="text-lg font-semibold md:text-xl">Role details</h2>
+          <p className="text-text-muted text-sm">Give the role a clear name so you know who it is for.</p>
         </div>
-      </div>
-      <div className="mx-auto flex w-full items-center justify-center md:max-w-225">
-        <div className="flex w-full flex-col gap-6">
-          <div className="flex flex-col gap-2 px-4">
-            <Label className="text-text-default text-sm font-medium">Role Name</Label>
-            <Input
-              id="name"
-              name="name"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.name}
-              className={cn(
-                "bg-bg-input-soft! text-text-default w-full border-none",
-                formik.errors.name && formik.touched.name && "border-border-destructive border",
-              )}
-              placeholder="Input Role Name"
-            />
-            {formik.touched.name && formik.errors.name && <p className="text-text-destructive text-xs font-light">{formik.errors.name}</p>}
-          </div>
-          <div className="flex flex-col gap-2 px-4">
-            <Label className="text-text-default text-sm font-medium">Role Description</Label>
-            <Input
-              id="description"
-              name="description"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.description}
-              className={cn(
-                "bg-bg-input-soft! text-text-default w-full border-none",
-                formik.errors.description && formik.touched.description && "border-border-destructive border",
-              )}
-              placeholder="Input Role Description"
-            />
-            {formik.touched.description && formik.errors.description && (
-              <p className="text-text-destructive text-xs font-light">{formik.errors.description}</p>
+
+        <div className="space-y-2">
+          <Label htmlFor="name" className="text-text-default text-sm font-medium">
+            Role name<small className="text-text-destructive text-xs">*</small>
+          </Label>
+          <Input
+            id="name"
+            name="name"
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.name}
+            type="text"
+            placeholder="Input Role Name"
+            className={cn(
+              "bg-bg-default! border-border-default text-text-default h-11 w-full rounded-xl border text-sm font-normal",
+              formik.errors.name && formik.touched.name && "border-border-destructive",
             )}
-          </div>
-
-          <div className="border-border-default border-b"></div>
-          <ModulePermission permissionIds={permissionIds} setPermissionIds={setPermissionIds} />
-
-          {/* <Tabs
-            className="w-full"
-            items={[
-              {
-                label: "Module Permission",
-                content: <ModulePermission permissionIds={permissionIds} setPermissionIds={setPermissionIds} />,
-              },
-              {
-                label: "Teacher Assignments",
-                content: <TeacherAssignments />,
-              },
-            ]}
-          /> */}
+          />
+          {formik.touched.name && formik.errors.name && <p className="text-text-destructive text-xs">{formik.errors.name}</p>}
         </div>
-      </div>
 
-      <div className="border-border-default bg-bg-card sticky bottom-0 border-t px-4 py-1">
-        <div className="mx-auto flex h-10! w-full items-center justify-center md:max-w-225">
-          <div className="flex w-full items-center justify-between">
-            <Button className="bg-bg-state-soft text-text-subtle h-7" onClick={() => router.back()}>
-              Cancel
-            </Button>
-            <Button
-              onClick={() => formik.handleSubmit()}
-              className="bg-bg-state-primary! hover:bg-bg-state-primary-hover! text-text-white-default! h-7"
-              disabled={updatingRole}
-            >
-              {updatingRole && <Spinner className="text-text-white-default" />} Update Role
-            </Button>
-          </div>
+        <div className="space-y-2">
+          <Label htmlFor="description" className="text-text-default text-sm font-medium">
+            Role description
+          </Label>
+          <Input
+            id="description"
+            name="description"
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.description}
+            type="text"
+            placeholder="Input Role Description"
+            className={cn(
+              "bg-bg-default! border-border-default text-text-default h-11 w-full rounded-xl border text-sm font-normal",
+              formik.errors.description && formik.touched.description && "border-border-destructive",
+            )}
+          />
+          {formik.touched.description && formik.errors.description && <p className="text-text-destructive text-xs">{formik.errors.description}</p>}
         </div>
+      </section>
+
+      <ModulePermission permissionIds={permissionIds} setPermissionIds={setPermissionIds} />
+
+      <div className="flex items-center justify-end gap-2">
+        <Button
+          type="button"
+          className="bg-bg-default! border-border-default text-text-default hover:bg-bg-state-ghost-hover! h-10 rounded-xl border px-4 text-sm font-medium"
+          onClick={() => router.back()}
+        >
+          Cancel
+        </Button>
+        <Button
+          type="button"
+          onClick={() => formik.handleSubmit()}
+          disabled={updatingRole}
+          className="h-10 rounded-xl bg-[#FFB8E8]! px-4 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
+        >
+          {updatingRole && <Spinner className="size-4" />} Update role
+        </Button>
       </div>
-    </div>
+    </RoleFormShell>
   );
 };

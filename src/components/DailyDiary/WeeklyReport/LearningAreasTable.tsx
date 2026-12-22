@@ -59,7 +59,7 @@ export const LearningAreasTable = ({ rows, onChange, readOnly, disabled, title, 
                 placeholder="What the class worked on"
                 aria-label={`Focus for ${row.areaName}`}
                 disabled={disabled}
-                className="border-border-default h-9 text-[13px]"
+                className="border-border-default h-10 rounded-xl text-[13px]"
               />
             )}
 

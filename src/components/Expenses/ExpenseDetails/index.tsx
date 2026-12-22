@@ -86,74 +86,93 @@ const ExpenseDetailsContent = () => {
         <DeleteExpenseModal open={confirmDelete} setOpen={setConfirmDelete} expense={expense} onDeleted={() => router.push("/staff/expense")} />
       )}
 
-      <div className="mx-auto flex w-full max-w-175 flex-col gap-4">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 p-4 md:p-8">
         <div className="md:hidden">
           <BackLink href="/staff/expense" />
         </div>
 
-        <div className="border-border-default flex flex-col gap-4 rounded-md border p-4 md:flex-row md:items-center md:justify-between md:p-6">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <h1 className="text-text-default text-xl font-semibold">{title || "Expense"}</h1>
+        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+          <div className="min-w-0 space-y-1">
+            <button
+              type="button"
+              onClick={() => router.push("/staff/expense")}
+              className="text-text-muted hover:text-text-default hidden w-fit cursor-pointer text-sm md:block"
+            >
+              ← Expenses
+            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-text-default text-2xl font-semibold tracking-tight md:text-3xl">{title || "Expense"}</h1>
               <ExpenseCategoryBadge name={expenseCategoryNameOf(expense)} />
             </div>
-            <div className="text-text-subtle text-sm font-medium">{formatNaira(expense?.amount)}</div>
           </div>
 
-          <div className="border-border-default flex items-center gap-3 border-t pt-4 md:border-none md:p-0">
+          <div className="flex items-center gap-2">
             <PermissionCheck permissionUtility={canDeleteExpenses}>
               <Button
                 onClick={() => setConfirmDelete(true)}
-                className="border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-8! rounded-md border"
+                className="border-border-default bg-bg-default! hover:bg-bg-state-secondary-hover! text-text-destructive h-10! gap-1.5 rounded-xl border px-4 text-sm font-medium"
               >
-                <DeleteBin fill="var(--color-icon-destructive)" />
+                <DeleteBin fill="var(--color-icon-destructive)" className="size-4" /> Delete
               </Button>
             </PermissionCheck>
             <PermissionCheck permissionUtility={canManageExpenses}>
               <Button
                 onClick={() => expense?.id && router.push(`/staff/expense/add-expense?id=${expense.id}`)}
-                className="border-border-darker text-text-default bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-8! rounded-md border text-sm font-medium"
+                className="h-10! gap-1.5 rounded-xl bg-[#FFB8E8] px-4 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
               >
-                <Edit fill="var(--color-icon-default)" /> Edit Expense
+                <Edit fill="#1c1b29" className="size-4" /> Edit expense
               </Button>
             </PermissionCheck>
           </div>
         </div>
 
-        <div className="border-border-default bg-bg-card-subtle flex flex-col rounded-md border px-4 py-2 md:px-6">
-          <DetailRow icon={<Calendar fill="var(--color-icon-default-muted)" className="size-4" />} label="Date">
-            {formatExpenseDate(expense?.date)}
-          </DetailRow>
+        <div className="border-border-default bg-bg-default shadow-light overflow-hidden rounded-2xl border">
+          <div className="bg-[#FFB8E8] px-5 py-5 text-[#1c1b29] md:px-6">
+            <p className="text-sm">Amount spent</p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">{formatNaira(expense?.amount)}</p>
+          </div>
+          <div className="flex flex-col px-5 py-2 md:px-6">
+            <DetailRow icon={<Calendar fill="var(--color-icon-default-muted)" className="size-4" />} label="Date">
+              {formatExpenseDate(expense?.date)}
+            </DetailRow>
 
-          <DetailRow icon={<Wallet fill="var(--color-icon-default-muted)" className="size-4" />} label="Payment Method">
-            <PaymentMethodCell method={expense?.paymentMethod} />
-          </DetailRow>
+            <DetailRow icon={<Wallet fill="var(--color-icon-default-muted)" className="size-4" />} label="Payment method">
+              <PaymentMethodCell method={expense?.paymentMethod} />
+            </DetailRow>
 
-          <DetailRow icon={<User fill="var(--color-icon-default-muted)" className="size-4" />} label="Staff">
-            <span className="flex items-center gap-2">
-              <Avatar url={addedBy.imagePath} className="size-5" />
-              <span>{addedBy.name || "-"}</span>
-            </span>
-          </DetailRow>
+            <DetailRow icon={<User fill="var(--color-icon-default-muted)" className="size-4" />} label="Added by">
+              <span className="flex items-center gap-2">
+                <Avatar url={addedBy.imagePath} className="size-6" />
+                <span>{addedBy.name || "-"}</span>
+              </span>
+            </DetailRow>
 
-          <DetailRow icon={<MapPin fill="var(--color-icon-default-muted)" className="size-4" />} label="Branch">
-            {expenseBranchNameOf(expense) || "-"}
-          </DetailRow>
+            <DetailRow icon={<MapPin fill="var(--color-icon-default-muted)" className="size-4" />} label="Branch">
+              {expenseBranchNameOf(expense) || "-"}
+            </DetailRow>
+          </div>
         </div>
 
-        <div className="border-border-default flex flex-col gap-3 rounded-md border p-4 md:p-5">
-          <h2 className="text-text-default text-sm font-semibold">Description</h2>
-          <p className="text-text-subtle text-sm">{expense?.description || "No description was added for this expense."}</p>
+        <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-3 rounded-2xl border p-5 md:p-6">
+          <h2 className="text-text-default text-lg font-semibold">Description</h2>
+          <p className="text-text-subtle bg-bg-basic-gray-alpha-4 rounded-xl px-4 py-3 text-sm">
+            {expense?.description || "No description was added for this expense."}
+          </p>
         </div>
 
-        <div className="border-border-default flex flex-col gap-3 rounded-md border p-4 md:p-5">
-          <h2 className="text-text-default text-sm font-semibold">Receipts &amp; Attachments</h2>
+        <div className="border-border-default bg-bg-default shadow-light flex flex-col gap-3 rounded-2xl border p-5 md:p-6">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-text-default text-lg font-semibold">Receipts &amp; Attachments</h2>
+            {!expense?.receiptPath && (
+              <span className="rounded-full bg-[#FFF3C4] px-2.5 py-1 text-xs font-medium text-[#8a4b00]">Receipt missing</span>
+            )}
+          </div>
 
           {expense?.receiptPath ? (
-            <div className="border-border-default flex items-center gap-3 rounded-md border p-2">
-              <div className="bg-bg-input-soft flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md">
+            <div className="border-border-default flex items-center gap-3 rounded-xl border p-3">
+              <div className="bg-bg-input-soft flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl">
                 {isImagePath(expense.receiptPath) ? (
-                  <Image src={expense.receiptPath} alt={receiptName} width={40} height={40} className="size-10 object-cover" />
+                  <Image src={expense.receiptPath} alt={receiptName} width={48} height={48} className="size-12 object-cover" />
                 ) : (
                   <File fill="var(--color-icon-default-muted)" className="size-5" />
                 )}
@@ -169,14 +188,16 @@ const ExpenseDetailsContent = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 download
-                className="hover:bg-bg-state-ghost-hover flex size-8 items-center justify-center rounded-md"
+                className="hover:bg-bg-state-ghost-hover flex size-9 items-center justify-center rounded-xl"
                 aria-label={`Download ${receiptName}`}
               >
                 <Download2 fill="var(--color-icon-default-muted)" className="size-4" />
               </a>
             </div>
           ) : (
-            <p className="text-text-muted text-sm">No receipt was attached to this expense.</p>
+            <p className="text-text-muted border-border-default rounded-xl border border-dashed px-4 py-8 text-center text-sm">
+              No receipt was attached to this expense.
+            </p>
           )}
         </div>
       </div>
