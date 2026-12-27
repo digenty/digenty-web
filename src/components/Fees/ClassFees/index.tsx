@@ -1,6 +1,6 @@
 "use client";
 
-import { getRetryErrorProps, getApiErrorReason, getApiErrorMessage } from "@/lib/apiError";
+import { getErrorStateProps, getApiErrorReason, getApiErrorMessage } from "@/lib/apiError";
 import { Eye, FileList3Fill, GraduationCapFill } from "@digenty/icons";
 import React, { useEffect, useMemo, useState } from "react";
 import { usePersistedLoad, usePersistValue } from "@/hooks/usePersistedState";
@@ -56,7 +56,19 @@ const ClassFeesView = ({ saved }: { saved?: SavedView }) => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const pageSize = 4;
 
-  const { branchOptions, termOptions, branchSelected, setBranchSelected, termSelected, setTermSelected, branchId, term, sessionId } = useFeesFilters({
+  const {
+    branchOptions,
+    termOptions,
+    branchSelected,
+    setBranchSelected,
+    termSelected,
+    setTermSelected,
+    branchId,
+    term,
+    sessionId,
+    filtersFailed,
+    filtersError,
+  } = useFeesFilters({
     allowAllTerms: false,
   });
 
@@ -69,7 +81,15 @@ const ClassFeesView = ({ saved }: { saved?: SavedView }) => {
     return () => clearTimeout(t);
   }, [searchInput]);
 
-  const { data, isPending, isError, error, refetch } = useGetFeeClassOverview(sessionId ?? 0, term ?? "FIRST", branchId, search || undefined);
+  const {
+    data,
+    isPending: waiting,
+    isError: feesFailed,
+    error: feesError,
+  } = useGetFeeClassOverview(sessionId ?? 0, term ?? "FIRST", branchId, search || undefined);
+  const isError = feesFailed || filtersFailed;
+  const error = feesError ?? filtersError;
+  const isPending = waiting && !isError;
   const overview = data as FeeClassOverviewResponse | undefined;
   const branchGroups: BranchFeeOverview[] = overview?.branches ?? [];
   const errorMessage = getApiErrorMessage(error, "An error occurred while fetching class fees.");
@@ -172,8 +192,8 @@ const ClassFeesView = ({ saved }: { saved?: SavedView }) => {
       )}
 
       {!isPending && isError && (
-        <div className="flex h-screen items-center justify-center">
-          <ErrorComponent title="Error" {...getRetryErrorProps(error, errorMessage, () => refetch())} />
+        <div className="flex items-center justify-center py-16">
+          <ErrorComponent title="Couldn't load class fees" {...getErrorStateProps(error, errorMessage)} />
         </div>
       )}
 

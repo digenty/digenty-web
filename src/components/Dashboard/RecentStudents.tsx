@@ -1,5 +1,7 @@
 "use client";
 
+import { ErrorComponent } from "../Error/ErrorComponent";
+import { getErrorStateProps } from "@/lib/apiError";
 import { Student } from "@/api/types";
 import { useGetStudents } from "@/hooks/queryHooks/useStudent";
 import { formatPersonName, toTitleCase } from "@/lib/utils";
@@ -11,7 +13,7 @@ const LIMIT = 5;
 
 export const RecentStudents = ({ branchId }: { branchId: number | null }) => {
   const router = useRouter();
-  const { data, isLoading } = useGetStudents({ limit: LIMIT, branchId: branchId ?? undefined });
+  const { data, isLoading, isError, error } = useGetStudents({ limit: LIMIT, branchId: branchId ?? undefined });
   const students: Student[] = (data?.pages[0]?.content ?? []).filter(Boolean).slice(0, LIMIT);
 
   return (
@@ -47,7 +49,15 @@ export const RecentStudents = ({ branchId }: { branchId: number | null }) => {
                 </tr>
               ))}
 
-            {!isLoading && students.length === 0 && (
+            {isError && (
+              <tr>
+                <td colSpan={4} className="px-3 py-8">
+                  <ErrorComponent title="Couldn't load students" {...getErrorStateProps(error, "Something went wrong while loading the students.")} />
+                </td>
+              </tr>
+            )}
+
+            {!isLoading && !isError && students.length === 0 && (
               <tr>
                 <td colSpan={4} className="text-text-muted px-3 py-10 text-center text-sm">
                   No students yet

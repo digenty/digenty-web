@@ -48,6 +48,9 @@ export const Biodata = ({ parent }: { parent: Parent }) => {
           <Field label="Gender" className="capitalize">
             {parent.gender?.toLowerCase()}
           </Field>
+          <Field label="Relationship" className="capitalize">
+            {parent.relationship?.toLowerCase()}
+          </Field>
           <Field label="Branch">{parent.branch}</Field>
           <Field label="Nationality">{parent.nationality}</Field>
           <Field label="State of origin">{parent.stateOfOrigin}</Field>

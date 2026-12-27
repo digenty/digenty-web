@@ -45,7 +45,7 @@ export const ClassTable = ({
     <div className="px-4 py-3 md:px-8">
       {isError && (
         <div className="flex h-80 items-center justify-center">
-          <ErrorComponent title="Could not get Subjects" {...getErrorStateProps(error)} />
+          <ErrorComponent title="Couldn't load subjects" {...getErrorStateProps(error)} />
         </div>
       )}
 

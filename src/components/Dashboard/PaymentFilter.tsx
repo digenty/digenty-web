@@ -31,6 +31,7 @@ export const PaymentFilter = ({ termSelected, setTermSelected }: { termSelected:
         <Skeleton className="bg-bg-input-soft h-8 w-[160px]" />
       ) : (
         <Select
+          value={termSelected ? String(termSelected.termId) : undefined}
           onValueChange={value => {
             const term = terms.data.terms?.find((term: Term) => term.termId === Number(value));
             setTermSelected(term);

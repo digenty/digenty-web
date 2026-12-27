@@ -1,3 +1,4 @@
+import { keepPreviousPage } from "@/lib/keepPreviousPage";
 import {
   AnnouncementRequest,
   AnnouncementStatus,
@@ -14,13 +15,13 @@ import {
 } from "@/api/announcement";
 import { announcementKeys } from "@/queries/announcement";
 import { notificationKeys } from "@/queries/notification";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useGetAnnouncements = ({ status, page, pageSize = 20 }: { status?: AnnouncementStatus; page: number; pageSize?: number }) =>
   useQuery({
     queryKey: announcementKeys.list(status, page),
     queryFn: () => getAnnouncements({ status, page, pageSize }),
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousPage(announcementKeys.list(status, page), [3]),
     retry: false,
     // Scheduled ones go out within about a minute of their time; pick that up without a manual refresh.
     refetchInterval: 60 * 1000,

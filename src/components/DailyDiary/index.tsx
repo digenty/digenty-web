@@ -1,5 +1,8 @@
 "use client";
 
+import { useLoggedInUser } from "@/hooks/useLoggedInUser";
+import { useGetTerms } from "@/hooks/queryHooks/useTerm";
+import { useGetBranches } from "@/hooks/queryHooks/useBranch";
 import { BarChartIcon, GraduationCapFill, SearchIcon, SendPlaneFill, TimeFill } from "@digenty/icons";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -22,6 +25,14 @@ import { StatCard, startOfWeek, toISODate } from "./shared";
 
 const TABS = ["Daily reports", "Weekly reports"] as const;
 type Tab = (typeof TABS)[number];
+
+// What the summary cards are called when their figures can't be loaded.
+const DIARY_CARDS = [
+  { label: "Classes", swatch: "blue" },
+  { label: "Reports published today", swatch: "green" },
+  { label: "Awaiting parent sign-off", swatch: "amber" },
+  { label: "Parent response rate · 7d", swatch: "pink" },
+] as const;
 
 const GridSkeleton = () => (
   <div className="grid gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
@@ -47,10 +58,20 @@ export const DailyDiary = () => {
   const isDaily = activeTab === "Daily reports";
   const filtersReady = !!branchId && !!termId;
 
-  const { data: overview, isPending: loadingOverview } = useGetDiaryOverview({ branchId, termId, date: today }, filtersReady);
+  const {
+    data: overview,
+    isPending: loadingOverview,
+    isError: overviewFailed,
+  } = useGetDiaryOverview({ branchId, termId, date: today }, filtersReady);
 
   const dailyQuery = useGetDiaryClasses({ branchId, termId, date: today, search: debouncedSearch }, filtersReady && isDaily);
   const weeklyQuery = useGetWeeklyDiaryClasses({ branchId, termId, weekStart, search: debouncedSearch }, filtersReady && !isDaily);
+
+  // The reports are only requested once a branch and term are known, so failing to load those has to be reported here.
+  const { schoolId, branchIds } = useLoggedInUser();
+  const { isError: branchesFailed } = useGetBranches();
+  const { isError: termsFailed } = useGetTerms(schoolId);
+  const filtersFailed = (!termId && termsFailed) || (!branchId && branchesFailed && !branchIds?.length);
 
   const activeQuery = isDaily ? dailyQuery : weeklyQuery;
   const classes = (activeQuery.data?.content ?? []) as (ClassDiarySummary & Partial<WeeklyClassDiarySummary>)[];
@@ -66,7 +87,9 @@ export const DailyDiary = () => {
       </div>
 
       <PastelCards>
-        {loadingOverview || !overview ? (
+        {filtersFailed || overviewFailed ? (
+          DIARY_CARDS.map(card => <StatCard key={card.label} label={card.label} swatch={card.swatch} value="" error />)
+        ) : loadingOverview || !overview ? (
           Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="bg-bg-input-soft h-36 w-full rounded-2xl" />)
         ) : (
           <>
@@ -148,14 +171,21 @@ export const DailyDiary = () => {
         </div>
       </div>
 
-      {!filtersReady || activeQuery.isPending ? (
+      {filtersFailed ? (
+        <ErrorComponent
+          title="We could not load Daily Diary"
+          description="Something went wrong while loading your branches and terms. Check your connection and try again."
+          buttonText="Retry"
+          retryFailed
+        />
+      ) : !filtersReady || activeQuery.isPending ? (
         <GridSkeleton />
       ) : activeQuery.isError ? (
         <ErrorComponent
           title="We could not load your classes"
           description="Something went wrong while fetching the diary. Check your connection and try again."
-          buttonText="Try again"
-          onClick={() => activeQuery.refetch()}
+          buttonText="Retry"
+          retryFailed
         />
       ) : classes.length === 0 ? (
         <ErrorComponent

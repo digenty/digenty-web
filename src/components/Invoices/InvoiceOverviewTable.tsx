@@ -15,7 +15,8 @@ import { DialogDescription } from "../ui/dialog";
 import { Skeleton } from "../ui/skeleton";
 import { Spinner } from "../ui/spinner";
 import { InvoiceOverviewTableColumns } from "./Column";
-import { formatInvoiceStatus, formatNaira, InvoicesOverviewTableProps } from "./types";
+import { canDeleteInvoiceStatus, formatInvoiceStatus, formatNaira, InvoicesOverviewTableProps, UNNAMED_STUDENT } from "./types";
+import { ConfirmDelete } from "../ConfirmDelete";
 import { toast } from "@/components/Toast";
 import { useDeleteInvoice, useDeleteInvoices, useSendInvoiceReminder } from "@/hooks/queryHooks/useInvoice";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
@@ -38,6 +39,7 @@ export const InvoiceOverviewTable = ({ invoices, loading, page, setPage, pageSiz
   const [selectedRows, setSelectedRows] = useState<InvoicesOverviewTableProps[]>([]);
   const [openBulkDelete, setOpenBulkDelete] = useState(false);
   const [isBulkDeleteChecked, setIsBulkDeleteChecked] = useState(false);
+  const [invoiceToDelete, setInvoiceToDelete] = useState<InvoicesOverviewTableProps | null>(null);
   const router = useRouter();
 
   const { mutate: sendReminder, isPending: sendingReminder } = useSendInvoiceReminder();
@@ -60,7 +62,7 @@ export const InvoiceOverviewTable = ({ invoices, loading, page, setPage, pageSiz
     deleteInvoice(id, {
       onSuccess: () => {
         toast({ title: "Invoice deleted", type: "success" });
-        setSelectedInvoiceId(null);
+        setInvoiceToDelete(null);
       },
       onError: (error: unknown) => {
         toast({ title: "Failed to delete invoice", description: getApiErrorReason(error), type: "error" });
@@ -68,14 +70,17 @@ export const InvoiceOverviewTable = ({ invoices, loading, page, setPage, pageSiz
     });
   };
 
+  const deletableRows = selectedRows.filter(row => canDeleteInvoiceStatus(row.status));
+  const blockedCount = selectedRows.length - deletableRows.length;
+
   const closeBulkDelete = (open: boolean) => {
     setOpenBulkDelete(open);
     if (!open) setIsBulkDeleteChecked(false);
   };
 
   const handleBulkDelete = () => {
-    const invoiceIds = selectedRows.map(row => row.invoiceId);
-    const invoiceNumberById = new Map(selectedRows.map(row => [row.invoiceId, row.invoiceNumber]));
+    const invoiceIds = deletableRows.map(row => row.invoiceId);
+    const invoiceNumberById = new Map(deletableRows.map(row => [row.invoiceId, row.invoiceNumber]));
 
     deleteInvoices(invoiceIds, {
       onSuccess: result => {
@@ -109,16 +114,30 @@ export const InvoiceOverviewTable = ({ invoices, loading, page, setPage, pageSiz
 
           {/* The bulk-delete endpoint is guarded by manage_invoices, not delete_invoices —
               delete_invoices is admin-only and would 403 every bursar using this button. */}
-          {/* <PermissionCheck permissionUtility={canManageInvoices}>
+          <PermissionCheck permissionUtility={canManageInvoices}>
             <Button
               onClick={() => setOpenBulkDelete(true)}
+              disabled={deletableRows.length === 0}
               className="bg-bg-state-secondary border-border-darker text-text-default h-7 border px-2.5 text-sm font-medium"
             >
               <span>Delete Invoice{selectedRows.length !== 1 && "s"}</span>
             </Button>
-          </PermissionCheck> */}
+            {blockedCount > 0 && <span className="text-text-muted ml-1 text-sm">Only fully paid invoices can be deleted.</span>}
+          </PermissionCheck>
         </div>
       )}
+
+      <ConfirmDelete
+        open={invoiceToDelete !== null}
+        setOpen={open => !open && setInvoiceToDelete(null)}
+        title="Delete Invoice?"
+        actionLabel="Delete Invoice"
+        isPending={deletingInvoice}
+        onConfirm={() => invoiceToDelete && handleDelete(invoiceToDelete.invoiceId)}
+      >
+        You are about to permanently delete invoice {invoiceToDelete?.invoiceNumber} for{" "}
+        {invoiceToDelete?.studentName?.trim() || "an unnamed student"}. This action cannot be undone.
+      </ConfirmDelete>
 
       <Modal
         open={openBulkDelete}
@@ -127,7 +146,7 @@ export const InvoiceOverviewTable = ({ invoices, loading, page, setPage, pageSiz
         className="block"
         ActionButton={
           <Button
-            disabled={!isBulkDeleteChecked}
+            disabled={!isBulkDeleteChecked || deletingInvoices}
             onClick={handleBulkDelete}
             className={`h-7 rounded-md text-sm font-medium ${
               isBulkDeleteChecked
@@ -136,21 +155,21 @@ export const InvoiceOverviewTable = ({ invoices, loading, page, setPage, pageSiz
             }`}
           >
             {deletingInvoices && <Spinner className="text-text-white-default" />}
-            Delete Invoice{selectedRows.length !== 1 && "s"}
+            Delete Invoice{deletableRows.length !== 1 && "s"}
           </Button>
         }
       >
         <div className="space-y-5 px-6 py-5">
           <DialogDescription className="text-text-subtle text-sm font-normal">
-            You are about to permanently delete {selectedRows.length} invoice{selectedRows.length !== 1 && "s"}. This action cannot be undone.
+            You are about to permanently delete {deletableRows.length} invoice{deletableRows.length !== 1 && "s"}. This action cannot be undone.
           </DialogDescription>
 
           <div className="border-border-default max-h-40 space-y-2 overflow-y-auto rounded-md border p-3">
-            {selectedRows.map(invoice => (
+            {deletableRows.map(invoice => (
               <div key={invoice.invoiceId} className="flex items-center justify-between gap-2 text-sm">
                 <span className="text-text-default font-medium">{invoice.invoiceNumber}</span>
                 <span className="text-text-subtle">
-                  {invoice.studentName} · {formatNaira(invoice.amount)}
+                  {invoice.studentName?.trim() || UNNAMED_STUDENT} · {formatNaira(invoice.amount)}
                 </span>
               </div>
             ))}
@@ -159,8 +178,8 @@ export const InvoiceOverviewTable = ({ invoices, loading, page, setPage, pageSiz
           <div className="bg-bg-basic-orange-subtle border-border-default text-text-subtle shadow-light flex items-center gap-3 rounded-sm border px-2.5 py-2.5 text-sm font-normal">
             <WarningIcon />
             <p>
-              Invoices with recorded payments, or auto-generated from a fee, cannot be deleted this way — those will be skipped. Everything else is
-              removed permanently.
+              {blockedCount > 0 && `${blockedCount} selected invoice${blockedCount === 1 ? " is" : "s are"} not fully paid and will be kept. `}
+              Invoices auto-generated from a fee can&apos;t be deleted this way and will be skipped. Everything else is removed permanently.
             </p>
           </div>
 
@@ -258,16 +277,21 @@ export const InvoiceOverviewTable = ({ invoices, loading, page, setPage, pageSiz
                         <span>{sendingReminder ? "Sending..." : "Send reminder"}</span>
                       </div>
 
-                      {/* <PermissionCheck permissionUtility={canDeleteInvoices}>
-                        <div
-                          role="button"
-                          onClick={() => handleDelete(invoice.invoiceId)}
-                          className="hover:bg-bg-muted border-border-darker flex h-8 w-full items-center justify-center gap-2 rounded-md border p-2 text-sm text-red-600"
-                        >
-                          <Trash2 className="size-4" />
-                          <span>{deletingInvoice ? "Deleting..." : "Delete invoice"}</span>
-                        </div>
-                      </PermissionCheck> */}
+                      {canDeleteInvoiceStatus(invoice.status) && (
+                        <PermissionCheck permissionUtility={canDeleteInvoices}>
+                          <div
+                            role="button"
+                            onClick={() => {
+                              setSelectedInvoiceId(null);
+                              setInvoiceToDelete(invoice);
+                            }}
+                            className="hover:bg-bg-muted border-border-darker flex h-8 w-full items-center justify-center gap-2 rounded-md border p-2 text-sm text-red-600"
+                          >
+                            <Trash2 className="size-4" />
+                            <span>Delete invoice</span>
+                          </div>
+                        </PermissionCheck>
+                      )}
                     </div>
                   </div>
                 </MobileDrawer>
@@ -277,7 +301,7 @@ export const InvoiceOverviewTable = ({ invoices, loading, page, setPage, pageSiz
                     <span className="text-text-muted font-medium">Student Name</span>
                     <div className="flex items-center gap-2">
                       <Avatar className="size-5" url="" />
-                      <span className="text-text-default text-sm font-medium">{invoice.studentName}</span>
+                      <span className="text-text-default text-sm font-medium">{invoice.studentName?.trim() || UNNAMED_STUDENT}</span>
                     </div>
                   </div>
                 </div>

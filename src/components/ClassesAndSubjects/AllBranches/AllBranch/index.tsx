@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { Calendar, Filter } from "@digenty/icons";
 import { Term } from "@/api/types";
 import { BackButton } from "@/components/BackButton";
@@ -29,7 +30,7 @@ const STORAGE_KEY = "classes-subjects:all-branches-view";
 // Wait for the saved view to be read before mounting, so the first fetch already uses the restored term and search.
 export const AllBranches = () => {
   const { loaded, value } = usePersistedLoad<SavedView>(STORAGE_KEY);
-  if (!loaded) return <Skeleton className="bg-bg-input-soft! m-4 h-screen md:mx-8" />;
+  if (!loaded) return <PageSkeleton />;
   return <AllBranchesView saved={value} />;
 };
 
@@ -156,7 +157,7 @@ const AllBranchesView = ({ saved }: { saved?: SavedView }) => {
         </div>
       </div>
 
-      <OverviewStats loadingStats={isPending} stats={allBranchList?.data} />
+      <OverviewStats loadingStats={isPending} failed={isError && !allBranchList} stats={allBranchList?.data} />
 
       {isError && (
         <div className="flex items-center justify-center pt-20">

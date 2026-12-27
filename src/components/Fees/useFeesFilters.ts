@@ -25,8 +25,8 @@ const branchLabel = (b: BranchWithClassLevels) => b.branch.name ?? `Branch ${b.b
 export const useFeesFilters = ({ allowAllTerms = true }: { allowAllTerms?: boolean } = {}) => {
   const { schoolId, branchIds, isMain, isAdmin, adminBranchIds } = useLoggedInUser();
   const { data: branchesResp, isPending: loadingBranches } = useGetBranches();
-  const { data: termsResp, isPending: loadingTerms } = useGetTerms(schoolId);
-  const { data: sessions } = useGetSessions();
+  const { data: termsResp, isPending: loadingTerms, isError: termsFailed, error: termsError } = useGetTerms(schoolId);
+  const { data: sessions, isError: sessionsFailed, error: sessionsError } = useGetSessions();
 
   // A staff member with no branch-admin/main access is restricted to their own assigned
   // branch(es) — they shouldn't be able to select, or default to, another branch's fees.
@@ -144,5 +144,8 @@ export const useFeesFilters = ({ allowAllTerms = true }: { allowAllTerms?: boole
     sessionName,
     loadingBranches,
     loadingTerms,
+    // Fee requests need a term and a session, so when either fails to load the tabs must say so instead of waiting.
+    filtersFailed: (termsFailed && !termsResp) || (sessionsFailed && !sessions),
+    filtersError: termsError ?? sessionsError,
   };
 };

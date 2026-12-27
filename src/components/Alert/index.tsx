@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorStateProps } from "@/lib/apiError";
 import { useGetDashboardAlerts } from "@/hooks/queryHooks/useDashboard";
 import { ErrorComponent } from "../Error/ErrorComponent";
 import { Skeleton } from "../ui/skeleton";
@@ -11,10 +12,10 @@ type AlertsProps = {
 };
 
 export const Alerts = ({ termId, branchId }: AlertsProps) => {
-  const { data: alerts, isLoading, isError } = useGetDashboardAlerts(termId, branchId);
+  const { data: alerts, isLoading, isError, error } = useGetDashboardAlerts(termId, branchId);
 
   return (
-    <div className="relative flex h-full flex-col space-y-4 overflow-hidden p-5">
+    <div className="relative flex min-h-0 flex-1 flex-col space-y-4 overflow-hidden p-5">
       <h3 className="text-text-default text-base font-medium">Alerts</h3>
 
       {isLoading ? (
@@ -22,12 +23,16 @@ export const Alerts = ({ termId, branchId }: AlertsProps) => {
           <Skeleton className="bg-bg-input-soft h-20 w-full rounded-md" />
           <Skeleton className="bg-bg-input-soft h-20 w-full rounded-md" />
         </div>
-      ) : isError || !alerts?.length ? (
-        <div className="flex h-full flex-col items-center justify-center gap-3 overflow-y-auto">
+      ) : isError ? (
+        <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto">
+          <ErrorComponent title="Couldn't load alerts" {...getErrorStateProps(error, "Something went wrong while loading your alerts.")} />
+        </div>
+      ) : !alerts?.length ? (
+        <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto">
           <ErrorComponent title="No Alerts" description="You have no alerts" />
         </div>
       ) : (
-        <ul className="flex h-full flex-col gap-3 overflow-y-auto">
+        <ul className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain">
           {alerts.map((alert, index) => (
             <Alert key={`${alert.classId}-${alert.type}-${index}`} alert={alert} />
           ))}

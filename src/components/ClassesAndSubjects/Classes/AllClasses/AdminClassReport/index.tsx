@@ -228,7 +228,7 @@ const ClassReport = () => {
       <div className="relative">
         {isErrorReport && (
           <div className="flex h-80 items-center justify-center">
-            <ErrorComponent title="Could not get class report" {...getErrorStateProps(classReportError)} />
+            <ErrorComponent title="Couldn't load class report" {...getErrorStateProps(classReportError)} />
           </div>
         )}
 
@@ -282,7 +282,7 @@ const ClassReport = () => {
                 <div>
                   {isErrorStudentReport ? (
                     <div className="flex items-center justify-center pt-24">
-                      <ErrorComponent title="Could not get Student's report" {...getErrorStateProps(studentReportError)} />
+                      <ErrorComponent title="Couldn't load student's report" {...getErrorStateProps(studentReportError)} />
                     </div>
                   ) : loadingStudentReport && !studentReportData ? (
                     <div className="pt-6">

@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useGetAdmissionCycles } from "@/hooks/queryHooks/useAdmission";
 import { canManageAdmissionManagement } from "@/lib/permissions/admission-management";
+import { getTermPhase } from "@/lib/term";
 import { cn } from "@/lib/utils";
 import { useBreadcrumbStore } from "@/store/breadcrumb";
 import { FileList3, Settings4 } from "@digenty/icons";
@@ -24,6 +25,24 @@ const formatSessionDates = (cycle: CycleResponse) => {
   };
   if (!cycle.startDate && !cycle.endDate) return "—";
   return `${fmt(cycle.startDate)} - ${fmt(cycle.endDate)}`;
+};
+
+/** A cycle can still be marked active on the server after its last day; say it has ended rather than "Active". */
+const CycleStatus = ({ cycle }: { cycle: CycleResponse }) => {
+  const isActive = cycle.status === "ACTIVE";
+  const hasEnded = isActive && getTermPhase(cycle) === "ended";
+  const isOpen = isActive && !hasEnded;
+  return (
+    <span
+      className={cn(
+        "inline-flex w-fit items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium",
+        isOpen ? "bg-bg-badge-green text-bg-basic-green-strong" : "bg-bg-state-soft text-text-muted",
+      )}
+    >
+      <span className={cn("size-1.5 shrink-0 rounded-full", isOpen ? "bg-green-500" : "bg-icon-default-muted")} />
+      {isOpen ? "Active" : hasEnded ? "Ended" : "Closed"}
+    </span>
+  );
 };
 
 export const AdmissionCyclesManagement = () => {
@@ -101,17 +120,7 @@ export const AdmissionCyclesManagement = () => {
                       <TableCell className="text-text-default py-4 text-sm font-medium">{cycle.name}</TableCell>
                       <TableCell className="text-text-muted py-4 text-sm">{formatSessionDates(cycle)}</TableCell>
                       <TableCell className="py-4">
-                        <span
-                          className={cn(
-                            "inline-flex w-fit items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium",
-                            cycle.status === "ACTIVE" ? "bg-bg-badge-green text-bg-basic-green-strong" : "bg-bg-state-soft text-text-muted",
-                          )}
-                        >
-                          <span
-                            className={cn("size-1.5 shrink-0 rounded-full", cycle.status === "ACTIVE" ? "bg-green-500" : "bg-icon-default-muted")}
-                          />
-                          {cycle.status === "ACTIVE" ? "Active" : "Closed"}
-                        </span>
+                        <CycleStatus cycle={cycle} />
                       </TableCell>
                       <TableCell className="py-4 text-right">
                         {cycle.status === "ACTIVE" ? (
@@ -143,15 +152,7 @@ export const AdmissionCyclesManagement = () => {
                 <div key={cycle.id} className="border-border-default bg-bg-subtle rounded-md border">
                   <div className="flex h-9.5 items-center justify-between px-3 py-1.5">
                     <span className="text-text-default text-sm font-medium">{cycle.name}</span>
-                    <span
-                      className={cn(
-                        "inline-flex w-fit items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium",
-                        cycle.status === "ACTIVE" ? "bg-bg-badge-green text-bg-basic-green-strong" : "bg-bg-state-soft text-text-muted",
-                      )}
-                    >
-                      <span className={cn("size-1.5 shrink-0 rounded-full", cycle.status === "ACTIVE" ? "bg-green-500" : "bg-icon-default-muted")} />
-                      {cycle.status === "ACTIVE" ? "Active" : "Closed"}
-                    </span>
+                    <CycleStatus cycle={cycle} />
                   </div>
 
                   <div className="border-border-default border-t">

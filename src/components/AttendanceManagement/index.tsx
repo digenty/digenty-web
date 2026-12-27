@@ -1,5 +1,7 @@
 "use client";
 
+import { useGetTerms } from "@/hooks/queryHooks/useTerm";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { AttendanceLevel, Branch, Term } from "@/api/types";
 import { ChartColumn, ClipboardCheck, GraduationCap, Users } from "lucide-react";
 import { useGetAllAttendance } from "@/hooks/queryHooks/useAttendance";
@@ -25,7 +27,7 @@ const STORAGE_KEY = "attendance:overview-view";
 // Wait for the saved view to be read before mounting, so the first fetch already uses the restored filters.
 export const AttendanceManagement = () => {
   const { loaded, value } = usePersistedLoad<SavedView>(STORAGE_KEY);
-  if (!loaded) return <Skeleton className="bg-bg-input-soft! m-4 h-screen md:mx-8" />;
+  if (!loaded) return <PageSkeleton />;
   return <AttendanceManagementView saved={value} />;
 };
 
@@ -48,11 +50,18 @@ const AttendanceManagementView = ({ saved }: { saved?: SavedView }) => {
   const isBranchScoped = !user.isAdmin && !user.isMain && !(user.adminBranchIds?.length ?? 0) && canViewAttendance(user.permissions);
   const scopedBranchId = isBranchScoped ? user.branchIds?.[0] : undefined;
 
-  const { data, isPending, isError, isLoading } = useGetAllAttendance(
-    branchSelected?.id ?? scopedBranchId,
-    termSelected?.termId,
-    debouncedSearchQuery,
-  );
+  const { isError: termsFailed } = useGetTerms(user.schoolId);
+
+  const {
+    data,
+    isPending: waiting,
+    isError: attendanceFailed,
+    isLoading,
+  } = useGetAllAttendance(branchSelected?.id ?? scopedBranchId, termSelected?.termId, debouncedSearchQuery);
+
+  // Attendance is only requested for a term, so without the terms it would wait forever.
+  const isError = attendanceFailed || (termsFailed && !termSelected);
+  const isPending = waiting && !isError;
 
   const levels: AttendanceLevel[] = data?.data.levels ?? [];
   const hasNoClasses = levels.every(level => level.classArms.length === 0);
@@ -86,7 +95,8 @@ const AttendanceManagementView = ({ saved }: { saved?: SavedView }) => {
                 icon={<GraduationCap />}
                 value={`${attendanceStats.totalClasses}`}
                 loading={isPending}
-                footer={`Across ${levels.length} school level${levels.length === 1 ? "" : "s"}`}
+                error={isError}
+                footer={isPending ? undefined : `Across ${levels.length} school level${levels.length === 1 ? "" : "s"}`}
               />
               <PastelCard
                 tone="yellow"
@@ -94,7 +104,8 @@ const AttendanceManagementView = ({ saved }: { saved?: SavedView }) => {
                 icon={<ClipboardCheck />}
                 value={`${attendanceStats.attendanceTken}`}
                 loading={isPending}
-                footer={`of ${attendanceStats.totalClasses} classes`}
+                error={isError}
+                footer={isPending ? undefined : `of ${attendanceStats.totalClasses} classes`}
               />
               <PastelCard
                 tone="blue"
@@ -102,6 +113,7 @@ const AttendanceManagementView = ({ saved }: { saved?: SavedView }) => {
                 icon={<Users />}
                 value={`${attendanceStats.totalStudents}`}
                 loading={isPending}
+                error={isError}
                 footer="Enrolled"
               />
               <PastelCard
@@ -110,6 +122,7 @@ const AttendanceManagementView = ({ saved }: { saved?: SavedView }) => {
                 icon={<ChartColumn />}
                 value={`${attendanceStats.overallAttendance.toFixed(0)}%`}
                 loading={isPending}
+                error={isError}
                 footer="This term"
               />
             </PastelCards>
@@ -126,9 +139,10 @@ const AttendanceManagementView = ({ saved }: { saved?: SavedView }) => {
           {isError && (
             <div className="flex h-80 items-center justify-center">
               <ErrorComponent
-                title="Could not get Attendance data"
+                title="Couldn't load attendance data"
                 description="This is our problem, we are looking into it so as to serve you better"
-                buttonText="Go to the Home page"
+                buttonText="Retry"
+                retryFailed
               />
             </div>
           )}

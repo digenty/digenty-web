@@ -24,9 +24,10 @@ export const ModulePermission = ({ permissionIds, setPermissionIds }: { permissi
       {isError && (
         <div className="flex h-80 items-center justify-center">
           <ErrorComponent
-            title="Could not get Permissions"
+            title="Couldn't load permissions"
             description="This is our problem, we are looking into it so as to serve you better"
-            buttonText="Go to the Home page"
+            buttonText="Retry"
+            retryFailed
           />
         </div>
       )}

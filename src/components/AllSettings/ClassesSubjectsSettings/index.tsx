@@ -1,7 +1,7 @@
 "use client";
 
-import { Branch, BranchWithClassLevels, ClassInLevelDetails, ClassLevel } from "@/api/types";
-import { getClassesByLevel } from "@/api/class";
+import { Branch, BranchWithClassLevels, ClassInLevelDetails, ClassLevel, ClassType } from "@/api/types";
+import { getClasses, getClassesByLevel } from "@/api/class";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { PageTrail } from "@/components/PageTrail";
 import { PastelCard } from "@/components/PastelCard";
@@ -36,6 +36,9 @@ const OUTLINE_BTN =
 const PINK_BTN = "h-10 rounded-xl bg-[#FFB8E8]! px-4 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!";
 const CARD = "border-border-default bg-bg-default shadow-light rounded-2xl border p-4 md:p-6";
 
+/** Makes two branches comparable whatever order or letter case their levels and classes come in. */
+const signature = (values: string[]) => [...new Set(values.map(v => v.trim().toLowerCase()))].sort().join("|");
+
 /** Every subject a class takes, including the ones that come through its departments (senior/junior secondary). */
 const subjectsOf = (c: ClassInLevelDetails) => {
   const names = new Map<string, string>();
@@ -65,7 +68,8 @@ export const ClassesSubjectsSettings = () => {
     { label: "Classes & subjects", url: "/staff/settings/academic?view=structure" },
   ]);
 
-  const [branchSpecific, setBranchSpecific] = useState(false);
+  // What the user picked with the toggle; until then it follows what the branches really have.
+  const [branchChoice, setBranchChoice] = useState<boolean | null>(null);
   const [activeBranch, setActiveBranch] = useState<Branch | null>(null);
   const [activeLevelId, setActiveLevelId] = useState<number | null>(null);
   const [editClassId, setEditClassId] = useState<number | null>(null);
@@ -76,6 +80,20 @@ export const ClassesSubjectsSettings = () => {
   const { data: branchesData, isPending: loadingBranches } = useGetBranches();
   const branchCount = branchesData?.data?.length ?? 0;
   const defaultBranchId = branchesData?.data?.[0]?.branch?.id;
+
+  // Same key as useGetClasses, so the cache is shared.
+  const branchClassQueries = useQueries({
+    queries: (branchCount > 1 ? (branchesData.data as BranchWithClassLevels[]) : []).map(b => ({
+      queryKey: [classKeys.classes, b.branch.id],
+      queryFn: () => getClasses(b.branch.id),
+    })),
+  });
+  const comparingBranches = branchClassQueries.some(q => q.isPending);
+  const branchesDiffer =
+    branchCount > 1 &&
+    (new Set((branchesData.data as BranchWithClassLevels[]).map(b => signature(b.classLevels.map(l => l.levelType)))).size > 1 ||
+      new Set(branchClassQueries.filter(q => q.data).map(q => signature(((q.data?.data?.content ?? []) as ClassType[]).map(c => c.name)))).size > 1);
+  const branchSpecific = branchChoice ?? branchesDiffer;
   const { data: branchLevels, isPending: loadingLevels } = useGetLevels(branchSpecific ? activeBranch?.id : defaultBranchId);
   const levels = useMemo(() => extractUniqueLevelsByType(branchLevels?.data || []), [branchLevels?.data]);
 
@@ -123,7 +141,7 @@ export const ClassesSubjectsSettings = () => {
 
   const levelLabel = activeLevel ? toTitleCase(activeLevel.levelName.replaceAll("_", " ")) : "";
   const age = activeLevel ? AGE_RANGE[activeLevel.levelType] : undefined;
-  const isLoading = loadingBranches || loadingLevels;
+  const isLoading = loadingBranches || comparingBranches || loadingLevels;
 
   return (
     <div className="flex flex-col gap-5 px-4 py-5 md:px-8 md:py-8">
@@ -145,14 +163,16 @@ export const ClassesSubjectsSettings = () => {
               <p className="text-text-muted text-sm">
                 {branchSpecific
                   ? "Yes — each branch has its own classes and subjects."
-                  : `No — ${branchCount === 2 ? "both" : "all"} branches share the same classes and subjects.`}
+                  : branchesDiffer
+                    ? `Your branches have different classes. This shows ${branchesData?.data?.[0]?.branch?.name} only.`
+                    : `No — ${branchCount === 2 ? "both" : "all"} branches share the same classes and subjects.`}
               </p>
             </div>
             <Toggle
               withBorder={false}
               checked={branchSpecific}
               onChange={evt => {
-                setBranchSpecific(evt.target.checked);
+                setBranchChoice(evt.target.checked);
                 if (!evt.target.checked) setActiveBranch(null);
               }}
             />

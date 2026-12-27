@@ -1,5 +1,6 @@
 "use client";
 import { getCountries } from "@/app/actions/country";
+import { FieldError } from "@/components/FormField/FieldError";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -79,7 +80,11 @@ export const PersonalInformation = ({ formik, modal = false }: { formik: FormikP
               errors.firstName && touched.firstName && "border-border-destructive border",
             )}
           />
-          {touched.firstName && errors.firstName && <p className="text-text-destructive text-xs font-light">{errors.firstName}</p>}
+          {touched.firstName && errors.firstName && (
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.firstName}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -98,7 +103,11 @@ export const PersonalInformation = ({ formik, modal = false }: { formik: FormikP
               errors.lastName && touched.lastName && "border-border-destructive border",
             )}
           />
-          {touched.lastName && errors.lastName && <p className="text-text-destructive text-xs font-light">{errors.lastName}</p>}
+          {touched.lastName && errors.lastName && (
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.lastName}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -117,7 +126,11 @@ export const PersonalInformation = ({ formik, modal = false }: { formik: FormikP
               errors.middleName && touched.middleName && "border-text-error/50 border",
             )}
           />
-          {touched.middleName && errors.middleName && <p className="text-text-destructive text-xs font-light">{errors.middleName}</p>}
+          {touched.middleName && errors.middleName && (
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.middleName}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -125,6 +138,7 @@ export const PersonalInformation = ({ formik, modal = false }: { formik: FormikP
             Gender<small className="text-text-destructive text-xs">*</small>
           </Label>
           <Select
+            value={values.gender}
             onValueChange={gender => {
               formik.setFieldValue("gender", gender);
             }}
@@ -140,6 +154,7 @@ export const PersonalInformation = ({ formik, modal = false }: { formik: FormikP
               ))}
             </SelectContent>
           </Select>
+          <FieldError formik={formik} name="gender" />
         </div>
 
         <div className="space-y-2">
@@ -147,6 +162,7 @@ export const PersonalInformation = ({ formik, modal = false }: { formik: FormikP
             Relationship<small className="text-text-destructive text-xs">*</small>
           </Label>
           <Select
+            value={values.relationship}
             onValueChange={rel => {
               formik.setFieldValue("relationship", rel);
             }}
@@ -162,6 +178,7 @@ export const PersonalInformation = ({ formik, modal = false }: { formik: FormikP
               ))}
             </SelectContent>
           </Select>
+          <FieldError formik={formik} name="relationship" />
         </div>
 
         <div className="space-y-2">
@@ -190,6 +207,7 @@ export const PersonalInformation = ({ formik, modal = false }: { formik: FormikP
               </SelectContent>
             </Select>
           )}
+          <FieldError formik={formik} name="branchId" />
         </div>
 
         <div className="space-y-2">
@@ -215,36 +233,51 @@ export const PersonalInformation = ({ formik, modal = false }: { formik: FormikP
           ) : (
             <Skeleton className="bg-bg-input-soft h-9 w-full" />
           )}
+          <FieldError formik={formik} name="nationality" />
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="stateOfOrigin" className="text-text-default text-sm font-medium">
             State of Origin <small className="text-text-destructive text-xs">*</small>
           </Label>
-          <Select
-            disabled={!values.nationality}
-            value={values.stateOfOrigin}
-            onValueChange={value => {
-              setFieldValue("stateOfOrigin", value);
-            }}
-          >
-            <SelectTrigger className="text-text-muted bg-bg-input-soft! w-full border-none text-sm font-normal">
-              <SelectValue placeholder="Select State of Origin" />
-            </SelectTrigger>
-            <SelectContent className="bg-bg-card border-none">
-              {availableStates.length === 0 && values.nationality ? (
-                <div className="flex items-center justify-center p-2">
-                  <span className="text-text-muted text-xs">No states available</span>
-                </div>
-              ) : (
-                availableStates.map(stateName => (
-                  <SelectItem key={stateName} className="text-text-default hover:bg-bg-input-soft!" value={stateName}>
-                    {stateName}
-                  </SelectItem>
-                ))
-              )}
-            </SelectContent>
-          </Select>
+          {countries.length > 0 && !!values.nationality && availableStates.length === 0 ? (
+            // Some countries have no list of states, and the field is required.
+            <Input
+              id="stateOfOrigin"
+              onChange={handleChange}
+              onBlur={handleBlur}
+              placeholder="Input State of Origin"
+              value={values.stateOfOrigin ?? ""}
+              type="text"
+              className="text-text-muted bg-bg-input-soft! border-none text-sm font-normal"
+            />
+          ) : (
+            <Select
+              disabled={!values.nationality}
+              value={values.stateOfOrigin}
+              onValueChange={value => {
+                setFieldValue("stateOfOrigin", value);
+              }}
+            >
+              <SelectTrigger className="text-text-muted bg-bg-input-soft! w-full border-none text-sm font-normal">
+                <SelectValue placeholder="Select State of Origin" />
+              </SelectTrigger>
+              <SelectContent className="bg-bg-card border-none">
+                {availableStates.length === 0 && values.nationality ? (
+                  <div className="flex items-center justify-center p-2">
+                    <span className="text-text-muted text-xs">No states available</span>
+                  </div>
+                ) : (
+                  availableStates.map(stateName => (
+                    <SelectItem key={stateName} className="text-text-default hover:bg-bg-input-soft!" value={stateName}>
+                      {stateName}
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
+          )}
+          <FieldError formik={formik} name="stateOfOrigin" />
         </div>
       </div>
     </div>

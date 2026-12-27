@@ -1,7 +1,8 @@
 "use client";
+import { FieldError } from "@/components/FormField/FieldError";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+import { cn, getYearDifference } from "@/lib/utils";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { Button } from "../../ui/button";
@@ -15,6 +16,14 @@ import { findCountryByName, getCountries } from "@/app/actions/country";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GenderValues } from "../constants";
+
+const MIN_USUAL_AGE = 1;
+const MAX_USUAL_AGE = 30;
+const isUnlikelyAge = (dateOfBirth?: Date) => {
+  if (!dateOfBirth || isNaN(dateOfBirth.getTime())) return false;
+  const age = getYearDifference(dateOfBirth);
+  return age < MIN_USUAL_AGE || age > MAX_USUAL_AGE;
+};
 
 export const PersonalInformation = ({
   date,
@@ -73,7 +82,11 @@ export const PersonalInformation = ({
               errors.firstName && touched.firstName && "border-border-destructive border",
             )}
           />
-          {touched.firstName && errors.firstName && <p className="text-text-destructive text-xs font-light">{errors.firstName}</p>}
+          {touched.firstName && errors.firstName && (
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.firstName}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -92,7 +105,11 @@ export const PersonalInformation = ({
               errors.lastName && touched.lastName && "border-border-destructive border",
             )}
           />
-          {touched.lastName && errors.lastName && <p className="text-text-destructive text-xs font-light">{errors.lastName}</p>}
+          {touched.lastName && errors.lastName && (
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.lastName}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -111,7 +128,11 @@ export const PersonalInformation = ({
               errors.middleName && touched.middleName && "border-text-error/50 border",
             )}
           />
-          {touched.middleName && errors.middleName && <p className="text-text-destructive text-xs font-light">{errors.middleName}</p>}
+          {touched.middleName && errors.middleName && (
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.middleName}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -119,6 +140,7 @@ export const PersonalInformation = ({
             Gender<small className="text-text-destructive text-xs">*</small>
           </Label>
           <Select
+            value={values.gender}
             onValueChange={gender => {
               formik.setFieldValue("gender", gender);
             }}
@@ -134,6 +156,7 @@ export const PersonalInformation = ({
               ))}
             </SelectContent>
           </Select>
+          <FieldError formik={formik} name="gender" />
         </div>
 
         <div className="space-y-2">
@@ -170,6 +193,13 @@ export const PersonalInformation = ({
               />
             </PopoverContent>
           </Popover>
+          {/* A hint, not an error: a school can still admit a very young or an older student. */}
+          {isUnlikelyAge(date) && (
+            <p className="text-bg-basic-orange-strong text-xs font-light">
+              This makes the student {getYearDifference(date!)} years old. Check that the date is right.
+            </p>
+          )}
+          <FieldError formik={formik} name="dateOfBirth" />
         </div>
 
         <div className="space-y-2">
@@ -190,7 +220,9 @@ export const PersonalInformation = ({
             )}
           />
           {touched.medicalInformation && errors.medicalInformation && (
-            <p className="text-text-destructive text-xs font-light">{errors.medicalInformation}</p>
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.medicalInformation}
+            </p>
           )}
         </div>
 
@@ -216,36 +248,51 @@ export const PersonalInformation = ({
           ) : (
             <Skeleton className="bg-bg-input-soft h-9 w-full" />
           )}
+          <FieldError formik={formik} name="nationality" />
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="stateOfOrigin" className="text-text-default text-sm font-medium">
             State of Origin <small className="text-text-destructive text-xs">*</small>
           </Label>
-          <Select
-            disabled={!values.nationality}
-            value={values.stateOfOrigin}
-            onValueChange={value => {
-              setFieldValue("stateOfOrigin", value);
-            }}
-          >
-            <SelectTrigger className="text-text-muted bg-bg-input-soft! w-full border-none text-sm font-normal">
-              <SelectValue placeholder="Select State of Origin" />
-            </SelectTrigger>
-            <SelectContent className="bg-bg-card border-none">
-              {availableStates.length === 0 && values.nationality ? (
-                <div className="flex items-center justify-center p-2">
-                  <span className="text-text-muted text-xs">No states available</span>
-                </div>
-              ) : (
-                availableStates.map(stateName => (
-                  <SelectItem key={stateName} className="text-text-default" value={stateName}>
-                    {stateName}
-                  </SelectItem>
-                ))
-              )}
-            </SelectContent>
-          </Select>
+          {countries.length > 0 && !!values.nationality && availableStates.length === 0 ? (
+            // Some countries have no list of states, and the field is required.
+            <Input
+              id="stateOfOrigin"
+              onChange={handleChange}
+              onBlur={handleBlur}
+              placeholder="Input State of Origin"
+              value={values.stateOfOrigin ?? ""}
+              type="text"
+              className="text-text-muted bg-bg-input-soft! border-none text-sm font-normal"
+            />
+          ) : (
+            <Select
+              disabled={!values.nationality}
+              value={values.stateOfOrigin}
+              onValueChange={value => {
+                setFieldValue("stateOfOrigin", value);
+              }}
+            >
+              <SelectTrigger className="text-text-muted bg-bg-input-soft! w-full border-none text-sm font-normal">
+                <SelectValue placeholder="Select State of Origin" />
+              </SelectTrigger>
+              <SelectContent className="bg-bg-card border-none">
+                {availableStates.length === 0 && values.nationality ? (
+                  <div className="flex items-center justify-center p-2">
+                    <span className="text-text-muted text-xs">No states available</span>
+                  </div>
+                ) : (
+                  availableStates.map(stateName => (
+                    <SelectItem key={stateName} className="text-text-default" value={stateName}>
+                      {stateName}
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
+          )}
+          <FieldError formik={formik} name="stateOfOrigin" />
         </div>
       </div>
     </div>

@@ -11,7 +11,7 @@ type SummaryCardProps = {
   scheduled: boolean;
   paid?: boolean;
   hideInfoBanner?: boolean;
-  submitting?: boolean;
+  submitDisabled?: boolean;
   onSubmit?: () => void;
 };
 
@@ -22,7 +22,7 @@ export const SummaryCard = ({
   scheduled,
   paid = false,
   hideInfoBanner = false,
-  submitting,
+  submitDisabled,
   onSubmit,
 }: SummaryCardProps) => {
   const formattedCost = `₦${totalCost.toLocaleString()}`;
@@ -69,10 +69,10 @@ export const SummaryCard = ({
       {!hideInfoBanner && (
         <Button
           onClick={onSubmit}
-          disabled={submitting}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#FFB8E8] text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
+          disabled={submitDisabled}
+          className="flex h-auto min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#FFB8E8] text-sm font-medium whitespace-normal text-[#1c1b29] hover:bg-[#ffa6e2]!"
         >
-          <CalendarEventFill fill="var(--color-icon-white-default)" className="size-4" />
+          <CalendarEventFill fill="var(--color-icon-white-default)" className="size-4 shrink-0" />
           {ctaLabel}
         </Button>
       )}

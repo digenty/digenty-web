@@ -80,7 +80,7 @@ export const StockSheet = ({ branchId, onAddItems }: Props) => {
               <div key={sf.id} className="border-border-darker bg-bg-card rounded-md border p-4">
                 <div className="flex w-full items-start gap-2.5">
                   <Image
-                    src={sf.imagePath || "/staff/images/noImage.png"}
+                    src={sf.imagePath || "/images/noImage.png"}
                     alt={sf.name}
                     width={32}
                     height={32}

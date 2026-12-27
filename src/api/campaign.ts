@@ -259,7 +259,7 @@ export const duplicateCampaign = async (id: number): Promise<CampaignResponseDto
 export const getSmsCount = async (payload: SmsCountRequest): Promise<SmsCountResponse> => {
   try {
     const { data } = await api.post("/campaigns/sms/count", payload);
-    return data;
+    return data?.data ?? data;
   } catch (error: unknown) {
     if (isAxiosError(error)) throw error.response?.data;
     throw error;

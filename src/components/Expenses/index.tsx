@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { FolderReduce, IndeterminateCircleFill } from "@digenty/icons";
 import { useMemo } from "react";
 
@@ -14,14 +16,13 @@ import { ExpensesSearchAndFilter } from "./ExpensesSearchAndFilter";
 import { ExpensesTable } from "./ExpensesTable";
 import { extractExpenseSummary, formatNaira } from "./types";
 import { SavedExpenseView, useExpenseFilters, useSavedExpenseView } from "./useExpenseFilters";
-import { Skeleton } from "@/components/ui/skeleton";
 
 const STORAGE_KEY = "expenses:list-view";
 
 // Wait for the saved filters to be read, so the first fetch already uses them.
 export const ExpensesMain = () => {
   const { loaded, value } = useSavedExpenseView(STORAGE_KEY);
-  if (!loaded) return <Skeleton className="bg-bg-input-soft! m-4 h-screen md:m-8" />;
+  if (!loaded) return <PageSkeleton />;
   return <ExpensesMainView saved={value} />;
 };
 
@@ -30,7 +31,11 @@ const ExpensesMainView = ({ saved }: { saved?: SavedExpenseView }) => {
 
   useBreadcrumb([{ label: "Expenses", url: "/staff/expense" }]);
 
-  const { data: summaryResp } = useGetExpenseSummary({
+  const {
+    data: summaryResp,
+    isPending,
+    isError,
+  } = useGetExpenseSummary({
     branchId: filters.branchId,
     categoryId: filters.categoryId,
     termId: filters.termId,
@@ -55,6 +60,8 @@ const ExpensesMainView = ({ saved }: { saved?: SavedExpenseView }) => {
             title="Total Expenses"
             icon={<IndeterminateCircleFill fill="var(--color-icon-default)" />}
             value={formatNaira(totalAmount)}
+            loading={isPending}
+            error={isError}
             footer={`${filters.termId ? "Selected term" : "All terms"} · ${filters.branchId ? "selected branch" : "all branches"}`}
           />
 
@@ -63,7 +70,11 @@ const ExpensesMainView = ({ saved }: { saved?: SavedExpenseView }) => {
             title="Expense Count"
             icon={<FolderReduce fill="var(--color-icon-default)" />}
             value={String(expenseCount)}
-            footer={expenseCount > 0 ? `Avg. ${formatNaira(Math.round(totalAmount / expenseCount))} per expense` : "No expenses yet"}
+            loading={isPending}
+            error={isError}
+            footer={
+              isPending ? undefined : expenseCount > 0 ? `Avg. ${formatNaira(Math.round(totalAmount / expenseCount))} per expense` : "No expenses yet"
+            }
           />
 
           <div className="border-border-default bg-bg-default shadow-light col-span-2 flex flex-col gap-4 rounded-2xl border p-4 md:p-5 lg:col-span-1">
@@ -72,7 +83,11 @@ const ExpensesMainView = ({ saved }: { saved?: SavedExpenseView }) => {
               {summary?.topCategoryName && <span className="text-text-muted truncate text-xs">Top: {summary.topCategoryName}</span>}
             </div>
 
-            {topAmount > 0 ? (
+            {isPending ? (
+              <Skeleton className="bg-bg-input-soft h-16 w-full rounded-xl" />
+            ) : isError ? (
+              <p className="text-text-muted text-sm">Couldn&apos;t load the spending by category.</p>
+            ) : topAmount > 0 ? (
               <>
                 <div className="bg-bg-basic-gray-alpha-10 flex h-3 w-full overflow-hidden rounded-full">
                   <div className="h-full bg-[#D6C2FF]" style={{ width: `${topPercent}%` }} />

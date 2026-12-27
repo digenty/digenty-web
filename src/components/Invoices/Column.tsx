@@ -1,7 +1,8 @@
 import { BallPen, DeleteBin, Edit, Notification2 } from "@digenty/icons";
 import { ColumnDef, Row } from "@tanstack/react-table";
 import { Checkbox } from "../ui/checkbox";
-import { formatInvoiceStatus, InvoicesOverviewTableProps } from "./types";
+import { canDeleteInvoiceStatus, formatInvoiceStatus, InvoicesOverviewTableProps, UNNAMED_STUDENT } from "./types";
+import { ConfirmDelete } from "../ConfirmDelete";
 import { Avatar } from "../Avatar";
 import { useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
@@ -17,6 +18,7 @@ import { getApiErrorReason } from "@/lib/apiError";
 const RenderOptions = (row: Row<InvoicesOverviewTableProps>) => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const { mutate: sendReminder, isPending: sendingReminder } = useSendInvoiceReminder();
   const { mutate: deleteInvoice, isPending: deletingInvoice } = useDeleteInvoice();
 
@@ -31,82 +33,103 @@ const RenderOptions = (row: Row<InvoicesOverviewTableProps>) => {
 
   const handleDelete = (id: string) => {
     deleteInvoice(id, {
-      onSuccess: () => toast({ title: "Invoice deleted", type: "success" }),
+      onSuccess: () => {
+        toast({ title: "Invoice deleted", type: "success" });
+        setConfirmOpen(false);
+      },
       onError: (error: unknown) => {
         toast({ title: "Failed to delete invoice", description: getApiErrorReason(error), type: "error" });
       },
     });
   };
 
+  const deletable = canDeleteInvoiceStatus(row.original.status);
+
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger onClick={evt => evt.stopPropagation()} className="focus-visible:ring-0 focus-visible:outline-none">
-        <MoreHorizontalIcon className="text-icon-default-muted size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="bg-bg-card border-border-default text-text-default py-2.5 shadow-sm">
-        <DropdownMenuItem
-          onClick={evt => {
-            evt.stopPropagation();
-            router.push(`/staff/invoices/${row.original.invoiceId}`);
-          }}
-          className="hover:bg-bg-state-ghost-hover! cursor-pointer gap-2.5 px-3"
-        >
-          <EyeIcon className="text-icon-default-subtle size-4" />
-          <span>View invoice</span>
-        </DropdownMenuItem>
-
-        <PermissionCheck permissionUtility={canManageInvoices}>
+    <>
+      <ConfirmDelete
+        open={confirmOpen}
+        setOpen={setConfirmOpen}
+        title="Delete Invoice?"
+        actionLabel="Delete Invoice"
+        isPending={deletingInvoice}
+        onConfirm={() => handleDelete(row.original.invoiceId)}
+      >
+        You are about to permanently delete invoice {row.original.invoiceNumber} for {row.original.studentName?.trim() || "an unnamed student"}. This
+        action cannot be undone.
+      </ConfirmDelete>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger onClick={evt => evt.stopPropagation()} className="focus-visible:ring-0 focus-visible:outline-none">
+          <MoreHorizontalIcon className="text-icon-default-muted size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="bg-bg-card border-border-default text-text-default py-2.5 shadow-sm">
           <DropdownMenuItem
             onClick={evt => {
               evt.stopPropagation();
-              router.push(`/staff/invoices/edit-invoice?id=${row.original.invoiceId}`);
-            }}
-            className="hover:bg-bg-state-ghost-hover! gap-2.5 px-3"
-          >
-            <Edit fill="var(--color-icon-default-subtle)" className="size-4" />
-            <span>Edit invoice</span>
-          </DropdownMenuItem>
-        </PermissionCheck>
-
-        <PermissionCheck permissionUtility={canManageInvoices}>
-          <DropdownMenuItem
-            onClick={evt => {
-              evt.stopPropagation();
-              router.push(`/staff/invoices/add-payment?invoiceId=${row.original.invoiceId}`);
+              router.push(`/staff/invoices/${row.original.invoiceId}`);
             }}
             className="hover:bg-bg-state-ghost-hover! cursor-pointer gap-2.5 px-3"
           >
-            <BallPen fill="var(--color-icon-default-subtle)" className="size-4" />
-            <span>Record payment</span>
+            <EyeIcon className="text-icon-default-subtle size-4" />
+            <span>View invoice</span>
           </DropdownMenuItem>
-        </PermissionCheck>
 
-        <DropdownMenuItem
-          disabled={sendingReminder}
-          onClick={() => handleSendReminder(row.original.invoiceId)}
-          className="hover:bg-bg-state-ghost-hover! cursor-pointer gap-2.5 px-3"
-        >
-          <Notification2 fill="var(--color-icon-default-subtle)" className="size-4" />
-          <span>{sendingReminder ? "Sending..." : "Send reminder"}</span>
-        </DropdownMenuItem>
+          <PermissionCheck permissionUtility={canManageInvoices}>
+            <DropdownMenuItem
+              onClick={evt => {
+                evt.stopPropagation();
+                router.push(`/staff/invoices/edit-invoice?id=${row.original.invoiceId}`);
+              }}
+              className="hover:bg-bg-state-ghost-hover! gap-2.5 px-3"
+            >
+              <Edit fill="var(--color-icon-default-subtle)" className="size-4" />
+              <span>Edit invoice</span>
+            </DropdownMenuItem>
+          </PermissionCheck>
 
-        {/* <PermissionCheck permissionUtility={canDeleteInvoices}>
-          <DropdownMenuSeparator className="border-border-default bg-border-default" />
+          <PermissionCheck permissionUtility={canManageInvoices}>
+            <DropdownMenuItem
+              onClick={evt => {
+                evt.stopPropagation();
+                router.push(`/staff/invoices/add-payment?invoiceId=${row.original.invoiceId}`);
+              }}
+              className="hover:bg-bg-state-ghost-hover! cursor-pointer gap-2.5 px-3"
+            >
+              <BallPen fill="var(--color-icon-default-subtle)" className="size-4" />
+              <span>Record payment</span>
+            </DropdownMenuItem>
+          </PermissionCheck>
 
           <DropdownMenuItem
-            disabled={deletingInvoice}
-            onClick={evt => {
-              evt.stopPropagation();
-              handleDelete(row.original.invoiceId);
-            }}
-            className="cursor-pointer gap-2.5 px-3"
+            disabled={sendingReminder}
+            onClick={() => handleSendReminder(row.original.invoiceId)}
+            className="hover:bg-bg-state-ghost-hover! cursor-pointer gap-2.5 px-3"
           >
-            <DeleteBin fill="var(--color-icon-destructive)" className="size-4" />
-            <span className="text-icon-destructive">{deletingInvoice ? "Deleting..." : "Delete invoice"}</span>
+            <Notification2 fill="var(--color-icon-default-subtle)" className="size-4" />
+            <span>{sendingReminder ? "Sending..." : "Send reminder"}</span>
           </DropdownMenuItem>
-        </PermissionCheck> */}
-      </DropdownMenuContent>
-    </DropdownMenu>
+
+          <PermissionCheck permissionUtility={canDeleteInvoices}>
+            <DropdownMenuSeparator className="border-border-default bg-border-default" />
+
+            <DropdownMenuItem
+              disabled={deletingInvoice || !deletable}
+              onClick={evt => {
+                evt.stopPropagation();
+                setOpen(false);
+                setConfirmOpen(true);
+              }}
+              className="cursor-pointer gap-2.5 px-3"
+            >
+              <DeleteBin fill="var(--color-icon-destructive)" className="size-4" />
+              <span className="text-icon-destructive">
+                {deletable ? "Delete invoice" : `Can't delete: ${formatInvoiceStatus(row.original.status).toLowerCase()}`}
+              </span>
+            </DropdownMenuItem>
+          </PermissionCheck>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
   );
 };
 
@@ -145,7 +168,7 @@ export const InvoiceOverviewTableColumns: ColumnDef<InvoicesOverviewTableProps>[
       <div className="flex items-center justify-between gap-4 lg:pr-10">
         <div className="flex items-center gap-2">
           <Avatar className="size-5" url="" />
-          <span className="text-text-default cursor-pointer pl-0 text-sm font-medium">{row.original.studentName}</span>
+          <span className="text-text-default cursor-pointer pl-0 text-sm font-medium">{row.original.studentName?.trim() || UNNAMED_STUDENT}</span>
         </div>
       </div>
     ),

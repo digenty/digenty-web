@@ -1,5 +1,6 @@
 "use client";
 import { Arm, BranchWithClassLevels, ClassType } from "@/api/types";
+import { FieldError } from "@/components/FormField/FieldError";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetArmsByClass } from "@/hooks/queryHooks/useArm";
 import { useGetBranches } from "@/hooks/queryHooks/useBranch";
@@ -20,10 +21,12 @@ export const AcademicInformation = ({
   formik,
   onAdmissionNumberGenerated,
   admissionClash,
+  admissionFormatWarning,
 }: {
   formik: FormikProps<StudentInputValues>;
   onAdmissionNumberGenerated?: (number: string) => void;
   admissionClash?: AdmissionNumberClash | null;
+  admissionFormatWarning?: string;
 }) => {
   const [classId, setClassId] = useState<number | null>(null);
   const [branchId, setBranchId] = useState<number | undefined>();
@@ -84,6 +87,7 @@ export const AcademicInformation = ({
               </SelectContent>
             </Select>
           )}
+          <FieldError formik={formik} name="branchId" />
         </div>
 
         <div className="space-y-2">
@@ -114,6 +118,7 @@ export const AcademicInformation = ({
               </SelectContent>
             </Select>
           )}
+          <FieldError formik={formik} name="classId" />
         </div>
 
         <div className="space-y-2">
@@ -148,15 +153,21 @@ export const AcademicInformation = ({
               </SelectContent>
             </Select>
           )}
+          <FieldError formik={formik} name="armId" />
         </div>
 
-        <AdmissionNumberField formik={formik} onGenerated={onAdmissionNumberGenerated} clash={admissionClash} />
+        <AdmissionNumberField
+          formik={formik}
+          onGenerated={onAdmissionNumberGenerated}
+          clash={admissionClash}
+          formatWarning={admissionFormatWarning}
+        />
 
         <div className="space-y-2">
           <Label htmlFor="joinedSchoolSession" className="text-text-default text-sm font-medium">
             Joined School Session<small className="text-text-destructive text-xs">*</small>
           </Label>
-          <Select onValueChange={value => formik.setFieldValue("joinedSchoolSession", value)}>
+          <Select value={values.joinedSchoolSession} onValueChange={value => formik.setFieldValue("joinedSchoolSession", value)}>
             <SelectTrigger className="text-text-muted bg-bg-input-soft! w-full border-none text-sm font-normal">
               <SelectValue placeholder="Select Session" />
             </SelectTrigger>
@@ -168,13 +179,14 @@ export const AcademicInformation = ({
               ))}
             </SelectContent>
           </Select>
+          <FieldError formik={formik} name="joinedSchoolSession" />
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="nationality" className="text-text-default text-sm font-medium">
             Joined School Term<small className="text-text-destructive text-xs">*</small>
           </Label>
-          <Select onValueChange={value => formik.setFieldValue("joinedSchoolTerm", value)}>
+          <Select value={values.joinedSchoolTerm} onValueChange={value => formik.setFieldValue("joinedSchoolTerm", value)}>
             <SelectTrigger className="text-text-muted bg-bg-input-soft! w-full border-none text-sm font-normal">
               <SelectValue placeholder="Select Term" />
             </SelectTrigger>
@@ -186,13 +198,14 @@ export const AcademicInformation = ({
               ))}
             </SelectContent>
           </Select>
+          <FieldError formik={formik} name="joinedSchoolTerm" />
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="boardingStatus" className="text-text-default text-sm font-medium">
             Boarding Status
           </Label>
-          <Select onValueChange={value => formik.setFieldValue("boardingStatus", value)}>
+          <Select value={values.boardingStatus} onValueChange={value => formik.setFieldValue("boardingStatus", value)}>
             <SelectTrigger className="text-text-muted bg-bg-input-soft! w-full border-none text-sm font-normal">
               <SelectValue placeholder="Boarding Status" />
             </SelectTrigger>
@@ -210,7 +223,7 @@ export const AcademicInformation = ({
           <Label htmlFor="admissionStatus" className="text-text-default text-sm font-medium">
             Admission Status <small className="text-text-destructive text-xs">*</small>
           </Label>
-          <Select onValueChange={value => formik.setFieldValue("admissionStatus", value)}>
+          <Select value={values.admissionStatus} onValueChange={value => formik.setFieldValue("admissionStatus", value)}>
             <SelectTrigger className="text-text-muted bg-bg-input-soft! w-full border-none text-sm font-normal">
               <SelectValue placeholder="Admission Status" />
             </SelectTrigger>
@@ -222,6 +235,7 @@ export const AcademicInformation = ({
               ))}
             </SelectContent>
           </Select>
+          <FieldError formik={formik} name="admissionStatus" />
         </div>
       </div>
     </div>

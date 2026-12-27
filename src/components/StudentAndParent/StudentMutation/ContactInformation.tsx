@@ -29,7 +29,11 @@ export const ContactInformation = ({ formik }: { formik: FormikProps<StudentInpu
               errors.address && touched.address && "border-border-destructive border",
             )}
           />
-          {touched.address && errors.address && <p className="text-text-destructive text-xs font-light">{errors.address}</p>}
+          {touched.address && errors.address && (
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.address}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -48,7 +52,11 @@ export const ContactInformation = ({ formik }: { formik: FormikProps<StudentInpu
               errors.email && touched.email && "border-border-destructive border",
             )}
           />
-          {touched.email && errors.email && <p className="text-text-destructive text-xs font-light">{errors.email}</p>}
+          {touched.email && errors.email && (
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.email}
+            </p>
+          )}
         </div>
       </div>
 
@@ -69,7 +77,11 @@ export const ContactInformation = ({ formik }: { formik: FormikProps<StudentInpu
               errors.phoneNumber && touched.phoneNumber && "border-border-destructive border",
             )}
           />
-          {touched.phoneNumber && errors.phoneNumber && <p className="text-text-destructive text-xs font-light">{errors.phoneNumber}</p>}
+          {touched.phoneNumber && errors.phoneNumber && (
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.phoneNumber}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -89,7 +101,9 @@ export const ContactInformation = ({ formik }: { formik: FormikProps<StudentInpu
             )}
           />
           {touched.secondaryPhoneNumber && errors.secondaryPhoneNumber && (
-            <p className="text-text-destructive text-xs font-light">{errors.secondaryPhoneNumber}</p>
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.secondaryPhoneNumber}
+            </p>
           )}
         </div>
 
@@ -110,7 +124,9 @@ export const ContactInformation = ({ formik }: { formik: FormikProps<StudentInpu
             )}
           />
           {touched.emergencyContactName && errors.emergencyContactName && (
-            <p className="text-text-destructive text-xs font-light">{errors.emergencyContactName}</p>
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.emergencyContactName}
+            </p>
           )}
         </div>
 
@@ -131,7 +147,9 @@ export const ContactInformation = ({ formik }: { formik: FormikProps<StudentInpu
             )}
           />
           {touched.emergencyContact && errors.emergencyContact && (
-            <p className="text-text-destructive text-xs font-light">{errors.emergencyContact}</p>
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.emergencyContact}
+            </p>
           )}
         </div>
       </div>

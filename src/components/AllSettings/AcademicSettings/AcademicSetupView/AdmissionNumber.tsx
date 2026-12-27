@@ -127,9 +127,10 @@ export const AdmissionNumberSetupDone = () => {
       {!isLoading && isError && (
         <div className="flex h-80 w-full items-center justify-center">
           <ErrorComponent
-            title="Could not get Admission Numbers"
+            title="Couldn't load admission numbers"
             description={`${error.message || "This is our problem, we are looking into it so as to serve you better"}`}
-            buttonText="Go to the Home page"
+            buttonText="Retry"
+            retryFailed
           />
         </div>
       )}

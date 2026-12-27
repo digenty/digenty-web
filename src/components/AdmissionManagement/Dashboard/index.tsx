@@ -146,26 +146,34 @@ export const AdmissionDashboard = () => {
           tone="pink"
           title="Total Applicants"
           icon={<UserFill fill="var(--color-icon-default)" className="" />}
-          value={overviewQuery.isPending ? "—" : String(overview?.totalApplicants ?? 0)}
+          value={String(overview?.totalApplicants ?? 0)}
+          loading={overviewQuery.isPending}
+          error={overviewQuery.isError}
         />
         <PastelCard
           tone="yellow"
           title="Pending Review"
           icon={<Progress4 fill="var(--color-icon-default)" className="" />}
-          value={overviewQuery.isPending ? "—" : String(overview?.pendingReview ?? 0)}
+          value={String(overview?.pendingReview ?? 0)}
+          loading={overviewQuery.isPending}
+          error={overviewQuery.isError}
         />
         <PastelCard
           tone="blue"
           title="Admitted"
           icon={<UserFill fill="var(--color-icon-default)" className="" />}
-          value={overviewQuery.isPending ? "—" : String(overview?.admitted ?? 0)}
+          value={String(overview?.admitted ?? 0)}
+          loading={overviewQuery.isPending}
+          error={overviewQuery.isError}
         />
 
         <PastelCard
           tone="lilac"
           title="Revenue"
           icon={<CashFill fill="var(--color-icon-default)" className="" />}
-          value={overviewQuery.isPending ? "—" : `₦${(overview?.revenue ?? 0).toLocaleString()}`}
+          value={`₦${(overview?.revenue ?? 0).toLocaleString()}`}
+          loading={overviewQuery.isPending}
+          error={overviewQuery.isError}
         />
       </div>
 

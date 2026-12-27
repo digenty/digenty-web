@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { BranchArmReport, BranchWithClassLevels, ClassLevel, Term } from "@/api/types";
 import { CircleCheck, Clock, GraduationCap } from "lucide-react";
 
@@ -12,7 +13,6 @@ import { useLoggedInUser } from "@/hooks/useLoggedInUser";
 import { cn } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import { usePersistedLoad, usePersistValue } from "@/hooks/usePersistedState";
-import { Skeleton } from "@/components/ui/skeleton";
 import { AllClassesMainTableProps } from "../types";
 import { AllClassesHeader } from "./AllClassesHeader";
 import { AllClassesMainTable } from "./AllClassesMainTable";
@@ -33,14 +33,14 @@ export const AllClassesMain = () => {
   // The per-branch route (/all-branches/[branchId]) and the plain one keep separate views.
   const storageKey = `classes-subjects:all-classes-view:${params?.branchId ?? "own"}`;
   const { loaded, value } = usePersistedLoad<SavedView>(storageKey);
-  if (!loaded) return <Skeleton className="bg-bg-input-soft! m-4 h-screen md:mx-8" />;
+  if (!loaded) return <PageSkeleton />;
   return <AllClassesMainView saved={value} storageKey={storageKey} />;
 };
 
 const AllClassesMainView = ({ saved, storageKey }: { saved?: SavedView; storageKey: string }) => {
   const user = useLoggedInUser();
 
-  const { data: branchesData, isPending: loadingBranches } = useGetBranches();
+  const { data: branchesData, isPending: loadingBranches, isError: branchesFailed, error: branchesError } = useGetBranches();
   const params = useParams<{ branchId?: string }>();
   const branchId = params?.branchId;
 
@@ -99,10 +99,15 @@ const AllClassesMainView = ({ saved, storageKey }: { saved?: SavedView; storageK
 
   const {
     data,
-    isPending: isFetchingBranch,
-    isError,
-    error,
+    isPending: waitingForBranch,
+    isError: detailsFailed,
+    error: detailsError,
   } = useGetBranchDetails(activeBranchId!, termSelected?.termId, debouncedSearchQuery, levelSelected?.id); // Add leveId to this query levelSelected?.ids[0]
+  // Without a branch the classes are never requested, so failing to load the branches is what the page has to report.
+  const noBranch = branchesFailed && !activeBranchId;
+  const isError = detailsFailed || noBranch;
+  const error = noBranch ? branchesError : detailsError;
+  const isFetchingBranch = waitingForBranch && !isError;
   const branchDetail = data?.data?.data;
 
   const tableData: AllClassesMainTableProps[] =
@@ -118,6 +123,10 @@ const AllClassesMainView = ({ saved, storageKey }: { saved?: SavedView; storageK
       numberOfEditRequest: arm.numberOfEditRequest > 0 ? `${arm.numberOfEditRequest} Pending` : "-",
       status: arm.status,
     })) ?? [];
+
+  // The server's count can be 0 while the classes it lists are still "Not Submitted".
+  const listedPending = tableData.filter(arm => !arm.status || arm.status === "NOT_SUBMITTED").length;
+  const pendingSubmissions = Math.max(branchDetail?.totalPendingSubmissions ?? 0, listedPending);
 
   return (
     <div className="flex flex-col">
@@ -182,14 +191,16 @@ const AllClassesMainView = ({ saved, storageKey }: { saved?: SavedView; storageK
           icon={<GraduationCap />}
           value={branchDetail?.totalArms ?? 0}
           loading={isFetchingBranch}
+          error={isError}
           footer="In this branch"
         />
         <PastelCard
           tone="yellow"
           title="Pending Submission"
           icon={<Clock />}
-          value={branchDetail?.totalPendingSubmissions ?? 0}
+          value={pendingSubmissions}
           loading={isFetchingBranch}
+          error={isError}
           footer="Reports outstanding"
         />
         <PastelCard
@@ -199,6 +210,7 @@ const AllClassesMainView = ({ saved, storageKey }: { saved?: SavedView; storageK
           icon={<CircleCheck />}
           value={branchDetail?.totalCompletedSubmissions ?? 0}
           loading={isFetchingBranch}
+          error={isError}
           footer="Reports submitted"
         />
       </PastelCards>

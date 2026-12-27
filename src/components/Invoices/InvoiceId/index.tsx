@@ -27,7 +27,7 @@ export const InvoiceDetail = () => {
           <BackLink href="/staff/invoices" />
         </div>
         <PageEmptyState
-          title="Failed to load invoice"
+          title="Couldn't load invoice"
           {...getErrorStateProps(error, "We couldn't load this invoice. Please try again.", {
             buttonText: "Back to Invoices",
             url: "/staff/invoices",

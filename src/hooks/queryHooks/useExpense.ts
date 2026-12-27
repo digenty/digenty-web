@@ -1,3 +1,4 @@
+import { keepPreviousPage } from "@/lib/keepPreviousPage";
 import {
   createExpense,
   commitExpensesUpload,
@@ -23,7 +24,7 @@ export const useSearchExpenses = (params: SearchExpensesParams) => {
   return useQuery({
     queryKey: expenseKeys.search(branchId, categoryId, termId, search, startDate, endDate, page, size),
     queryFn: () => searchExpenses({ branchId, categoryId, termId, search, startDate, endDate, page, size }),
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousPage(expenseKeys.search(branchId, categoryId, termId, search, startDate, endDate, page, size), [5, 8, 9]),
     retry: false,
   });
 };
@@ -33,7 +34,6 @@ export const useGetExpenseSummary = (params: ExpenseSummaryParams = {}) => {
   return useQuery({
     queryKey: expenseKeys.summary(branchId, categoryId, termId),
     queryFn: () => getExpenseSummary({ branchId, categoryId, termId }),
-    placeholderData: keepPreviousData,
     retry: false,
   });
 };

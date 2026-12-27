@@ -4,6 +4,7 @@ import { normalizeAxiosError } from "./normalize-error";
 const apiPublic = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL,
   withCredentials: true,
+  timeout: 30000,
   headers: {
     "Content-Type": "application/json",
   },

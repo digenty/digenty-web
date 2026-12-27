@@ -1,5 +1,5 @@
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { PageEmptyState } from "@/components/Error/PageEmptyState";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
 import { canViewAttendance } from "@/lib/permissions/attendance";
 
@@ -11,11 +11,7 @@ export const AttendanceMgtWrapper = ({ children, isLoading }: { children: React.
 
   return (
     <>
-      {(isUserLoading || isLoading) && (
-        <div className="flex items-center justify-center p-4 md:px-8 md:py-4">
-          <Skeleton className="bg-bg-input-soft h-screen w-full" />
-        </div>
-      )}
+      {(isUserLoading || isLoading) && <PageSkeleton />}
 
       {!isUserLoading && userExists && !isLoading && !hasArmAccess && !isAdmin && (
         <div className="flex h-150 items-center justify-center pt-15">

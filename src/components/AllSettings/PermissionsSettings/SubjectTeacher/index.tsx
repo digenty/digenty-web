@@ -71,7 +71,7 @@ export const SubjectTeachers = () => {
             <DropdownMenu open={openFilter} onOpenChange={setOpenFilter}>
               <DropdownMenuTrigger asChild>
                 <Badge className="border-border-default bg-bg-default text-text-default hidden h-10 cursor-pointer items-center rounded-xl border px-3 text-sm font-medium md:flex">
-                  <Image src="/staff/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} className="size-7 p-1.5" />
+                  <Image src="/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} className="size-7 p-1.5" />
                   Status
                 </Badge>
               </DropdownMenuTrigger>
@@ -93,7 +93,7 @@ export const SubjectTeachers = () => {
               onClick={() => setOpenFilter(true)}
               className="bg-bg-default border-border-default block size-10 rounded-xl border p-2.5 md:hidden"
             >
-              <Image src="/staff/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} />
+              <Image src="/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} />
             </Button>
 
             <PermissionCheck permissionUtility={canManageSettings}>

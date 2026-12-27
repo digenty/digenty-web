@@ -287,7 +287,7 @@ export const SubscriptionDashboard = () => {
                   style={{ width: `${percentUsed}%` }}
                 />
               </div>
-              {isFull && <p className="text-sm text-[#B42318]">Full — new students can&apos;t be admitted until you add places.</p>}
+              {isFull && <p className="text-sm text-[#B42318]">All places are used. Add places to cover new students.</p>}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">

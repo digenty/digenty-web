@@ -40,7 +40,7 @@ export const StockHistoryDetailsModal = ({ open, setOpen, transaction, stockName
   const branchName = transaction.branchName ?? transaction.branch ?? "-";
   const changedByName = transaction.changedByName ?? transaction.changedBy ?? transaction.userName ?? transaction.user?.name ?? "-";
   const itemName = transaction.itemName ?? stockName ?? "-";
-  const itemImage = transaction.imagePath ?? stockImage ?? "/staff/images/image.png";
+  const itemImage = transaction.imagePath || stockImage || "/images/noImage.png";
 
   const body = (
     <div className="flex w-full flex-col gap-4 px-3 py-4">

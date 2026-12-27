@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { canManageStock } from "@/lib/permissions/stock";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 
+import { getStockBranchEntries, getStockBranchIds, getStockCostPrice, getStockPrice, getStockQuantity } from "../stockView";
 import { StocksQuantityManagementColumns } from "./Columns";
 import { StockDetailsAdjustQtyModal } from "./StockDetailsAdjustQtyModal";
 import { StockHistoryDetailsModal } from "./StockHistoryDetailsModal";
@@ -34,16 +35,16 @@ export const StockDetailsManagement = ({ stock }: Props) => {
   const pageSize = 8;
 
   const branchEntries: StockBranchEntry[] = useMemo(() => {
-    const list = stock?.branchStocks ?? stock?.branches ?? [];
-    if (Array.isArray(list) && list.length > 0) return list;
+    const list = getStockBranchEntries(stock);
+    if (list.length > 0) return list;
     if (stock?.branchName || stock?.branch?.name) {
       return [
         {
           branchId: stock.branchId,
           branchName: stock.branchName ?? stock.branch?.name,
           location: stock.branchName ?? stock.branch?.name,
-          quantity: stock.quantity ?? 0,
-          amount: stock.price ?? 0,
+          quantity: getStockQuantity(stock),
+          amount: getStockPrice(stock),
           stockStatus: stock.stockStatus ?? stock.status,
         },
       ];
@@ -51,10 +52,9 @@ export const StockDetailsManagement = ({ stock }: Props) => {
     return [];
   }, [stock]);
 
-  const currentQty = stock?.totalQuantity ?? stock?.quantity ?? 0;
+  const currentQty = getStockQuantity(stock);
   const branchName = stock?.branchName ?? stock?.branch?.name;
-  const branchId =
-    stock?.branchId ?? stock?.branch?.id ?? stock?.branchStocks?.[0]?.branchId ?? stock?.branches?.[0]?.branchId ?? branchEntries[0]?.branchId;
+  const branchIds = getStockBranchIds(stock);
   const unitName = stock?.unit?.name ?? stock?.unitName;
 
   const handleAdjusted = (tx: StockTransactionRecord) => {
@@ -69,7 +69,7 @@ export const StockDetailsManagement = ({ stock }: Props) => {
           open={adjustQty}
           setOpen={setAdjustQty}
           stockId={stock.id}
-          branchId={branchId}
+          branchIds={branchIds}
           stockName={stock.name ?? stock.itemName}
           stockImage={stock.imagePath ?? stock.image}
           branchName={branchName}
@@ -135,11 +135,11 @@ export const StockDetailsManagement = ({ stock }: Props) => {
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-1">
               <div className="text-text-muted text-sm">{branchName ? `${branchName} Price` : "Price"}</div>
-              <div className="text-text-default text-md font-medium">₦{Number(stock?.price ?? 0).toLocaleString()}</div>
+              <div className="text-text-default text-md font-medium">₦{getStockPrice(stock).toLocaleString()}</div>
             </div>
             <div className="flex flex-col gap-1">
               <div className="text-text-muted text-sm">Cost Price</div>
-              <div className="text-text-default text-md font-medium">₦{Number(stock?.costPrice ?? 0).toLocaleString()}</div>
+              <div className="text-text-default text-md font-medium">₦{getStockCostPrice(stock).toLocaleString()}</div>
             </div>
           </div>
 
@@ -153,11 +153,15 @@ export const StockDetailsManagement = ({ stock }: Props) => {
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-1">
               <div className="text-text-muted text-sm">{branchName ? `Last Modified ${branchName}` : "Last Modified"}</div>
-              <div className="text-text-default text-md font-medium">{formatDate(stock?.updatedAt ?? stock?.lastModified)}</div>
+              <div className="text-text-default text-md font-medium">
+                {formatDate(stock?.updatedAt ?? stock?.lastModified ?? branchEntries.find(entry => entry.lastModified)?.lastModified)}
+              </div>
             </div>
             <div className="flex flex-col gap-1">
               <div className="text-text-muted text-sm">{branchName ? `Date Added ${branchName}` : "Date Added"}</div>
-              <div className="text-text-default text-md font-medium">{formatDate(stock?.createdAt ?? stock?.dateAdded)}</div>
+              <div className="text-text-default text-md font-medium">
+                {formatDate(stock?.createdAt ?? stock?.dateAdded ?? branchEntries.find(entry => entry.dateAdded)?.dateAdded)}
+              </div>
             </div>
           </div>
         </div>

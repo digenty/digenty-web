@@ -18,6 +18,7 @@ import { NewCampaignHeader } from "./NewCampaignHeader";
 import { ScheduleDialog } from "./ScheduleDialog";
 import { SummaryCard } from "./SummaryCard";
 import { getApiErrorMessage } from "@/lib/apiError";
+import { validateAndFocus } from "@/lib/formErrors";
 
 export const NewCampaign = () => {
   const { data: profile } = useGetUserProfile();
@@ -27,7 +28,7 @@ export const NewCampaign = () => {
 
   const { mutateAsync: createCampaign, isPending: creating } = useCreateCampaign();
   const { mutateAsync: payForCampaign, isPending: paying } = usePayForCampaign();
-  const { mutate: estimate, data: estimateData, reset: resetEstimate } = useEstimateCampaign();
+  const { mutate: estimate, data: estimateData, isError: estimateFailed, reset: resetEstimate } = useEstimateCampaign();
 
   const formik = useFormik<CampaignFormValues>({
     initialValues: {
@@ -84,12 +85,21 @@ export const NewCampaign = () => {
   const scheduled = Boolean(formik.values.scheduledDate && formik.values.scheduledTime);
   const submitting = creating || paying || formik.isSubmitting;
 
+  // Nothing to pay for yet. If the price couldn't be worked out, payment stays open and the gateway shows the amount.
+  const payDisabled = submitting || (totalCost <= 0 && !estimateFailed);
+
+  const isComplete = async () => {
+    if ((await validateAndFocus(formik)).length === 0) return true;
+    toast({ title: "Some details are missing", description: "Fill in the fields marked in red.", type: "error" });
+    return false;
+  };
+
+  const handleSubmit = async () => {
+    if (await isComplete()) await formik.submitForm();
+  };
+
   const handleSaveDraft = async () => {
-    const errors = await formik.validateForm();
-    if (Object.keys(errors).length > 0) {
-      formik.setTouched({ title: true, channel: true, message: true });
-      return;
-    }
+    if (!(await isComplete())) return;
     try {
       const created = await createCampaign({ ...mapFormToCampaignRequest(formik.values), scheduledAt: null });
       toast({ title: "Saved as draft", description: formik.values.title, type: "success" });
@@ -106,8 +116,9 @@ export const NewCampaign = () => {
         scheduled={scheduled}
         onSaveDraft={handleSaveDraft}
         onSchedule={() => setScheduleOpen(true)}
-        onSubmit={formik.submitForm}
+        onSubmit={handleSubmit}
         submitting={submitting}
+        payDisabled={payDisabled}
       />
 
       <div className="grid grid-cols-1 gap-4 px-4 pt-4 md:grid-cols-3 md:gap-6 md:px-8 md:pt-6">
@@ -128,8 +139,8 @@ export const NewCampaign = () => {
             ratePerMessage={ratePerMessage}
             totalCost={totalCost}
             scheduled={scheduled}
-            submitting={submitting}
-            onSubmit={formik.submitForm}
+            submitDisabled={payDisabled}
+            onSubmit={handleSubmit}
           />
         </div>
       </div>

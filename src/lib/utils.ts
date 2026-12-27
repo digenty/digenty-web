@@ -152,6 +152,15 @@ export const toTitleCase = (value: string) =>
     .map(word => (word.length <= 4 && word === word.toUpperCase() ? word : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()))
     .join(" ");
 
+/** Turns codes like "JUNIOR_SECONDARY" inside a text into "Junior Secondary", leaving everything else alone. */
+export const plainLabels = (text?: string | null) =>
+  (text ?? "").replace(/\b[A-Z]+(?:_[A-Z]+)+\b/g, code =>
+    code
+      .toLowerCase()
+      .replaceAll("_", " ")
+      .replace(/\b[a-z]/g, letter => letter.toUpperCase()),
+  );
+
 export const LEVEL_ORDER: Record<string, number> = {
   CRECHE: 0,
   NURSERY: 1,

@@ -213,7 +213,7 @@ export const FeesHeader = ({
                 <Select value={branchSelected} onValueChange={setBranchSelected}>
                   <SelectTrigger className="border-border-default bg-bg-default h-10! w-auto rounded-xl border px-3">
                     <SelectValue>
-                      <Image src="/staff/icons/school.svg" alt="branch" width={14} height={14} />
+                      <Image src="/icons/school.svg" alt="branch" width={14} height={14} />
                       <span className="text-text-default text-sm font-medium">{branchSelected}</span>
                     </SelectValue>
                   </SelectTrigger>

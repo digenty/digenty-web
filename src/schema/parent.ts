@@ -9,8 +9,8 @@ export const parentSchema = yup.object().shape(
     firstName: yup.string().trim().required("First Name is required!"),
     lastName: yup.string().trim().required("Last Name is required!"),
     middleName: yup.string(),
-    gender: yup.string().oneOf(Object.values(Gender), "Gender is not a valid value!").required("Gender is required!"),
-    relationship: yup.string().oneOf(Object.values(Relationship), "Relationship is not a valid value!").required("Relationship is required!"),
+    gender: yup.string().oneOf(Object.values(Gender), "Gender is required!").required("Gender is required!"),
+    relationship: yup.string().oneOf(Object.values(Relationship), "Relationship is required!").required("Relationship is required!"),
     email: yup
       .string()
       .trim()

@@ -16,7 +16,7 @@ export const Pagination = ({ currentPage, totalPages, setCurrentPage }: Props) =
   return (
     <div className="text-text-muted flex items-center justify-between px-8 text-sm font-normal">
       <div>
-        {currentPage} of {totalPages} results
+        Page {currentPage} of {Math.max(1, totalPages)}
       </div>
 
       <div className="flex gap-1">
@@ -26,7 +26,7 @@ export const Pagination = ({ currentPage, totalPages, setCurrentPage }: Props) =
 
         <Button
           className="bg-bg-state-soft text-text-subtle h-8 px-3.5"
-          disabled={currentPage === totalPages}
+          disabled={currentPage >= totalPages}
           onClick={() => setCurrentPage(currentPage + 1)}
         >
           Next

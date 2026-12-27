@@ -14,6 +14,7 @@ import { TermSheetHeader } from "./TermSheetHeader";
 import { ClassAttendanceWrapper } from "../ClassAttendanceWrapper";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import { getApiErrorMessage } from "@/lib/apiError";
+import { countSessionsTaken, getMarkedAttendance } from "@/lib/attendance";
 
 export const TermSheet = () => {
   const path = usePathname();
@@ -44,17 +45,22 @@ export const TermSheet = () => {
   }, [data]);
 
   const termRows: StudentTermAttendance[] = data?.data ?? [];
-  const averageAttendance = termRows.length ? termRows.reduce((sum, s) => sum + s.attendancePercentage, 0) / termRows.length : 0;
-  const belowThreshold = termRows.filter(s => s.attendancePercentage < 75).length;
+  // Count only the sessions that were marked, as the class card does.
+  const markedRows = termRows.map(getMarkedAttendance);
+  const totalMarked = markedRows.reduce((sum, row) => sum + row.marked, 0);
+  const totalPresent = markedRows.reduce((sum, row) => sum + row.present, 0);
+  const averageAttendance = totalMarked ? (totalPresent / totalMarked) * 100 : 0;
+  const belowThreshold = markedRows.filter(row => row.marked > 0 && row.percentage < 75).length;
 
   return (
     <ClassAttendanceWrapper armId={Number(armId)} isLoading={isPending}>
       {isError && (
         <div className="flex h-80 items-center justify-center pt-15">
           <ErrorComponent
-            title="Could not get the Class' Term Sheet"
+            title="Couldn't load the class term sheet"
             description={getApiErrorMessage(error, "This is our problem, we are looking into it so as to serve you better")}
-            buttonText="Go to the Home page"
+            buttonText="Retry"
+            retryFailed
           />
         </div>
       )}
@@ -80,7 +86,7 @@ export const TermSheet = () => {
         <PastelCards className="mt-4 px-4 md:px-8">
           <PastelCard tone="pink" title="Students" icon={<Users />} value={data.data.length} footer="In this class" />
           <PastelCard tone="yellow" title="Average attendance" icon={<ChartColumn />} value={`${averageAttendance.toFixed(0)}%`} footer="This term" />
-          <PastelCard tone="blue" title="Sessions recorded" icon={<CalendarCheck />} value={data.data[0].totalSessions} footer="So far this term" />
+          <PastelCard tone="blue" title="Sessions recorded" icon={<CalendarCheck />} value={countSessionsTaken(termRows)} footer="So far this term" />
           <PastelCard tone="lilac" title="Below 75%" icon={<CircleAlert />} value={belowThreshold} footer="Students to follow up" />
         </PastelCards>
       )}

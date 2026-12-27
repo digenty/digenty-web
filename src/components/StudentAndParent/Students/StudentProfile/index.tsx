@@ -18,8 +18,6 @@ import { useDeleteStudents, useGetStudent, useWithdrawStudents } from "@/hooks/q
 import { Skeleton } from "../../../ui/skeleton";
 import { Student } from "@/api/types";
 import { useStudentStore } from "@/store/student";
-import { useQueryClient } from "@tanstack/react-query";
-import { studentKeys } from "@/queries/student";
 import { toast } from "../../../Toast";
 import { Spinner } from "../../../ui/spinner";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
@@ -38,7 +36,6 @@ const ProfileTile = ({ label, value, tone, capitalize }: { label: string; value:
 export const StudentProfile = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const queryClient = useQueryClient();
   const studentId = pathname.split("/")[4] ?? "";
 
   const {
@@ -68,37 +65,46 @@ export const StudentProfile = () => {
     withdrawStudents(undefined, {
       onSuccess: data => {
         toast({
-          title: "Successfully withdrawn students",
-          description: data.data.message,
+          title: "Successfully withdrawn student",
+          description: data?.data?.message ?? data?.message,
           type: "success",
         });
-        setOpenDelete(false);
+        setOpenWithdraw(false);
       },
       onError: error => {
         toast({
-          title: "Could not withdraw selected students",
+          title: "Could not withdraw student",
           description: getApiErrorReason(error),
           type: "error",
         });
-        setOpenDelete(false);
+        setOpenWithdraw(false);
       },
     });
+  };
+
+  const studentName = formatPersonName(`${data?.data?.firstName ?? ""} ${data?.data?.lastName ?? ""}`).trim() || "student";
+
+  const toggleDelete = (isOpen: boolean) => {
+    setOpenDelete(isOpen);
+    if (!isOpen) setIsChecked(false);
   };
 
   const handleDeletion = () => {
     deleteStudents(undefined, {
       onSuccess: data => {
-        queryClient.invalidateQueries({ queryKey: studentKeys.all, refetchType: "active" });
-
-        toast({
-          title: "Successfully deleted students",
-          description: data.data.message,
-          type: "success",
-        });
+        // One id was sent, but the backend can still answer 200 with that student in `failed`.
+        const result = (data?.data ?? data) as { message?: string; failed?: { reason: string }[] };
+        toggleDelete(false);
+        if (result?.failed?.length) {
+          toast({ title: "Could not delete student", description: result.failed[0].reason, type: "error" });
+          return;
+        }
+        toast({ title: `Successfully deleted ${studentName}`, description: result?.message, type: "success" });
+        router.push("/staff/student-and-parent-record?tab=Students");
       },
       onError: error => {
         toast({
-          title: "Could not delete selected students",
+          title: "Could not delete student",
           description: getApiErrorReason(error),
           type: "error",
         });
@@ -111,7 +117,7 @@ export const StudentProfile = () => {
       <div className="base:px-20.5 mb-5 space-y-8 px-4 py-4">
         <BackLink href="/staff/student-and-parent-record?tab=Students" />
         <div className="flex h-80 items-center justify-center">
-          <ErrorComponent title="Could not get Student" {...getErrorStateProps(error)} />
+          <ErrorComponent title="Couldn't load student" {...getErrorStateProps(error)} />
         </div>
       </div>
     );
@@ -237,13 +243,14 @@ export const StudentProfile = () => {
               onClick={() => handleWithdrawal()}
               className={"bg-bg-state-destructive text-text-white-default hover:bg-bg-state-destructive-hover! h-7 rounded-md text-sm font-medium"}
             >
+              {withdrawing && <Spinner className="text-text-white-default" />}
               Withdraw Student
             </Button>
           }
         >
           <div className="space-y-5 px-6 py-5">
             <DialogDescription className="text-text-subtle text-sm font-normal">
-              Are you sure you want to withdraw <span className="font-normal">Damilare John?</span>{" "}
+              Are you sure you want to withdraw <span className="text-text-default font-medium">{studentName}</span>?
             </DialogDescription>
             <div className="bg-bg-basic-orange-subtle shadow-light border-border-default text-text-subtle rounded-sm border px-2.5 py-2.5 text-sm font-normal">
               <p>
@@ -257,24 +264,26 @@ export const StudentProfile = () => {
         {/* Delete open modal */}
         <Modal
           open={openDelete}
-          setOpen={setOpenDelete}
+          setOpen={toggleDelete}
           title="Delete Student?"
           className="block"
           ActionButton={
             <Button
-              disabled={!isChecked}
+              disabled={!isChecked || deleting}
               onClick={() => handleDeletion()}
               className={`hover:bg-bg-state-destructive-hover! h-7 rounded-md text-sm font-medium ${
                 isChecked ? "bg-bg-state-destructive text-text-white-default" : "bg-bg-state-soft text-text-subtle"
               }`}
             >
+              {deleting && <Spinner className="text-text-white-default" />}
               Delete Student
             </Button>
           }
         >
           <div className="space-y-5 px-6 py-5">
             <DialogDescription className="text-text-subtle text-sm font-normal">
-              Are you sure you want to permanently delete this student’s profile? This action cannot be undone.
+              Are you sure you want to permanently delete <span className="text-text-default font-medium">{studentName}</span>’s profile? This action
+              cannot be undone.
             </DialogDescription>
 
             <div className="bg-bg-basic-orange-subtle border-border-default text-text-subtle shadow-light flex items-center gap-3 rounded-sm border px-2.5 py-2.5 text-sm font-normal">

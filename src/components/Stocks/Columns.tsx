@@ -8,14 +8,9 @@ import { Checkbox } from "../ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { stockStatus } from "../Status";
 import { StockListItem } from "./types";
+import { resolveStockStatus } from "./stockView";
 import { canDeleteStock, canManageStock } from "@/lib/permissions/stock";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
-
-const STATUS_LABELS: Record<string, string> = {
-  IN_STOCK: "In Stock",
-  LOW_STOCK: "Low Stock",
-  OUT_OF_STOCK: "Out of Stock",
-};
 
 const RenderOptions = ({
   row,
@@ -58,9 +53,8 @@ const RenderOptions = ({
           </DropdownMenuItem>
         </PermissionCheck>
 
-        {/* <DropdownMenuSeparator className="border-border-default bg-border-default" />
-
         <PermissionCheck permissionUtility={canDeleteStock}>
+          <DropdownMenuSeparator className="border-border-default bg-border-default" />
           <DropdownMenuItem
             onClick={evt => {
               evt.stopPropagation();
@@ -71,7 +65,7 @@ const RenderOptions = ({
             <DeleteBin fill="var(--color-icon-destructive)" className="size-4" />
             <span className="text-icon-destructive">Delete stock</span>
           </DropdownMenuItem>
-        </PermissionCheck> */}
+        </PermissionCheck>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -145,7 +139,7 @@ export const buildStocksOverviewTableColumns = ({
         Status <ExpandUpAndDown fill="var(--color-icon-default-muted)" />
       </div>
     ),
-    cell: ({ row }) => <span>{stockStatus(STATUS_LABELS[row.original.status] ?? row.original.status)}</span>,
+    cell: ({ row }) => <span>{stockStatus(resolveStockStatus(row.original.status, row.original.quantity))}</span>,
     size: 32,
   },
 
@@ -156,8 +150,6 @@ export const buildStocksOverviewTableColumns = ({
     size: 11,
   },
 ];
-
-export const STATUS_DISPLAY = STATUS_LABELS;
 
 export const StockCategoryBadge = ({ name }: { name?: string | null }) =>
   name ? (

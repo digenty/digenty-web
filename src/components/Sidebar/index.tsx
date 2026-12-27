@@ -40,6 +40,8 @@ import { useEffect, useState } from "react";
 
 import { Tooltip } from "../Tooltip";
 import { Button } from "../ui/button";
+import { SidebarItem } from "./SidebarItem";
+import { SidebarScroll } from "./SidebarScroll";
 import { NavigationType } from "./types";
 import { canViewClassesAndSubjects } from "@/lib/permissions/classes-and-subjects";
 import { canViewAttendance } from "@/lib/permissions/attendance";
@@ -342,8 +344,8 @@ export const Sidebar = () => {
 
   return (
     <aside className="h-screen">
-      <div className={cn("border-border-default bg-bg-sidebar-subtle hidden h-screen w-69 flex-col border-r md:flex", !isSidebarOpen && "w-16")}>
-        <div className="hide-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto p-4 md:space-y-8">
+      <div className={cn("border-border-default bg-bg-subtle hidden h-screen w-69 flex-col border-r md:flex", !isSidebarOpen && "w-16")}>
+        <SidebarScroll collapsed={!isSidebarOpen} className="space-y-4 p-4 md:space-y-8">
           <div className={cn("flex", isSidebarOpen ? "justify-between" : "justify-center")}>
             {isSidebarOpen && (
               <div className="flex items-center gap-2">
@@ -352,7 +354,7 @@ export const Sidebar = () => {
             )}
 
             {isSidebarOpen ? (
-              <Button variant="ghost" onClick={() => setIsSidebarOpen(false)} className="p-0">
+              <Button variant="ghost" onClick={() => setIsSidebarOpen(false)} aria-label="Collapse menu" className="p-0">
                 <LeadIcon fill="var(--color-icon-default-subtle)" className="size-5" />
               </Button>
             ) : (
@@ -364,6 +366,7 @@ export const Sidebar = () => {
                     onClick={() => setIsSidebarOpen(true)}
                     onMouseEnter={() => setShowLogo(false)}
                     onMouseLeave={() => setShowLogo(true)}
+                    aria-label="Expand menu"
                     className="p-0"
                   >
                     {showLogo ? (
@@ -377,7 +380,7 @@ export const Sidebar = () => {
             )}
           </div>
 
-          <div className="space-y-5 md:space-y-6">
+          <nav aria-label="Main menu" className="space-y-5 md:space-y-6">
             {navigation.map((nav: NavigationType) => {
               return (
                 <div key={nav.menu[0].title}>
@@ -394,17 +397,13 @@ export const Sidebar = () => {
                         key={menu.title}
                         description={menu.title}
                         Trigger={
-                          <nav
-                            className={cn(
-                              "flex cursor-pointer items-center gap-[11px] px-2 py-2",
-                              !isSidebarOpen && "justify-center px-0",
-                              isActive && "bg-bg-state-soft rounded-md",
-                            )}
+                          <SidebarItem
+                            icon={menu.icon}
+                            label={menu.title}
+                            isActive={isActive}
+                            collapsed={!isSidebarOpen}
                             onClick={menu.url === "cbt" ? handleCBTClick : () => router.push(`/staff/${menu.url}`)}
-                          >
-                            <menu.icon fill="var(--color-icon-default-subtle)" />
-                            {isSidebarOpen && <p className="text-text-subtle text-sm leading-5 font-medium">{menu.title}</p>}
-                          </nav>
+                          />
                         }
                       />
                     );
@@ -412,8 +411,8 @@ export const Sidebar = () => {
                 </div>
               );
             })}
-          </div>
-        </div>
+          </nav>
+        </SidebarScroll>
 
         <div className="shrink-0 p-4">
           {user?.isMain && <SetupGuideProgress isCollapsed={!isSidebarOpen} />}
@@ -422,17 +421,13 @@ export const Sidebar = () => {
             <Tooltip
               description="Profile"
               Trigger={
-                <nav
-                  className={cn(
-                    "flex cursor-pointer items-center gap-[11px] px-2 py-2",
-                    !isSidebarOpen && "justify-center px-0",
-                    activeNav === "profile" && "bg-bg-state-soft rounded-md",
-                  )}
-                  onClick={() => router.push(`/staff/profile`)}
-                >
-                  <User fill="var(--color-icon-default-subtle)" />
-                  {isSidebarOpen && <p className="text-text-subtle text-sm leading-5 font-medium">Profile</p>}
-                </nav>
+                <SidebarItem
+                  icon={User}
+                  label="Profile"
+                  isActive={activeNav === "profile"}
+                  collapsed={!isSidebarOpen}
+                  onClick={() => router.push("/staff/profile")}
+                />
               }
             />
 
@@ -440,25 +435,19 @@ export const Sidebar = () => {
               <Tooltip
                 description="Settings"
                 Trigger={
-                  <nav
-                    className={cn(
-                      "flex cursor-pointer items-center gap-[11px] py-2 pr-2 pl-1",
-                      !isSidebarOpen && "justify-center px-0",
-                      activeNav === "settings" && "bg-bg-state-soft rounded-md",
-                    )}
-                    onClick={() => router.push(`/staff/settings`)}
-                  >
-                    <Settings4 fill="var(--color-icon-default-subtle)" />
-                    {isSidebarOpen && <p className="text-text-subtle text-sm leading-5 font-medium">Settings</p>}
-                  </nav>
+                  <SidebarItem
+                    icon={Settings4}
+                    label="Settings"
+                    isActive={activeNav === "settings"}
+                    collapsed={!isSidebarOpen}
+                    onClick={() => router.push("/staff/settings")}
+                    className="pl-1"
+                  />
                 }
               />
             )}
 
-            <nav onClick={logout} className={cn("flex cursor-pointer items-center gap-[11px] py-2", !isSidebarOpen && "justify-center")}>
-              <Logout fill="var(--color-icon-default-subtle)" />
-              {isSidebarOpen && <p className="text-text-subtle text-sm leading-5 font-medium">Sign out</p>}
-            </nav>
+            <SidebarItem icon={Logout} label="Sign out" collapsed={!isSidebarOpen} onClick={logout} className="pl-0" />
           </div>
         </div>
       </div>
@@ -470,7 +459,7 @@ export const Sidebar = () => {
           <SheetOverlay className="block md:hidden" />
           <SheetContent
             side="left"
-            className="2xs:w-81 border-border-default bg-bg-sidebar-subtle text-text-subtle flex h-dvh w-69 flex-col p-0 text-left md:hidden"
+            className="2xs:w-81 border-border-default bg-bg-subtle text-text-subtle flex h-dvh w-69 flex-col p-0 text-left md:hidden"
           >
             <VisuallyHidden>
               <SheetHeader className="space-y-3 px-4">
@@ -478,7 +467,7 @@ export const Sidebar = () => {
               </SheetHeader>
             </VisuallyHidden>
 
-            <div className="hide-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+            <SidebarScroll className="space-y-4 p-4">
               <div className="flex justify-between">
                 <div className="flex items-center gap-2">
                   <Image src="/icons/Logomark.svg" width={65} height={27} alt="Axis logo" />
@@ -488,7 +477,7 @@ export const Sidebar = () => {
                 <CloseLarge fill="var(--color-icon-default-subtle)" />
               </Button> */}
               </div>
-              <div className="space-y-5 md:space-y-6">
+              <nav aria-label="Main menu" className="space-y-5 md:space-y-6">
                 {navigation.map((nav: NavigationType) => {
                   return (
                     <div key={nav.menu[0].title}>
@@ -498,13 +487,11 @@ export const Sidebar = () => {
                         const isActive = activeNav === menu.url || (!activeNav && menu.title === "Dashboard");
 
                         return (
-                          <nav
+                          <SidebarItem
                             key={menu.title}
-                            className={cn(
-                              "flex cursor-pointer gap-2.75 p-2",
-                              !isSidebarOpen && "justify-center px-0",
-                              isActive && "bg-bg-state-soft rounded-md",
-                            )}
+                            icon={menu.icon}
+                            label={menu.title}
+                            isActive={isActive}
                             onClick={
                               menu.url === "cbt"
                                 ? e => {
@@ -516,58 +503,42 @@ export const Sidebar = () => {
                                     setIsSidebarOpen(false);
                                   }
                             }
-                          >
-                            <menu.icon fill="var(--color-icon-default-subtle)" />
-                            <p className="text-sm leading-5 font-medium">{menu.title}</p>
-                          </nav>
+                          />
                         );
                       })}
                     </div>
                   );
                 })}
-              </div>
-            </div>
+              </nav>
+            </SidebarScroll>
 
             <div className="shrink-0 p-4">
               {user?.isMain && <SetupGuideProgress />}
 
               <div className="space-y-2">
-                <nav
-                  className={cn(
-                    "flex cursor-pointer gap-2.75 p-2",
-                    !isSidebarOpen && "justify-center px-0",
-                    activeNav === "profile" && "bg-bg-state-soft rounded-md",
-                  )}
+                <SidebarItem
+                  icon={User}
+                  label="Profile"
+                  isActive={activeNav === "profile"}
                   onClick={() => {
                     router.push("/staff/profile");
                     setIsSidebarOpen(false);
                   }}
-                >
-                  <User fill="var(--color-icon-default-subtle)" />
-                  <p className="text-sm leading-5 font-medium">Profile</p>
-                </nav>
+                />
 
                 {canViewSettings(user?.permissions) && (
-                  <nav
-                    className={cn(
-                      "flex cursor-pointer gap-2.75 p-2",
-                      !isSidebarOpen && "justify-center px-0",
-                      activeNav === "settings" && "bg-bg-state-soft rounded-md",
-                    )}
+                  <SidebarItem
+                    icon={Settings4}
+                    label="Settings"
+                    isActive={activeNav === "settings"}
                     onClick={() => {
                       router.push("/staff/settings");
                       setIsSidebarOpen(false);
                     }}
-                  >
-                    <Settings4 fill="var(--color-icon-default-subtle)" />
-                    <p className="text-sm leading-5 font-medium">Settings</p>
-                  </nav>
+                  />
                 )}
 
-                <nav onClick={logout} className={cn("flex cursor-pointer gap-2.75 py-2 pr-2")}>
-                  <Logout fill="var(--color-icon-default-subtle)" />
-                  <p className="text-sm leading-5 font-medium">Sign out</p>
-                </nav>
+                <SidebarItem icon={Logout} label="Sign out" onClick={logout} className="pl-0" />
               </div>
             </div>
           </SheetContent>

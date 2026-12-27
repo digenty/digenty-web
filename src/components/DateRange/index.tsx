@@ -16,7 +16,7 @@ type DateRangePickerProps = {
 };
 
 function formatDate(date?: Date) {
-  if (!date) return <span className="text-text-hint">dd/ mm / yyy</span>;
+  if (!date) return <span className="text-text-hint">DD / MM / YYYY</span>;
   return date.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "long",
@@ -56,7 +56,9 @@ export function DateRangePicker({ from, to, onChange, className }: DateRangePick
 
       {/* TO */}
       <div className="flex w-full flex-col gap-1">
-        <Label className="text-text-default text-sm font-medium">Due Date</Label>
+        <Label className="text-text-default text-sm font-medium">
+          Due Date <span className="text-text-destructive">*</span>
+        </Label>
         <Popover open={openTo} onOpenChange={setOpenTo}>
           <PopoverTrigger asChild className="bg-bg-input-soft! max-w-full">
             <Button variant="outline" className="h-9 justify-between gap-2 border-none px-3 text-sm font-medium">

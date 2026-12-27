@@ -18,7 +18,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { ChannelLabel } from "./ChannelLabel";
 import { DeleteCampaignModal } from "./DeleteCampaignModal";
 import { getCampaignStatusBadge } from "./StatusBadge";
-import { extractPaymentUrl, formatCampaignDate } from "./types";
+import { canResend, extractPaymentUrl, formatCampaignDate } from "./types";
 import { useDeleteCampaign, useDuplicateCampaign, useResendCampaign } from "@/hooks/queryHooks/useCampaign";
 import { getApiErrorMessage } from "@/lib/apiError";
 
@@ -117,17 +117,19 @@ const RowActions = ({ row }: { row: Row<CampaignResponseDto> }) => {
             </DropdownMenuItem>
           </PermissionCheck>
 
-          <DropdownMenuItem
-            onClick={evt => {
-              evt.stopPropagation();
-              setOpen(false);
-              handleResend();
-            }}
-            className="hover:bg-bg-state-ghost-hover! cursor-pointer gap-2.5 px-3"
-          >
-            <ArrowGoBack fill="var(--color-icon-default-subtle)" className="size-4" />
-            <span>Resend</span>
-          </DropdownMenuItem>
+          {canResend(row.original.status) && (
+            <DropdownMenuItem
+              onClick={evt => {
+                evt.stopPropagation();
+                setOpen(false);
+                handleResend();
+              }}
+              className="hover:bg-bg-state-ghost-hover! cursor-pointer gap-2.5 px-3"
+            >
+              <ArrowGoBack fill="var(--color-icon-default-subtle)" className="size-4" />
+              <span>Resend</span>
+            </DropdownMenuItem>
+          )}
 
           <DropdownMenuSeparator className="border-border-default bg-border-default" />
 

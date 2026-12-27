@@ -168,7 +168,7 @@ export default function StudentInvoiceTable({ studentId }: { studentId?: number 
 
         <div className="md:hidden">
           <Button className="bg-bg-state-soft block size-7 rounded-md p-1.5 md:hidden" onClick={() => setIsFilterOpen(true)}>
-            <Image src="/staff/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} />
+            <Image src="/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} />
           </Button>
 
           <MobileDrawer open={isFilterOpen} setIsOpen={setIsFilterOpen} title="Filter">
@@ -208,9 +208,9 @@ export default function StudentInvoiceTable({ studentId }: { studentId?: number 
       ) : invoicesError ? (
         <div className="flex justify-center py-12">
           {isSubscriptionError(invoicesErrorObj) ? (
-            <ErrorComponent title="Failed to load invoices" {...getErrorStateProps(invoicesErrorObj)} />
+            <ErrorComponent title="Couldn't load invoices" {...getErrorStateProps(invoicesErrorObj)} />
           ) : (
-            <ErrorComponent title="Failed to load invoices" description={invoicesErrorMessage} buttonText="Retry" onClick={() => refetchInvoices()} />
+            <ErrorComponent title="Couldn't load invoices" description={invoicesErrorMessage} buttonText="Retry" onClick={() => refetchInvoices()} />
           )}
         </div>
       ) : invoices.length === 0 ? (

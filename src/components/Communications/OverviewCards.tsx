@@ -8,7 +8,7 @@ import { useGetCampaignOverview } from "@/hooks/queryHooks/useCampaign";
 import { Badge } from "../ui/badge";
 
 export const OverviewCards = () => {
-  const { data, isLoading, isError, refetch } = useGetCampaignOverview();
+  const { data, isLoading, isError } = useGetCampaignOverview();
 
   return (
     <div className="grid w-full grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
@@ -16,14 +16,18 @@ export const OverviewCards = () => {
         tone="blue"
         title="Campaigns Sent"
         icon={<Megaphone fill="var(--color-icon-default)" />}
-        value={isLoading ? <Skeleton className="bg-bg-input-soft">0</Skeleton> : (data?.totalCampaignsSent ?? 0)}
+        value={data?.totalCampaignsSent ?? 0}
+        loading={isLoading}
+        error={isError}
       />
 
       <PastelCard
         tone="yellow"
         title="SMS Campaigns"
         icon={<Message3 fill="var(--color-icon-default)" />}
-        value={isLoading ? <Skeleton className="bg-bg-input-soft">0</Skeleton> : (data?.smsCampaigns ?? 0)}
+        value={data?.smsCampaigns ?? 0}
+        loading={isLoading}
+        error={isError}
       />
 
       {/* <OverviewCard

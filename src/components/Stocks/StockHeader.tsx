@@ -57,7 +57,7 @@ export const StockHeader = ({ branchId, setBranchId, isBranchRestricted = false,
             <Select value={branchId ? String(branchId) : ""} onValueChange={handleBranchChange}>
               <SelectTrigger className="border-border-default placeholder:text-text-default! text-text-default bg-bg-default! h-10! w-auto rounded-xl border px-3 font-medium">
                 <SelectValue placeholder="Select Branch">
-                  <Image src="/staff/icons/school.svg" alt="branch" width={14} height={14} />
+                  <Image src="/icons/school.svg" alt="branch" width={14} height={14} />
                   <span className="">{selectedBranch?.name ?? "Select Branch"}</span>
                 </SelectValue>
               </SelectTrigger>
