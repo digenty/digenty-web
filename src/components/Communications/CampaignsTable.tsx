@@ -23,7 +23,7 @@ import { ChannelLabel } from "./ChannelLabel";
 import { campaignColumns } from "./Column";
 import { DeleteCampaignModal } from "./DeleteCampaignModal";
 import { getCampaignStatusBadge } from "./StatusBadge";
-import { extractPaymentUrl, formatCampaignDate } from "./types";
+import { canResend, extractPaymentUrl, formatCampaignDate } from "./types";
 import { PageEmptyState } from "../Error/PageEmptyState";
 import { getApiErrorMessage } from "@/lib/apiError";
 
@@ -268,17 +268,19 @@ export const CampaignsTable = ({ search, status, channel, termId, page, onPageCh
                 <FileCopy fill="var(--color-icon-default-subtle)" className="size-4" /> Duplicate
               </div>
             </PermissionCheck>
-            <div
-              role="button"
-              onClick={() => {
-                const campaign = activeCampaign;
-                setActiveCampaign(null);
-                if (campaign) handleResend(campaign);
-              }}
-              className="text-text-default hover:bg-bg-muted border-border-darker flex h-8 w-full cursor-pointer items-center justify-center gap-2 rounded-md border p-2 text-sm"
-            >
-              <ArrowGoBack fill="var(--color-icon-default-subtle)" className="size-4" /> Resend
-            </div>
+            {activeCampaign && canResend(activeCampaign.status) && (
+              <div
+                role="button"
+                onClick={() => {
+                  const campaign = activeCampaign;
+                  setActiveCampaign(null);
+                  if (campaign) handleResend(campaign);
+                }}
+                className="text-text-default hover:bg-bg-muted border-border-darker flex h-8 w-full cursor-pointer items-center justify-center gap-2 rounded-md border p-2 text-sm"
+              >
+                <ArrowGoBack fill="var(--color-icon-default-subtle)" className="size-4" /> Resend
+              </div>
+            )}
             <PermissionCheck permissionUtility={canDeleteCommunication}>
               <div
                 role="button"

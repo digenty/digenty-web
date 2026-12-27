@@ -20,21 +20,8 @@ export const Auth = ({ userType }: { userType: "SCHOOL_STAFF" | "PARENT" }) => {
           </p>
         </div>
 
-        {/* {!step && (
-          <div className="mt-7 w-full space-y-3">
-            <GoogleAuth /> */}
-        {/* <AppleAuth /> */}
-        {/* </div>
-        )} */}
-
-        {!step && (
-          <div className="my-6 flex w-full items-center justify-stretch gap-3">
-            <hr className="border-border-default w-40 flex-1 border-[0.5px]" />
-            <span className="text-text-muted text-sm">or</span>
-            <hr className="border-border-default w-40 flex-1 border-[0.5px]" />
-          </div>
-        )}
-        <div className={cn("w-full", step && "mt-7")}>
+        {/* When Google/Apple sign-in is switched on, show it here with an "or" divider below it. */}
+        <div className="mt-7 w-full">
           <ValidateEmail userType={userType} />
         </div>
       </div>

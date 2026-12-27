@@ -78,7 +78,7 @@ export const AdmissionPayments = () => {
   };
 
   const { data: paymentsPage, isPending, isError, refetch } = useGetCyclePayments(cycleId, filters);
-  const { data: summary } = useGetPaymentsSummary(cycleId, branchId);
+  const { data: summary, isPending: loadingSummary, isError: summaryFailed } = useGetPaymentsSummary(cycleId, branchId);
 
   const records = paymentsPage?.content ?? [];
   const totalCount = paymentsPage?.totalElements ?? 0;
@@ -146,9 +146,27 @@ export const AdmissionPayments = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <PastelCard tone="pink" title="Total Revenue" value={`₦${(summary?.totalRevenue ?? 0).toLocaleString()}`} />
-        <PastelCard tone="yellow" title="Application Fee" value={`₦${(summary?.applicationFeeTotal ?? 0).toLocaleString()}`} />
-        <PastelCard tone="blue" title="Examination Fee" value={`₦${(summary?.examinationFeeTotal ?? 0).toLocaleString()}`} />
+        <PastelCard
+          tone="pink"
+          title="Total Revenue"
+          value={`₦${(summary?.totalRevenue ?? 0).toLocaleString()}`}
+          loading={loadingSummary}
+          error={summaryFailed}
+        />
+        <PastelCard
+          tone="yellow"
+          title="Application Fee"
+          value={`₦${(summary?.applicationFeeTotal ?? 0).toLocaleString()}`}
+          loading={loadingSummary}
+          error={summaryFailed}
+        />
+        <PastelCard
+          tone="blue"
+          title="Examination Fee"
+          value={`₦${(summary?.examinationFeeTotal ?? 0).toLocaleString()}`}
+          loading={loadingSummary}
+          error={summaryFailed}
+        />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">

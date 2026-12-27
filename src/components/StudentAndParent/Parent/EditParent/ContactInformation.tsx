@@ -29,7 +29,11 @@ export const ContactInformation = ({ formik }: { formik: FormikProps<ParentInput
               errors.email && touched.email && "border-border-destructive border",
             )}
           />
-          {touched.email && errors.email && <p className="text-text-destructive text-xs font-light">{errors.email}</p>}
+          {touched.email && errors.email && (
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.email}
+            </p>
+          )}
         </div>
       </div>
 
@@ -52,7 +56,11 @@ export const ContactInformation = ({ formik }: { formik: FormikProps<ParentInput
               errors.phoneNumber && touched.phoneNumber && "border-border-destructive border",
             )}
           />
-          {touched.phoneNumber && errors.phoneNumber && <p className="text-text-destructive text-xs font-light">{errors.phoneNumber}</p>}
+          {touched.phoneNumber && errors.phoneNumber && (
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.phoneNumber}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -72,7 +80,9 @@ export const ContactInformation = ({ formik }: { formik: FormikProps<ParentInput
             )}
           />
           {touched.secondaryPhoneNumber && errors.secondaryPhoneNumber && (
-            <p className="text-text-destructive text-xs font-light">{errors.secondaryPhoneNumber}</p>
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.secondaryPhoneNumber}
+            </p>
           )}
         </div>
       </div>
@@ -92,7 +102,11 @@ export const ContactInformation = ({ formik }: { formik: FormikProps<ParentInput
             errors.address && touched.address && "border-border-destructive border",
           )}
         />
-        {touched.address && errors.address && <p className="text-text-destructive text-xs font-light">{errors.address}</p>}
+        {touched.address && errors.address && (
+          <p data-field-error className="text-text-destructive text-xs font-light">
+            {errors.address}
+          </p>
+        )}
       </div>
     </div>
   );

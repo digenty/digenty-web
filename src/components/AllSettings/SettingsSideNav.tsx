@@ -39,8 +39,9 @@ const SideNavInner = () => {
               <item.icon fill="#1c1b29" />
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-semibold">{item.label}</span>
-              <span className="text-text-muted block text-xs">{NAV_META[item.url]?.description}</span>
+              {/* The active background stays light in dark mode, so its text has to stay dark. */}
+              <span className={cn("block text-sm font-semibold", active && "text-[#1c1b29]")}>{item.label}</span>
+              <span className={cn("block text-xs", active ? "text-[#5b5a6b]" : "text-text-muted")}>{NAV_META[item.url]?.description}</span>
             </span>
           </Link>
         );

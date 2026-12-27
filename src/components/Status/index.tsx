@@ -1,35 +1,29 @@
 import { Draft } from "@digenty/icons";
 import { Check, TriangleAlert, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
 
-export const stockStatus = (status: string) => {
-  switch (status) {
-    case "Low Stock":
-      return (
-        <Badge className="bg-bg-badge-orange text-bg-basic-orange-strong border-border-default h-5 rounded-md text-xs font-medium">
-          <span>Low Stock</span>
-        </Badge>
-      );
-    case "Out of Stock":
-      return (
-        <Badge className="bg-bg-badge-red text-bg-basic-red-strong border-border-default h-5 rounded-md text-xs font-medium">
-          <span>In Stock</span>
-        </Badge>
-      );
-    case "In Stock":
-      return (
-        <Badge className="bg-bg-badge-green text-bg-basic-green-strong border-border-default h-5 rounded-md text-xs font-medium">
-          <span>In Stock</span>
-        </Badge>
-      );
+const STOCK_BADGES: Record<string, { label: string; className: string }> = {
+  IN_STOCK: { label: "In Stock", className: "bg-bg-badge-green text-bg-basic-green-strong" },
+  LOW_STOCK: { label: "Low Stock", className: "bg-bg-badge-orange text-bg-basic-orange-strong" },
+  OUT_OF_STOCK: { label: "Out of Stock", className: "bg-bg-badge-red text-bg-basic-red-strong" },
+};
 
-    default:
-      return (
-        <Badge className="bg-bg-badge-green text-bg-basic-green-strong border-border-default h-5 rounded-md text-xs font-medium">
-          <span>In Stock</span>
-        </Badge>
-      );
-  }
+/** Takes the backend value ("OUT_OF_STOCK") or a label ("Out of Stock"). */
+export const stockStatus = (status: string) => {
+  const badge =
+    STOCK_BADGES[
+      status
+        .trim()
+        .toUpperCase()
+        .replace(/[\s-]+/g, "_")
+    ];
+  if (!badge) return <span className="text-text-muted text-xs">{status || "--"}</span>;
+  return (
+    <Badge className={cn("border-border-default h-5 rounded-md text-xs font-medium", badge.className)}>
+      <span>{badge.label}</span>
+    </Badge>
+  );
 };
 
 export const getStatusBadge = (status: string) => {

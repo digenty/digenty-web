@@ -4,6 +4,7 @@ import { PageTrail } from "@/components/PageTrail";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetBranches } from "@/hooks/queryHooks/useBranch";
 import { useGetSchoolDetails } from "@/hooks/queryHooks/useSchool";
+import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import { cn } from "@/lib/utils";
 import { ArrowRightS } from "@digenty/icons";
 import { Search } from "lucide-react";
@@ -14,6 +15,8 @@ import { NAV_META, SETTINGS_NAV } from "./settingsConstants";
 type Attention = { key: string; title: string; text: string; cta: string; href: string; tone: "red" | "amber" };
 
 export const SettingsHub = () => {
+  useBreadcrumb([{ label: "Settings", url: "/staff/settings" }]);
+
   const [query, setQuery] = useState("");
   const { data: schoolResponse, isLoading: loadingSchool } = useGetSchoolDetails();
   const { data: branchesResponse } = useGetBranches();

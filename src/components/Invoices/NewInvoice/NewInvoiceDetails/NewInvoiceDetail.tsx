@@ -108,7 +108,11 @@ export const NewInvoiceDetail = ({ formik }: Props) => {
                 </>
               )}
             </button>
-            {touched.billTo && errors.billTo && <p className="text-text-destructive text-xs font-light">{errors.billTo as string}</p>}
+            {touched.billTo && errors.billTo && (
+              <p data-field-error className="text-text-destructive text-xs font-light">
+                {errors.billTo as string}
+              </p>
+            )}
           </div>
 
           {/* Invoice ID */}
@@ -127,7 +131,11 @@ export const NewInvoiceDetail = ({ formik }: Props) => {
                 touched.invoiceNumber && errors.invoiceNumber && "border-border-destructive border",
               )}
             />
-            {touched.invoiceNumber && errors.invoiceNumber && <p className="text-text-destructive text-xs font-light">{errors.invoiceNumber}</p>}
+            {touched.invoiceNumber && errors.invoiceNumber && (
+              <p data-field-error className="text-text-destructive text-xs font-light">
+                {errors.invoiceNumber}
+              </p>
+            )}
           </div>
         </div>
 
@@ -137,14 +145,21 @@ export const NewInvoiceDetail = ({ formik }: Props) => {
             from={values.issuedDate ?? undefined}
             to={values.dueDate ?? undefined}
             onChange={({ from, to }) => {
-              setFieldValue("issuedDate", from ?? null);
-              setFieldValue("dueDate", to ?? null);
-              setFieldTouched("issuedDate", true);
-              setFieldTouched("dueDate", true);
+              formik.setValues({ ...values, issuedDate: from ?? null, dueDate: to ?? null });
+              // Only mark the date that was just picked, so the other one isn't flagged before it has been reached.
+              setFieldTouched(from !== (values.issuedDate ?? undefined) ? "issuedDate" : "dueDate", true, false);
             }}
           />
-          {touched.issuedDate && errors.issuedDate && <p className="text-text-destructive text-xs font-light">{errors.issuedDate as string}</p>}
-          {touched.dueDate && errors.dueDate && <p className="text-text-destructive text-xs font-light">{errors.dueDate as string}</p>}
+          {touched.issuedDate && errors.issuedDate && (
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.issuedDate as string}
+            </p>
+          )}
+          {touched.dueDate && errors.dueDate && (
+            <p data-field-error className="text-text-destructive text-xs font-light">
+              {errors.dueDate as string}
+            </p>
+          )}
         </div>
       </div>
     </div>

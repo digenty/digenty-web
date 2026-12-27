@@ -24,6 +24,7 @@ export const Header = () => {
         <Button
           variant="ghost"
           className="p-0"
+          aria-label="Open menu"
           onClick={() => {
             setIsSidebarOpen(true);
           }}

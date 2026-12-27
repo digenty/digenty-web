@@ -2,6 +2,7 @@
 
 import { Avatar } from "@/components/Avatar";
 import { AttendanceWeek, DayAttendanceDto, StudentTermAttendance } from "@/api/types";
+import { getMarkedAttendance } from "@/lib/attendance";
 import { ColumnDef, Row } from "@tanstack/react-table";
 import { format, parseISO } from "date-fns";
 import { CheckIcon, XIcon } from "lucide-react";
@@ -77,14 +78,13 @@ export const generateColumns = ({ weeks, totalStudents }: { weeks: AttendanceWee
         </div>
       ),
       cell: ({ row }) => {
-        const total = row.original;
-        const percentage = Math.round((total.sessionsPresent / total.totalSessions) * 100);
+        const { present, marked, percentage } = getMarkedAttendance(row.original);
 
         return (
           <div className="flex flex-col items-center justify-center text-center">
-            <div className="text-text-default text-xs">{percentage}%</div>
+            <div className="text-text-default text-xs">{marked > 0 ? `${Math.round(percentage)}%` : "--"}</div>
             <div className="text-text-muted text-xs">
-              {total.sessionsPresent}/{total.totalSessions} session{total.totalSessions > 1 ? "s" : ""}
+              {present}/{marked} session{marked !== 1 ? "s" : ""}
             </div>
           </div>
         );

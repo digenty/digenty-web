@@ -197,7 +197,7 @@ export const PossibleDuplicates = () => {
           <Skeleton className="bg-bg-input-soft h-40 w-full" />
         </div>
       ) : isError ? (
-        <ErrorComponent title="Could not get possible duplicates" {...getErrorStateProps(error)} />
+        <ErrorComponent title="Couldn't load possible duplicates" {...getErrorStateProps(error)} />
       ) : !groups || groups.length === 0 ? (
         <div className="py-16 text-center">
           <p className="text-text-default text-base font-medium">Nothing to clean up</p>

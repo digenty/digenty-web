@@ -32,6 +32,7 @@ import { useFormik } from "formik";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { getApiErrorMessage } from "@/lib/apiError";
+import { getTermDateProblems } from "@/lib/term";
 import { viewStudentsAction } from "@/lib/academicStructureCache";
 import { canManageClassesAndSubjects } from "@/lib/permissions/classes-and-subjects";
 
@@ -129,6 +130,19 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
     validationSchema: schoolStructureSchema,
     onSubmit: async values => {
       const { termDates } = values;
+
+      const termsInOrder = [
+        { label: "First term", start: termDates.firstTermStart, end: termDates.firstTermEnd },
+        { label: "Second term", start: termDates.secondTermStart, end: termDates.secondTermEnd },
+        { label: "Third term", start: termDates.thirdTermStart, end: termDates.thirdTermEnd },
+      ];
+      const dateProblems = getTermDateProblems(termsInOrder).flatMap((problem, i) =>
+        problem ? [`${termsInOrder[i].label}: ${problem.toLowerCase()}`] : [],
+      );
+      if (dateProblems.length > 0) {
+        toast({ title: "Check the term dates", description: `${dateProblems.join(" · ")}.`, type: "error" });
+        return false;
+      }
 
       const branchesAndLevelsDtos = existingBranches
         .filter(branch => (values.branchLevels[branch.branch.id] ?? []).length > 0)
@@ -407,7 +421,7 @@ export const SchoolStructure = ({ setCompletedSteps, completedSteps }: { setComp
         {isError && (
           <div className="flex items-center justify-center py-6">
             <ErrorComponent
-              title="Could not get Branch"
+              title="Couldn't load branch"
               description="This is our problem, we are looking into it so as to serve you better"
               // buttonText="Go to the Home page"
             />

@@ -194,7 +194,7 @@ export const MidtermReportScreen = () => {
         <div className="max-w-[678px]">
           {isLoadingReport && <Skeleton className="bg-bg-input-soft h-screen w-full" />}
           {isErrorReport && (
-            <ErrorComponent title="Could not get mid-term report" description={getApiErrorMessage(reportError, "Please try again")} />
+            <ErrorComponent title="Couldn't load mid-term report" description={getApiErrorMessage(reportError, "Please try again")} />
           )}
           {reportData?.data && (
             <>

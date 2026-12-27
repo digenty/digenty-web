@@ -153,7 +153,7 @@ export default function StudentAcademicRecord({ studentId, armId }: { studentId:
 
       {isError && (
         <div className="flex h-80 items-center justify-center">
-          <ErrorComponent title="Could not get Student's report" {...getErrorStateProps(error)} />
+          <ErrorComponent title="Couldn't load student's report" {...getErrorStateProps(error)} />
         </div>
       )}
       {loadingReport && <Skeleton className="bg-bg-input-soft h-100 w-full" />}

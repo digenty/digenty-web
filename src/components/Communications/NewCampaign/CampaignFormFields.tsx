@@ -7,7 +7,8 @@ import { Label } from "../../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../ui/select";
 
 import { channelOptions } from "../mockData";
-import { CampaignFormValues } from "../types";
+import { htmlToPlainText, plainTextToHtml } from "../messageText";
+import { CampaignChannel, CampaignFormValues } from "../types";
 import { CampaignScheduleCard } from "./CampaignScheduleCard";
 import { MessageEditor } from "./MessageEditor";
 import { RecipientsSelect } from "./RecipientsSelect";
@@ -20,6 +21,19 @@ type CampaignFormFieldsProps = {
 
 export const CampaignFormFields = ({ formik, onEditSchedule, onCancelSchedule }: CampaignFormFieldsProps) => {
   const scheduled = Boolean(formik.values.scheduledDate && formik.values.scheduledTime);
+
+  // SMS is plain text, so switching to or from it converts what has been typed so far.
+  const handleChannelChange = (value: string) => {
+    const channel = value as CampaignChannel;
+    const { channel: previous, message } = formik.values;
+    const converted =
+      channel === "SMS" && previous !== "SMS"
+        ? htmlToPlainText(message)
+        : channel !== "SMS" && previous === "SMS"
+          ? plainTextToHtml(message)
+          : message;
+    formik.setValues({ ...formik.values, channel, message: converted });
+  };
 
   return (
     <div className="border-border-default bg-bg-default shadow-light flex w-full flex-col gap-5 rounded-2xl border p-4 md:p-6">
@@ -42,12 +56,16 @@ export const CampaignFormFields = ({ formik, onEditSchedule, onCancelSchedule }:
           onBlur={formik.handleBlur}
           className="bg-bg-input-soft! text-text-default h-10 rounded-xl border-none text-sm"
         />
-        {formik.touched.title && formik.errors.title && <p className="text-text-destructive text-xs">{formik.errors.title}</p>}
+        {formik.touched.title && formik.errors.title && (
+          <p data-field-error role="alert" className="text-text-destructive text-xs">
+            {formik.errors.title}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
         <Label className="text-text-default text-sm font-medium">Communication Channel</Label>
-        <Select value={formik.values.channel} onValueChange={value => formik.setFieldValue("channel", value)}>
+        <Select value={formik.values.channel} onValueChange={handleChannelChange}>
           <SelectTrigger className="bg-bg-input-soft! text-text-default h-10! w-full rounded-xl border-none px-3 text-sm font-normal!">
             <SelectValue placeholder="Select Channel" />
           </SelectTrigger>
@@ -67,7 +85,11 @@ export const CampaignFormFields = ({ formik, onEditSchedule, onCancelSchedule }:
             })}
           </SelectContent>
         </Select>
-        {formik.touched.channel && formik.errors.channel && <p className="text-text-destructive text-xs">{formik.errors.channel}</p>}
+        {formik.touched.channel && formik.errors.channel && (
+          <p data-field-error role="alert" className="text-text-destructive text-xs">
+            {formik.errors.channel}
+          </p>
+        )}
       </div>
 
       <MessageEditor

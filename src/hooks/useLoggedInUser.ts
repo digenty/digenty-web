@@ -3,8 +3,20 @@ import { getTabUser, observeSession } from "@/lib/session-client";
 import { decodeJWT } from "@/lib/utils";
 import { JWTPayload } from "@/types";
 import { useQuery } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
+
+const neverChanges = () => () => {};
+
+/** False only while the browser is taking over HTML the server rendered. */
+const useHydrated = () =>
+  useSyncExternalStore(
+    neverChanges,
+    () => true,
+    () => false,
+  );
 
 export const useLoggedInUser = (): Partial<JWTPayload> & { isUserLoading: boolean } => {
+  const hydrated = useHydrated();
   const { data: currentUser, isLoading: isUserLoading } = useQuery({
     queryKey: ["session-user"],
     queryFn: async (): Promise<JWTPayload | null> => {
@@ -27,6 +39,10 @@ export const useLoggedInUser = (): Partial<JWTPayload> & { isUserLoading: boolea
     },
     retry: false,
   });
+
+  // The server never knows the user, but a section that starts late in the browser may find them already cached.
+  // Reporting them straight away would make its first render differ from the server's (a hydration error).
+  if (!hydrated) return { isUserLoading: true };
 
   return {
     ...currentUser,

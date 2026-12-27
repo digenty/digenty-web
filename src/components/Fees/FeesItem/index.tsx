@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canDeleteFees, canManageFees } from "@/lib/permissions/fees";
 import { BulkFeeItemsModal } from "./BulkFeeItemsModal";
+import { ConfirmDelete } from "@/components/ConfirmDelete";
 
 type SavedView = { page: number; searchInput: string };
 
@@ -57,6 +58,7 @@ const FeesItemView = ({ saved }: { saved?: SavedView }) => {
   const [selectedRows, setSelectedRows] = useState<FeeItemProp[]>([]);
   const [visibleCount, setVisibleCount] = useState(3);
   const [activeItemId, setActiveItemId] = useState<number | null>(null);
+  const [itemToDelete, setItemToDelete] = useState<FeeItemProp | null>(null);
   const [page, setPage] = useState(saved?.page ?? 1);
   const pageSize = 6;
 
@@ -168,7 +170,7 @@ const FeesItemView = ({ saved }: { saved?: SavedView }) => {
                   Publish ({selectedRows.length})
                 </Button>
               </PermissionCheck>
-              {/* <PermissionCheck permissionUtility={canDeleteFees}>
+              <PermissionCheck permissionUtility={canDeleteFees}>
                 <Button
                   onClick={() => setBulkMode("delete")}
                   className="text-text-white-default bg-bg-state-destructive hover:bg-bg-state-destructive-hover! h-7 rounded-md text-sm md:h-8"
@@ -176,11 +178,30 @@ const FeesItemView = ({ saved }: { saved?: SavedView }) => {
                   <Trash2 className="size-4" />
                   Delete ({selectedRows.length})
                 </Button>
-              </PermissionCheck> */}
+              </PermissionCheck>
             </>
           ) : null
         }
       />
+      <ConfirmDelete
+        open={itemToDelete !== null}
+        setOpen={open => !open && setItemToDelete(null)}
+        title="Delete Fee Item?"
+        actionLabel="Delete Fee Item"
+        isPending={deleting}
+        onConfirm={() => {
+          if (!itemToDelete) return;
+          deleteFeeItem(itemToDelete.feeItemId, {
+            onSuccess: () => {
+              setItemToDelete(null);
+              toast.success("Fee item deleted");
+            },
+            onError: (error: unknown) => toast.error("Failed to delete fee item", { description: getApiErrorReason(error) }),
+          });
+        }}
+      >
+        You are about to permanently delete {itemToDelete?.feeName}. This action cannot be undone.
+      </ConfirmDelete>
       <BulkFeeItemsModal
         open={bulkMode !== null}
         setOpen={open => {
@@ -347,22 +368,17 @@ const FeesItemView = ({ saved }: { saved?: SavedView }) => {
                   <FileCopy className="size-4" fill="var(--color-icon-default-subtle)" />
                   {duplicating ? "Duplicating..." : "Duplicate fee item"}
                 </button>
-                {/* <button
-                  disabled={deleting}
-                  onClick={() => {
-                    if (!activeItemId) return;
-                    deleteFeeItem(activeItemId, {
-                      onSuccess: () => {
-                        setActiveItemId(null);
-                        toast.success("Fee item deleted");
-                      },
-                      onError: (error: unknown) => toast.error("Failed to delete fee item", { description: getApiErrorReason(error) }),
-                    });
-                  }}
-                  className="hover:bg-bg-muted border-border-darker flex h-8 w-full items-center justify-center gap-2 rounded-md border p-2 text-sm text-red-600 disabled:opacity-50"
-                >
-                  <Trash2 className="size-4" /> {deleting ? "Deleting..." : "Delete fee item"}
-                </button> */}
+                <PermissionCheck permissionUtility={canDeleteFees}>
+                  <button
+                    onClick={() => {
+                      setItemToDelete(feesItems.find(item => item.feeItemId === activeItemId) ?? null);
+                      setActiveItemId(null);
+                    }}
+                    className="hover:bg-bg-muted border-border-darker flex h-8 w-full items-center justify-center gap-2 rounded-md border p-2 text-sm text-red-600 disabled:opacity-50"
+                  >
+                    <Trash2 className="size-4" /> Delete fee item
+                  </button>
+                </PermissionCheck>
               </div>
             </div>
           </MobileDrawer>

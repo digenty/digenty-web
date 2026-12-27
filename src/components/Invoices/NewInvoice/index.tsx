@@ -17,6 +17,7 @@ import { InvoicePreview } from "./NewInvoicePreview/InvoicePreview";
 import { NewInvoiceStatus } from "./NewInvoiceStatus";
 import { INVOICE_STEPS, useInvoiceStep } from "./step";
 import { getApiErrorReason } from "@/lib/apiError";
+import { validateAndFocus } from "@/lib/formErrors";
 
 export type InvoiceFormValues = {
   billTo: Recipient[];
@@ -33,6 +34,8 @@ export type InvoiceFormValues = {
   transactionDate: Date | null;
   paidById: number;
 };
+
+const DETAIL_FIELDS = ["billTo", "invoiceNumber", "termId", "issuedDate", "dueDate"];
 
 const buildPayload = (values: InvoiceFormValues) => ({
   studentIds: values.billTo.filter(r => r.type === "student").map(r => r.id),
@@ -97,7 +100,22 @@ export const NewInvoice = () => {
     },
   });
 
-  const handleSaveDraft = () => {
+  // Marks every missing field and moves to the first one. On phones that may be on another step.
+  const checkForm = async () => {
+    const invalid = await validateAndFocus(formik);
+    if (invalid.length === 0) return true;
+    toast({ title: "Some details are missing", description: "Please fill in the highlighted fields.", type: "error" });
+    const firstStep = invalid.some(name => DETAIL_FIELDS.includes(name)) ? "details" : invalid.includes("items") ? "items" : "status";
+    if (firstStep !== step) goToStep(firstStep);
+    return false;
+  };
+
+  const handleSend = async () => {
+    if (await checkForm()) await formik.submitForm();
+  };
+
+  const handleSaveDraft = async () => {
+    if (!(await checkForm())) return;
     saveDraft(buildPayload(formik.values), {
       onSuccess: () => {
         toast({ title: "Draft saved successfully", type: "success" });
@@ -114,7 +132,7 @@ export const NewInvoice = () => {
       <NewInvoiceHeader
         openPreview={openPreview}
         onPreviewToggle={setOpenPreview}
-        onSendInvoice={() => formik.handleSubmit()}
+        onSendInvoice={handleSend}
         isPending={isPending}
         onSaveDraft={handleSaveDraft}
         isDraftPending={isDraftPending}
@@ -146,7 +164,14 @@ export const NewInvoice = () => {
               </Button>
             )}
             <div>
-              {stepIndex === 0 && <Button className="bg-bg-state-soft! text-text-subtle h-8! border-none px-2.5! py-1.5 text-sm">Cancel</Button>}
+              {stepIndex === 0 && (
+                <Button
+                  onClick={() => router.push("/staff/invoices")}
+                  className="bg-bg-state-soft! text-text-subtle h-8! border-none px-2.5! py-1.5 text-sm"
+                >
+                  Cancel
+                </Button>
+              )}
             </div>
             <div>
               {stepIndex < INVOICE_STEPS.length - 1 ? (
@@ -157,11 +182,7 @@ export const NewInvoice = () => {
                   Next
                 </Button>
               ) : (
-                <Button
-                  onClick={() => formik.handleSubmit()}
-                  disabled={isPending}
-                  className="h-10! rounded-xl border-none bg-[#FFB8E8]! px-4! text-sm text-[#1c1b29]"
-                >
+                <Button onClick={handleSend} disabled={isPending} className="h-10! rounded-xl border-none bg-[#FFB8E8]! px-4! text-sm text-[#1c1b29]">
                   <ArrRight fill="var(--color-icon-white-default)" /> Send Invoice
                 </Button>
               )}

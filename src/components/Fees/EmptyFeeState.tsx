@@ -12,7 +12,7 @@ export const EmptyFeeState = ({ title, description, buttonText, url }: { title: 
   const hasActiveSubscription = useHasActiveSubscription();
   const router = useRouter();
   return (
-    <div className="flex min-h-screen place-content-center place-items-center items-center justify-center">
+    <div className="flex place-content-center place-items-center items-center justify-center py-16">
       <div className="flex max-w-80 flex-col items-center gap-4">
         <QuickReferenceAll />
         <p className="text-text-default text-lg font-medium">{title}</p>

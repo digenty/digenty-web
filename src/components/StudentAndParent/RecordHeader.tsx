@@ -40,6 +40,9 @@ const useVisibleRecordOptions = (branches?: { data: BranchWithClassLevels[] }, c
   return { visibleBranches, visibleClasses };
 };
 
+/** Shown in place of a dropdown whose options failed to load, so it doesn't look like it is still loading. */
+export const UnavailableFilter = ({ label }: { label: string }) => <span className="text-text-muted text-sm">{label} couldn&apos;t load</span>;
+
 type RecordFilterValue = Branch | ClassType | Arm | { value: StudentsStatus; label: string } | undefined;
 
 /** The desktop branch / class / status dropdowns. Rendered by RecordHeader by default, or on their own inside a table card. */
@@ -74,8 +77,10 @@ export const RecordFilters = ({
 
   return (
     <div className={cn("hidden items-center gap-2 md:flex", className)}>
-      {!visibleBranches || loadingBranches ? (
+      {loadingBranches ? (
         <Skeleton className="bg-bg-input-soft h-8 w-32" />
+      ) : !visibleBranches ? (
+        <UnavailableFilter label="Branches" />
       ) : (
         <Select
           onValueChange={value => {
@@ -102,8 +107,10 @@ export const RecordFilters = ({
 
       {(tab === "Students" || tab === "Parents") && (
         <>
-          {!visibleClasses || loadingClasses ? (
+          {loadingClasses ? (
             <Skeleton className="bg-bg-input-soft h-8 w-32" />
+          ) : !visibleClasses ? (
+            <UnavailableFilter label="Classes" />
           ) : (
             <Select
               onValueChange={value => {
@@ -252,8 +259,10 @@ export const RecordHeader = ({
                 <School fill="var(--color-icon-black-muted)" className="size-4" />
                 <Label className="text-text-default text-sm font-medium">Branch</Label>
               </div>
-              {!visibleBranches || loadingBranches ? (
+              {loadingBranches ? (
                 <Skeleton className="bg-bg-input-soft h-9 w-full" />
+              ) : !visibleBranches ? (
+                <UnavailableFilter label="Branches" />
               ) : (
                 <Select
                   onValueChange={value => {
@@ -287,8 +296,10 @@ export const RecordHeader = ({
                   <GraduationCap fill="var(--color-icon-black-muted)" className="size-4" />
                   <Label className="text-text-default text-sm font-medium">Class</Label>
                 </div>
-                {!visibleClasses || loadingClasses ? (
+                {loadingClasses ? (
                   <Skeleton className="bg-bg-input-soft h-9 w-full" />
+                ) : !visibleClasses ? (
+                  <UnavailableFilter label="Classes" />
                 ) : (
                   <Select
                     onValueChange={value => {

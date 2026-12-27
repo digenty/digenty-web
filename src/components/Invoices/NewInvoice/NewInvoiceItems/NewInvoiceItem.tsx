@@ -5,6 +5,7 @@ import { MobileDrawer } from "@/components/MobileDrawer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/FormField/MoneyInput";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
@@ -30,6 +31,14 @@ export const NewInvoiceItem = ({ formik }: Props) => {
   const termId = formik.values.termId ?? undefined;
 
   const subtotal = items.reduce((acc, item) => acc + item.qty * item.price, 0);
+
+  const nameError = (index: number) => {
+    const { errors, touched } = formik;
+    const itemErrors = Array.isArray(errors.items) ? (errors.items as ({ name?: string } | undefined)[]) : [];
+    const itemTouched = Array.isArray(touched.items) ? touched.items[index]?.name : false;
+    return itemTouched ? itemErrors[index]?.name : undefined;
+  };
+  const hasNameError = items.some((_, index) => nameError(index));
 
   const updateItem = (id: string, data: Partial<InvoiceItem>) => {
     formik.setFieldValue(
@@ -109,8 +118,7 @@ export const NewInvoiceItem = ({ formik }: Props) => {
                   <td
                     className={cn(
                       "bg-bg-input-soft flex h-8! w-full max-w-78 items-center rounded-md",
-                      (Array.isArray(formik.errors.items) ? (formik.errors.items as Record<string, string>[])?.[items.indexOf(item)]?.name : false) &&
-                        "border-border-destructive border",
+                      nameError(items.indexOf(item)) && "border-border-destructive border",
                     )}
                   >
                     <Input
@@ -136,10 +144,9 @@ export const NewInvoiceItem = ({ formik }: Props) => {
                   <td className="bg-bg-input-soft h-8! w-full max-w-57 rounded-md px-2">
                     <div className="flex items-center">
                       <span className="text-text-muted text-sm">₦</span>
-                      <Input
-                        type="number"
+                      <MoneyInput
                         value={item.price}
-                        onChange={e => updateItem(item.id, { price: Number(e.target.value) })}
+                        onValueChange={price => updateItem(item.id, { price: Number(price) })}
                         className="text-text-muted h-8! border-none text-sm shadow-none"
                       />
                     </div>
@@ -190,7 +197,16 @@ export const NewInvoiceItem = ({ formik }: Props) => {
         </div>
       </div>
 
-      {typeof formik.errors.items === "string" && <p className="text-text-destructive mt-2 text-xs font-light">{formik.errors.items}</p>}
+      {hasNameError && (
+        <p data-field-error className="text-text-destructive mt-2 text-xs font-light">
+          Item name is required
+        </p>
+      )}
+      {typeof formik.errors.items === "string" && (
+        <p data-field-error className="text-text-destructive mt-2 text-xs font-light">
+          {formik.errors.items}
+        </p>
+      )}
 
       <NewInvoiceItemMobile items={items} subtotal={subtotal} onUpdateItem={updateItem} onAddItem={addItem} onRemoveItem={removeItem} />
     </div>

@@ -18,7 +18,7 @@ import { useGetBranches } from "@/hooks/queryHooks/useBranch";
 import { useGetRoles } from "@/hooks/queryHooks/useRole";
 import { useAddStaff } from "@/hooks/queryHooks/useStaff";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
-import { applyConflictFieldError } from "@/lib/formErrors";
+import { applyConflictFieldError, scrollToFirstError, validateAndFocus } from "@/lib/formErrors";
 import { cn } from "@/lib/utils";
 import { staffSchema } from "@/schema/staff";
 import { useFormik } from "formik";
@@ -29,6 +29,8 @@ import { getApiErrorReason } from "@/lib/apiError";
 
 export const AddStaff = () => {
   const router = useRouter();
+  // Turns on the "choose a branch" message, which lives outside the Formik values.
+  const [submitted, setSubmitted] = useState(false);
   const [assignments, setAssignments] = useState<{ branchId: number | null; roleIds: Role[] }[]>([{ branchId: null, roleIds: [] }]);
 
   useBreadcrumb([
@@ -142,6 +144,15 @@ export const AddStaff = () => {
     },
   });
 
+  const handleSubmit = async () => {
+    setSubmitted(true);
+    const invalid = await validateAndFocus(formik);
+    const missingBranch = assignments.some(assignment => assignment.branchId === null);
+    if (invalid.length === 0 && !missingBranch) return formik.handleSubmit();
+    scrollToFirstError();
+    toast({ title: "Some details are missing", description: "Fill in the fields marked in red.", type: "error" });
+  };
+
   return (
     <StaffShell title="Add staff" subtitle="Invite someone to sign in. They will get an email to set up their account.">
       <section className="border-border-default bg-bg-default shadow-light flex flex-col gap-5 rounded-2xl border p-4 md:p-6">
@@ -165,7 +176,9 @@ export const AddStaff = () => {
                 )}
               />
               {formik.touched.firstName && formik.errors.firstName && (
-                <p className="text-text-destructive text-xs font-light">{formik.errors.firstName}</p>
+                <p data-field-error role="alert" className="text-text-destructive text-xs font-light">
+                  {formik.errors.firstName}
+                </p>
               )}
             </div>
 
@@ -186,7 +199,9 @@ export const AddStaff = () => {
                 )}
               />
               {formik.touched.lastName && formik.errors.lastName && (
-                <p className="text-text-destructive text-xs font-light">{formik.errors.lastName}</p>
+                <p data-field-error role="alert" className="text-text-destructive text-xs font-light">
+                  {formik.errors.lastName}
+                </p>
               )}
             </div>
             <div className="space-y-2">
@@ -205,7 +220,11 @@ export const AddStaff = () => {
                   formik.errors.email && formik.touched.email && "border-border-destructive border",
                 )}
               />
-              {formik.touched.email && formik.errors.email && <p className="text-text-destructive text-xs font-light">{formik.errors.email}</p>}
+              {formik.touched.email && formik.errors.email && (
+                <p data-field-error role="alert" className="text-text-destructive text-xs font-light">
+                  {formik.errors.email}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -225,7 +244,9 @@ export const AddStaff = () => {
                 )}
               />
               {formik.touched.phoneNumber && formik.errors.phoneNumber && (
-                <p className="text-text-destructive text-xs font-light">{formik.errors.phoneNumber}</p>
+                <p data-field-error role="alert" className="text-text-destructive text-xs font-light">
+                  {formik.errors.phoneNumber}
+                </p>
               )}
             </div>
           </div>
@@ -265,7 +286,12 @@ export const AddStaff = () => {
                             updateBranch(assignmentIndex, Number(value));
                           }}
                         >
-                          <SelectTrigger className="text-text-default bg-bg-default! border-border-default h-11! w-full rounded-xl border text-sm font-normal">
+                          <SelectTrigger
+                            className={cn(
+                              "text-text-default bg-bg-default! border-border-default h-11! w-full rounded-xl border text-sm font-normal",
+                              submitted && !assignment.branchId && "border-border-destructive",
+                            )}
+                          >
                             <SelectValue placeholder="Branch" />
                             {/* <span>{assignment.branchId}</span> */}
                           </SelectTrigger>
@@ -277,6 +303,11 @@ export const AddStaff = () => {
                             ))}
                           </SelectContent>
                         </Select>
+                        {submitted && !assignment.branchId && (
+                          <p data-field-error role="alert" className="text-text-destructive text-xs font-light">
+                            Branch is required
+                          </p>
+                        )}
                       </div>
 
                       {roles?.data.length > 0 ? (
@@ -376,7 +407,7 @@ export const AddStaff = () => {
         </Button>
         <Button
           type="button"
-          onClick={() => formik.handleSubmit()}
+          onClick={handleSubmit}
           disabled={isPending}
           className="h-10 rounded-xl bg-[#FFB8E8]! px-4 text-sm font-medium text-[#1c1b29]! hover:bg-[#ffa6e2]!"
         >

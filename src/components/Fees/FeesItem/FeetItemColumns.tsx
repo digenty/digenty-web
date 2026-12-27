@@ -16,9 +16,11 @@ import { toast } from "sonner";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canDeleteFees, canManageFees } from "@/lib/permissions/fees";
 import { getApiErrorReason } from "@/lib/apiError";
+import { ConfirmDelete } from "@/components/ConfirmDelete";
 
 const RenderOptions = ({ row }: { row: Row<FeeItemProp> }) => {
   const [open, setOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const router = useRouter();
   const { mutate: deleteFeeItem, isPending: deleting } = useDeleteFeeItem();
   const { mutate: duplicateFeeItem, isPending: duplicating } = useDuplicateFeeItem();
@@ -59,70 +61,87 @@ const RenderOptions = ({ row }: { row: Row<FeeItemProp> }) => {
     });
   };
 
-  const handleDelete = (evt: React.MouseEvent) => {
-    evt.stopPropagation();
+  const handleDelete = () => {
     deleteFeeItem(id, {
-      onSuccess: () => toast.success("Fee item deleted"),
+      onSuccess: () => {
+        toast.success("Fee item deleted");
+        setConfirmOpen(false);
+      },
       onError: (error: unknown) => toast.error("Failed to delete fee item", { description: getApiErrorReason(error) }),
     });
   };
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger onClick={evt => evt.stopPropagation()} className="focus-visible:ring-0 focus-visible:outline-none">
-        <MoreHorizontalIcon className="text-icon-default-muted size-4" />
-      </DropdownMenuTrigger>
+    <>
+      <ConfirmDelete
+        open={confirmOpen}
+        setOpen={setConfirmOpen}
+        title="Delete Fee Item?"
+        actionLabel="Delete Fee Item"
+        isPending={deleting}
+        onConfirm={handleDelete}
+      >
+        You are about to permanently delete {row.original.feeName}. This action cannot be undone.
+      </ConfirmDelete>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger onClick={evt => evt.stopPropagation()} className="focus-visible:ring-0 focus-visible:outline-none">
+          <MoreHorizontalIcon className="text-icon-default-muted size-4" />
+        </DropdownMenuTrigger>
 
-      <DropdownMenuContent className="bg-bg-card border-border-default text-text-default py-2.5 shadow-sm">
-        <DropdownMenuItem
-          onClick={evt => {
-            evt.stopPropagation();
-            router.push(`/staff/fees/fee-item/${id}`);
-          }}
-          className="hover:bg-bg-state-soft-hover! gap-2.5 px-3"
-        >
-          <EyeIcon className="text-icon-default-subtle size-4" />
-          <span>View fee item</span>
-        </DropdownMenuItem>
-        <PermissionCheck permissionUtility={canManageFees}>
+        <DropdownMenuContent className="bg-bg-card border-border-default text-text-default py-2.5 shadow-sm">
           <DropdownMenuItem
             onClick={evt => {
               evt.stopPropagation();
-              router.push(`/staff/fees/fee-item/${id}/edit`);
+              router.push(`/staff/fees/fee-item/${id}`);
             }}
             className="hover:bg-bg-state-soft-hover! gap-2.5 px-3"
           >
-            <Edit fill="var(--color-icon-default-subtle)" className="size-4" />
-            <span>Edit fee item</span>
+            <EyeIcon className="text-icon-default-subtle size-4" />
+            <span>View fee item</span>
           </DropdownMenuItem>
-        </PermissionCheck>
-        <PermissionCheck permissionUtility={canManageFees}>
-          <DropdownMenuItem
-            onClick={handlePublish}
-            disabled={publishing || isPublished || checkingStatus}
-            className="hover:bg-bg-state-soft-hover! gap-2.5 px-3"
-          >
-            <SendPlaneFill fill="var(--color-icon-default-subtle)" className="size-4" />
-            <span>{isPublished ? "Published" : publishing ? "Publishing..." : "Publish fee item"}</span>
+          <PermissionCheck permissionUtility={canManageFees}>
+            <DropdownMenuItem
+              onClick={evt => {
+                evt.stopPropagation();
+                router.push(`/staff/fees/fee-item/${id}/edit`);
+              }}
+              className="hover:bg-bg-state-soft-hover! gap-2.5 px-3"
+            >
+              <Edit fill="var(--color-icon-default-subtle)" className="size-4" />
+              <span>Edit fee item</span>
+            </DropdownMenuItem>
+          </PermissionCheck>
+          <PermissionCheck permissionUtility={canManageFees}>
+            <DropdownMenuItem
+              onClick={handlePublish}
+              disabled={publishing || isPublished || checkingStatus}
+              className="hover:bg-bg-state-soft-hover! gap-2.5 px-3"
+            >
+              <SendPlaneFill fill="var(--color-icon-default-subtle)" className="size-4" />
+              <span>{isPublished ? "Published" : publishing ? "Publishing..." : "Publish fee item"}</span>
+            </DropdownMenuItem>
+          </PermissionCheck>
+          <DropdownMenuItem onClick={handleDuplicate} disabled={duplicating} className="hover:bg-bg-state-soft-hover! gap-2.5 px-3">
+            <FileCopy fill="var(--color-icon-default-subtle)" className="size-4" />
+            <span>{duplicating ? "Duplicating..." : "Duplicate fee item"}</span>
           </DropdownMenuItem>
-        </PermissionCheck>
-        <DropdownMenuItem onClick={handleDuplicate} disabled={duplicating} className="hover:bg-bg-state-soft-hover! gap-2.5 px-3">
-          <FileCopy fill="var(--color-icon-default-subtle)" className="size-4" />
-          <span>{duplicating ? "Duplicating..." : "Duplicate fee item"}</span>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator className="border-border-default bg-border-default" />
-        {/* <PermissionCheck permissionUtility={canDeleteFees}>
-          <DropdownMenuItem
-            onClick={handleDelete}
-            disabled={deleting}
-            className="hover:bg-bg-state-destructive-hover! hover:text-text-white-default! gap-2.5 px-3"
-          >
-            <DeleteBin fill="var(--color-icon-destructive)" className="size-4" />
-            <span className="text-icon-destructive">{deleting ? "Deleting..." : "Delete fee item"}</span>
-          </DropdownMenuItem>
-        </PermissionCheck> */}
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <DropdownMenuSeparator className="border-border-default bg-border-default" />
+          <PermissionCheck permissionUtility={canDeleteFees}>
+            <DropdownMenuItem
+              onClick={evt => {
+                evt.stopPropagation();
+                setOpen(false);
+                setConfirmOpen(true);
+              }}
+              className="hover:bg-bg-state-destructive-hover! hover:text-text-white-default! gap-2.5 px-3"
+            >
+              <DeleteBin fill="var(--color-icon-destructive)" className="size-4" />
+              <span className="text-icon-destructive">Delete fee item</span>
+            </DropdownMenuItem>
+          </PermissionCheck>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
   );
 };
 

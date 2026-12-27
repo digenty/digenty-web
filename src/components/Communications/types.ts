@@ -44,6 +44,9 @@ export const extractPaymentUrl = (res?: Record<string, string> | null) => {
   return res.authorizationUrl ?? res.authorization_url ?? res.paymentUrl ?? res.payment_url ?? res.url ?? res.link;
 };
 
+/** Only a campaign that already went out (or tried to) can be sent again. */
+export const canResend = (status: CampaignStatus) => status === "SENT" || status === "PARTIALLY_DELIVERED" || status === "FAILED";
+
 /* --------------------------------- Forms ---------------------------------- */
 
 export type CampaignFormValues = {

@@ -23,7 +23,7 @@ import { PermissionCheck } from "@/components/ModulePermissionsWrapper/Permissio
 import { canDeleteCommunication, canManageCommunication } from "@/lib/permissions/communication";
 import { Button } from "../../ui/button";
 import { DeleteCampaignModal } from "../DeleteCampaignModal";
-import { extractPaymentUrl } from "../types";
+import { canResend, extractPaymentUrl } from "../types";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 type CampaignDetailHeaderProps = {
@@ -151,7 +151,7 @@ export const CampaignDetailHeader = ({ campaign }: CampaignDetailHeaderProps) =>
             </Button>
           </PermissionCheck>
 
-          {campaign.status === "PENDING_PAYMENT" && !campaign.paid && (
+          {(campaign.status === "PENDING_PAYMENT" || campaign.status === "DRAFT") && !campaign.paid && campaign.totalCost > 0 && (
             <Button
               onClick={handlePay}
               disabled={payMutation.isPending || isUserLoading || !userEmail}
@@ -172,14 +172,16 @@ export const CampaignDetailHeader = ({ campaign }: CampaignDetailHeaderProps) =>
             </Button>
           )}
 
-          <Button
-            onClick={handleResend}
-            disabled={resendMutation.isPending}
-            className="bg-bg-default text-text-default border-border-default flex h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-medium"
-          >
-            <ArrowGoBack fill="var(--color-icon-default-muted)" className="size-4" />
-            Resend
-          </Button>
+          {canResend(campaign.status) && (
+            <Button
+              onClick={handleResend}
+              disabled={resendMutation.isPending}
+              className="bg-bg-default text-text-default border-border-default flex h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-medium"
+            >
+              <ArrowGoBack fill="var(--color-icon-default-muted)" className="size-4" />
+              Resend
+            </Button>
+          )}
           <PermissionCheck permissionUtility={canManageCommunication}>
             <Button
               onClick={handleDuplicate}

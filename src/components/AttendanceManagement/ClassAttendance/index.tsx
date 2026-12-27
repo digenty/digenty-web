@@ -8,8 +8,9 @@ import { useCreateAttendanceSheet, useGetAllAttendance, useGetArmAttendance } fr
 import { useGetAttendanceSettingsByLevel } from "@/hooks/queryHooks/useAttendanceSettings";
 import { useGetTerms } from "@/hooks/queryHooks/useTerm";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
-import { format } from "date-fns";
-import { usePathname } from "next/navigation";
+import { format, isValid, parseISO } from "date-fns";
+import { usePathname, useSearchParams } from "next/navigation";
+import { getDefaultTermDate, isDateInTerm } from "@/lib/term";
 import { useEffect, useRef, useState } from "react";
 import { AttendanceTable } from "./AttendanceTable";
 import { ClassAttendanceHeader } from "./ClassAttendanceHeader";
@@ -34,17 +35,27 @@ export const ClassAttendance = () => {
   const armId = path.split("/")[4] ?? "";
   const classArmName = path.split("/")[3] ?? "";
 
-  const [date, setDate] = useState<Date>(new Date());
+  const dateParam = useSearchParams().get("date");
+  const dateFromUrl = dateParam && isValid(parseISO(dateParam)) ? parseISO(dateParam) : undefined;
+  const [date, setDate] = useState<Date>(dateFromUrl ?? new Date());
   const [fullDayList, setFullDayList] = useState<AttendanceMarkList>([]);
   const [morningList, setMorningList] = useState<AttendanceMarkList>([]);
   const [afternoonList, setAfternoonList] = useState<AttendanceMarkList>([]);
   const [sessionAttendanceIds, setSessionAttendanceIds] = useState<Partial<Record<AttendanceSession, number>>>({});
   const user = useLoggedInUser();
 
-  const { data: terms } = useGetTerms(user?.schoolId);
+  const { data: terms, isError: termsFailed } = useGetTerms(user?.schoolId);
   const currentTerm = terms?.data?.terms?.find((term: Term) => term.isActiveTerm);
 
-  const { data: allAttendance } = useGetAllAttendance(undefined, currentTerm?.termId);
+  // Outside the term there is no register for today, so start on the closest school day that can have one.
+  const currentTermId = currentTerm?.termId;
+  useEffect(() => {
+    if (!currentTerm || dateFromUrl) return;
+    setDate(prev => (isDateInTerm(prev, currentTerm) ? prev : getDefaultTermDate(currentTerm)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentTermId]);
+
+  const { data: allAttendance, isError: classesFailed } = useGetAllAttendance(undefined, currentTerm?.termId);
   const levelId = allAttendance?.data?.levels
     ?.flatMap((level: { levelId: number; classArms: { armId: number }[] }) =>
       level.classArms.map(arm => ({ armId: arm.armId, levelId: level.levelId })),
@@ -73,7 +84,8 @@ export const ClassAttendance = () => {
 
   // Make sure a register exists for the selected date, for every session this level takes.
   useEffect(() => {
-    if (!armId || !settingsReady) return;
+    // The server refuses registers dated outside the term, so existing ones are only read there.
+    if (!armId || !settingsReady || !isDateInTerm(date, currentTerm)) return;
 
     sessionsNeeded.forEach(session => {
       const requestKey = `${armId}|${format(date, "yyyy-MM-dd")}|${session}`;
@@ -110,7 +122,11 @@ export const ClassAttendance = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [armId, date, isTwoSession, settingsReady]);
 
-  const { data: fullDayData, isLoading: isLoadingFullDay } = useGetArmAttendance({
+  const {
+    data: fullDayData,
+    isLoading: isLoadingFullDay,
+    isError: fullDayFailed,
+  } = useGetArmAttendance({
     armId: Number(armId),
     limit: 200,
     page: 0,
@@ -118,7 +134,11 @@ export const ClassAttendance = () => {
     enabled: settingsReady && !isTwoSession,
   });
 
-  const { data: morningData, isLoading: isLoadingMorning } = useGetArmAttendance({
+  const {
+    data: morningData,
+    isLoading: isLoadingMorning,
+    isError: morningFailed,
+  } = useGetArmAttendance({
     armId: Number(armId),
     limit: 200,
     page: 0,
@@ -127,7 +147,11 @@ export const ClassAttendance = () => {
     enabled: settingsReady && isTwoSession,
   });
 
-  const { data: afternoonData, isLoading: isLoadingAfternoon } = useGetArmAttendance({
+  const {
+    data: afternoonData,
+    isLoading: isLoadingAfternoon,
+    isError: afternoonFailed,
+  } = useGetArmAttendance({
     armId: Number(armId),
     limit: 200,
     page: 0,
@@ -136,7 +160,12 @@ export const ClassAttendance = () => {
     enabled: settingsReady && isTwoSession,
   });
 
-  const isLoading = !settingsReady || (isTwoSession ? isLoadingMorning || isLoadingAfternoon : isLoadingFullDay);
+  // Any of these failing leaves the register without data, which would otherwise look like endless loading or an empty class.
+  const loadFailed =
+    (termsFailed && !terms) ||
+    (classesFailed && !allAttendance) ||
+    (isTwoSession ? (morningFailed && !morningData) || (afternoonFailed && !afternoonData) : fullDayFailed && !fullDayData);
+  const isLoading = (!loadFailed && !settingsReady) || (isTwoSession ? isLoadingMorning || isLoadingAfternoon : isLoadingFullDay);
 
   const slots: SessionSlot[] = isTwoSession
     ? [
@@ -195,7 +224,7 @@ export const ClassAttendance = () => {
           activeTerm={currentTerm}
         />
 
-        {!isLoading && !hasNoStudents && (
+        {!isLoading && !loadFailed && !hasNoStudents && (
           <PastelCards className="px-4 md:px-8">
             <PastelCard tone="pink" title="Students" icon={<Users />} value={roster.length} footer="In this class" />
             <PastelCard tone="yellow" title="Present" icon={<UserCheck />} value={presentCount} footer={sessionLabel} />
@@ -207,7 +236,18 @@ export const ClassAttendance = () => {
         <div className="px-4 pb-10 md:px-8">
           {isLoading && <Skeleton className="bg-bg-input-soft h-200 w-full" />}
 
-          {!isLoading && hasNoStudents && (
+          {!isLoading && loadFailed && (
+            <div className="flex h-80 items-center justify-center">
+              <ErrorComponent
+                title="Couldn't load the register"
+                description="Something went wrong while loading this class. Please try again."
+                buttonText="Retry"
+                retryFailed
+              />
+            </div>
+          )}
+
+          {!isLoading && !loadFailed && hasNoStudents && (
             <div className="flex h-80 items-center justify-center">
               <ErrorComponent
                 title="No Students in this arm yet"
@@ -218,7 +258,7 @@ export const ClassAttendance = () => {
             </div>
           )}
 
-          {!isLoading && !hasNoStudents && <AttendanceTable roster={roster} slots={slots} />}
+          {!isLoading && !loadFailed && !hasNoStudents && <AttendanceTable roster={roster} slots={slots} />}
         </div>
       </div>
     </ClassAttendanceWrapper>

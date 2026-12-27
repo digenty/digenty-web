@@ -28,10 +28,13 @@ export const AdmissionNumberField = ({
   formik,
   onGenerated,
   clash,
+  formatWarning,
 }: {
   formik: FormikProps<StudentInputValues>;
   onGenerated?: (number: string) => void;
   clash?: AdmissionNumberClash | null;
+  /** Shown as a hint: numbers from before Axis can be in another format, so it never blocks saving. */
+  formatWarning?: string;
 }) => {
   const activeClash = clash && clash.admissionNumber === values_admission(formik) ? clash : null;
   const router = useRouter();
@@ -124,7 +127,9 @@ export const AdmissionNumberField = ({
       </div>
       {activeClash ? (
         <div className="space-y-1">
-          <p className="text-text-destructive text-xs font-light">{activeClash.message}</p>
+          <p data-field-error className="text-text-destructive text-xs font-light">
+            {activeClash.message}
+          </p>
           {activeClash.existingStudent && (
             <p className="text-text-subtle text-xs font-light">
               {wasCreatedRecently(activeClash.existingStudent.createdAt)
@@ -141,8 +146,14 @@ export const AdmissionNumberField = ({
           )}
         </div>
       ) : (
-        touched.admissionNumber && errors.admissionNumber && <p className="text-text-destructive text-xs font-light">{errors.admissionNumber}</p>
+        touched.admissionNumber &&
+        errors.admissionNumber && (
+          <p data-field-error className="text-text-destructive text-xs font-light">
+            {errors.admissionNumber}
+          </p>
+        )
       )}
+      {!activeClash && !errors.admissionNumber && formatWarning && <p className="text-bg-basic-orange-strong text-xs font-light">{formatWarning}</p>}
     </div>
   );
 };

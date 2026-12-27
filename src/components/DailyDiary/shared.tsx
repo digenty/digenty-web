@@ -101,18 +101,21 @@ export const StatCard = ({
   swatch,
   Icon,
   progress,
+  error,
 }: {
   label: string;
   value: string;
   swatch: StatSwatch;
   Icon?: () => React.ReactNode;
   progress?: { value: number; total: number };
+  error?: boolean;
 }) => (
   <PastelCard
     className="flex-1"
     tone={SWATCH_TONE[swatch]}
     title={label}
     value={value}
+    error={error}
     icon={Icon ? <Icon /> : SWATCH_ICON[swatch]}
     footer={
       progress ? (

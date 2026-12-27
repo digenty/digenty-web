@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { getRetryErrorProps } from "@/lib/apiError";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -32,7 +33,7 @@ const STORAGE_KEY = "invoices:pending-payments-view";
 export const PendingPayments = () => {
   const { loaded, value } = usePersistedLoad<SavedView>(STORAGE_KEY);
   const highlightId = Number(useSearchParams().get("payment")) || undefined;
-  if (!loaded) return <Skeleton className="bg-bg-input-soft! h-screen w-full" />;
+  if (!loaded) return <PageSkeleton embedded />;
   // Coming from a notification: ignore the saved filters so the payment isn't hidden by an old branch/term/search.
   return <PendingPaymentsView saved={highlightId ? undefined : value} highlightId={highlightId} />;
 };
@@ -93,7 +94,14 @@ const PendingPaymentsView = ({ saved, highlightId }: { saved?: SavedView; highli
   return (
     <div className="space-y-4 md:space-y-6">
       <div className="grid w-full grid-cols-1 gap-3 md:grid-cols-2">
-        <PastelCard tone="pink" title="Awaiting Review" icon={<BillFill fill="var(--color-icon-default)" />} value={formatNaira(data?.totalAmount)} />
+        <PastelCard
+          tone="pink"
+          title="Awaiting Review"
+          icon={<BillFill fill="var(--color-icon-default)" />}
+          value={formatNaira(data?.totalAmount)}
+          loading={!data && !isError}
+          error={isError}
+        />
       </div>
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
@@ -173,7 +181,7 @@ const PendingPaymentsView = ({ saved, highlightId }: { saved?: SavedView; highli
 
       {!loading && isError && (
         <div className="flex justify-center py-12">
-          <ErrorComponent title="Failed to load pending payments" {...getRetryErrorProps(errorObj, errorMessage, () => refetch())} />
+          <ErrorComponent title="Couldn't load pending payments" {...getRetryErrorProps(errorObj, errorMessage, () => refetch())} />
         </div>
       )}
 

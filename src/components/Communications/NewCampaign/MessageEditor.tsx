@@ -7,6 +7,8 @@ import { Attachment2, Bold, ImageCircleFill, Italic, Link as LinkIcon, ListCheck
 import { cn } from "@/lib/utils";
 import { useSmsCount } from "@/hooks/queryHooks/useCampaign";
 import { RichEditorContent, useRichEditor } from "@/components/ui/rich-text-editor";
+import { Textarea } from "@/components/ui/textarea";
+import { countSmsLocally } from "../messageText";
 import { CampaignChannel } from "../types";
 import { Label } from "../../ui/label";
 import { toast } from "@/components/Toast";
@@ -17,13 +19,6 @@ type MessageEditorProps = {
   error?: string;
   channel?: CampaignChannel | "";
 };
-
-const htmlToText = (html: string) =>
-  html
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 
 type ToolbarBtnProps = {
   onClick: () => void;
@@ -45,14 +40,63 @@ const ToolbarBtn = ({ onClick, active, label, children }: ToolbarBtnProps) => (
 
 const iconFill = (active: boolean) => (active ? "var(--color-icon-default)" : "var(--color-icon-default-muted)");
 
-export const MessageEditor = ({ value, onChange, error, channel }: MessageEditorProps) => {
+/** Ordinary text messages carry plain text only, so SMS gets a simple box with a length counter. */
+const SmsMessageEditor = ({ value, onChange, error }: Omit<MessageEditorProps, "channel">) => {
+  const { mutate: countSms, data: serverCount, reset: resetSmsCount } = useSmsCount();
+  const text = value.trim();
+
+  // Live SMS segment count from /campaigns/sms/count (debounced).
+  useEffect(() => {
+    if (!text) {
+      resetSmsCount();
+      return;
+    }
+    const timeout = setTimeout(() => countSms({ message: text }), 500);
+    return () => clearTimeout(timeout);
+  }, [text, countSms, resetSmsCount]);
+
+  const hasServerCount = Number.isFinite(serverCount?.characterCount) && Number.isFinite(serverCount?.segmentCount);
+  const { characterCount, segmentCount } = hasServerCount && serverCount ? serverCount : countSmsLocally(text);
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor="campaign-message" className="text-text-default text-sm font-medium">
+        Message Content
+      </Label>
+      <Textarea
+        id="campaign-message"
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        placeholder="Your message"
+        className={cn(
+          "border-border-default bg-bg-input-soft! text-text-default min-h-40 rounded-xl border px-3 py-2 text-sm",
+          error && "border-red-500",
+        )}
+      />
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-text-muted text-xs">SMS sends plain text only.</span>
+        {text && (
+          <span className="text-text-muted shrink-0 text-xs">
+            {characterCount} chars · {segmentCount} segment{segmentCount === 1 ? "" : "s"}
+          </span>
+        )}
+      </div>
+      {error && (
+        <p data-field-error role="alert" className="text-text-destructive text-xs">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+};
+
+export const MessageEditor = ({ channel, ...props }: MessageEditorProps) =>
+  channel === "SMS" ? <SmsMessageEditor {...props} /> : <RichMessageEditor {...props} />;
+
+const RichMessageEditor = ({ value, onChange, error }: Omit<MessageEditorProps, "channel">) => {
   const imageInputRef = useRef<HTMLInputElement>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-
-  const { mutate: countSms, data: smsCount, reset: resetSmsCount } = useSmsCount();
-  const plainText = htmlToText(value);
-  const showSmsCount = channel === "SMS";
 
   const editor = useRichEditor({
     onUpdate: onChange,
@@ -66,16 +110,6 @@ export const MessageEditor = ({ value, onChange, error, channel }: MessageEditor
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
-
-  // Live SMS segment count from /campaigns/sms/count (debounced) for SMS campaigns.
-  useEffect(() => {
-    if (!showSmsCount || !plainText) {
-      resetSmsCount();
-      return;
-    }
-    const timeout = setTimeout(() => countSms({ message: plainText }), 500);
-    return () => clearTimeout(timeout);
-  }, [plainText, showSmsCount, countSms, resetSmsCount]);
 
   const isActive = (name: string) => editor.isActive(name);
 
@@ -196,16 +230,13 @@ export const MessageEditor = ({ value, onChange, error, channel }: MessageEditor
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-text-muted text-xs">Supports bold, italic, lists, links, images and attachments.</span>
-        {showSmsCount && smsCount && (
-          <span className="text-text-muted shrink-0 text-xs">
-            {smsCount.characterCount} chars · {smsCount.segmentCount} segment{smsCount.segmentCount === 1 ? "" : "s"}
-          </span>
-        )}
-      </div>
+      <span className="text-text-muted text-xs">Supports bold, italic, lists, links, images and attachments.</span>
 
-      {error && <p className="text-text-destructive text-xs">{error}</p>}
+      {error && (
+        <p data-field-error role="alert" className="text-text-destructive text-xs">
+          {error}
+        </p>
+      )}
     </div>
   );
 };

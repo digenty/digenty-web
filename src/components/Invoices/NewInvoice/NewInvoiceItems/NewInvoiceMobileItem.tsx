@@ -4,6 +4,7 @@ import { DeleteBin, Draggable } from "@digenty/icons";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/FormField/MoneyInput";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -72,14 +73,9 @@ export const NewInvoiceItemMobile = ({ items, subtotal, onUpdateItem, onAddItem,
               <div className="text-text-default text-sm font-medium">Unit Price</div>
               <div className="bg-bg-input-soft flex h-8 items-center gap-3 rounded-md px-2">
                 <span className="text-text-muted text-sm">₦</span>
-                <Input
-                  type="number"
+                <MoneyInput
                   value={item.price}
-                  onChange={e =>
-                    onUpdateItem(item.id, {
-                      price: Number(e.target.value),
-                    })
-                  }
+                  onValueChange={price => onUpdateItem(item.id, { price: Number(price) })}
                   className="text-text-default h-8 border-none p-0 text-sm"
                 />
               </div>

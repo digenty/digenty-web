@@ -148,7 +148,7 @@ export const AllClassesMainTable = ({
 
         {isError && (
           <div className="flex h-80 items-center justify-center">
-            <ErrorComponent title="Could not get Branch Details" {...getErrorStateProps(error)} />
+            <ErrorComponent title="Couldn't load branch details" {...getErrorStateProps(error)} />
           </div>
         )}
 

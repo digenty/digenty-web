@@ -152,9 +152,12 @@ export const parentColumns: ColumnDef<Parent>[] = [
   {
     accessorKey: "branch",
     header: () => <div className={headerClass}>Branch</div>,
-    cell: ({ row }) => (
-      <span className="bg-bg-basic-purple-subtle text-text-default cursor-pointer rounded-md px-2 py-0.5 text-xs">{row.original.branch}</span>
-    ),
+    cell: ({ row }) =>
+      row.original.branch ? (
+        <span className="bg-bg-basic-purple-subtle text-text-default cursor-pointer rounded-md px-2 py-0.5 text-xs">{row.original.branch}</span>
+      ) : (
+        <span className="text-text-muted text-sm">—</span>
+      ),
     size: 150,
   },
   {

@@ -15,9 +15,10 @@ type NewCampaignHeaderProps = {
   onSchedule: () => void;
   onSubmit: () => void;
   submitting?: boolean;
+  payDisabled?: boolean;
 };
 
-export const NewCampaignHeader = ({ totalCost, scheduled, onSaveDraft, onSchedule, onSubmit, submitting }: NewCampaignHeaderProps) => {
+export const NewCampaignHeader = ({ totalCost, scheduled, onSaveDraft, onSchedule, onSubmit, submitting, payDisabled }: NewCampaignHeaderProps) => {
   const isMobile = useIsMobile();
 
   useBreadcrumb([
@@ -40,6 +41,7 @@ export const NewCampaignHeader = ({ totalCost, scheduled, onSaveDraft, onSchedul
         <div className="flex flex-wrap items-center gap-2">
           <Button
             onClick={onSaveDraft}
+            disabled={submitting}
             className="bg-bg-default text-text-default border-border-default flex h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-medium"
           >
             <Save fill="var(--color-icon-default-muted)" className="size-4" />
@@ -58,7 +60,7 @@ export const NewCampaignHeader = ({ totalCost, scheduled, onSaveDraft, onSchedul
 
           <Button
             onClick={onSubmit}
-            disabled={submitting}
+            disabled={payDisabled}
             className="flex h-10 items-center gap-1.5 rounded-xl bg-[#FFB8E8] px-4 text-sm font-medium text-[#1c1b29] hover:bg-[#ffa6e2]!"
           >
             <CalendarEventFill fill="#1c1b29" className="size-4" />

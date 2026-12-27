@@ -1,6 +1,7 @@
 "use client";
 
-import { getApiErrorMessage, getApiErrorReason, getRetryErrorProps } from "@/lib/apiError";
+import { PageSkeleton } from "@/components/PageSkeleton";
+import { getApiErrorMessage, getApiErrorReason, getErrorStateProps } from "@/lib/apiError";
 import { AlertFill, Approve, FileList3Fill } from "@digenty/icons";
 import { Branch, BranchWithClassLevels, ClassType, Term } from "@/api/types";
 import { useGetBranches } from "@/hooks/queryHooks/useBranch";
@@ -26,17 +27,26 @@ const FeeProgressCard = ({
   paid,
   issued,
   issuedLabel,
+  aboveBilled = 0,
   icon,
+  loading,
+  error,
 }: {
   tone: PastelCardTone;
   title: string;
   paid?: number;
   issued?: number;
   issuedLabel?: string;
+  /** Money in `paid` that no invoice asked for. Explains why collected + outstanding can be more than what was invoiced. */
+  aboveBilled?: number;
   icon: ReactNode;
+  loading?: boolean;
+  error?: boolean;
 }) => {
-  const paidAmount = paid ?? 0;
   const issuedAmount = issued ?? 0;
+  // A fee can't be more than fully collected, so anything above what was billed is shown on its own line instead.
+  const extraPaid = issuedLabel ? 0 : Math.max(0, (paid ?? 0) - issuedAmount);
+  const paidAmount = (paid ?? 0) - extraPaid;
   const percent = issuedAmount > 0 ? Math.min(100, Math.round((paidAmount / issuedAmount) * 100)) : 0;
 
   return (
@@ -44,27 +54,36 @@ const FeeProgressCard = ({
       tone={tone}
       title={title}
       icon={icon}
+      loading={loading}
+      error={error}
+      valueText={formatNaira(paid === undefined ? undefined : paidAmount)}
       value={
         <span className="flex flex-wrap items-baseline gap-x-2">
-          {formatNaira(paid)}
+          <span>{formatNaira(paid === undefined ? undefined : paidAmount)}</span>
           <span className="text-xs font-normal tracking-normal md:text-sm">
             {issuedLabel ? `${percent}% of ${formatNaira(issued)} ${issuedLabel}` : `of ${formatNaira(issued)}`}
           </span>
         </span>
       }
       footer={
-        <div className="flex items-center gap-2">
-          <div
-            className="h-2 w-full overflow-hidden rounded-full bg-white/60"
-            role="progressbar"
-            aria-valuenow={percent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div className="h-full rounded-full bg-[#1c1b29]" style={{ width: `${percent}%` }} />
+        loading ? undefined : (
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <div
+                className="h-2 w-full overflow-hidden rounded-full bg-white/60"
+                role="progressbar"
+                aria-valuenow={percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div className="h-full rounded-full bg-[#1c1b29]" style={{ width: `${percent}%` }} />
+              </div>
+              {!issuedLabel && <span className="shrink-0 font-medium">{percent}%</span>}
+            </div>
+            {extraPaid > 0 && <p>+ {formatNaira(extraPaid)} paid above what was billed</p>}
+            {aboveBilled > 0 && <p>Includes {formatNaira(aboveBilled)} above what was invoiced</p>}
           </div>
-          {!issuedLabel && <span className="shrink-0 font-medium">{percent}%</span>}
-        </div>
+        )
       }
     />
   );
@@ -76,20 +95,21 @@ type InvoiceFilter = {
   termSelected?: Term;
 };
 
-type SavedInvoiceView = { page: number; searchQuery: string; statusFilter: string; filter: InvoiceFilter };
+// The page number is left out on purpose: coming back to Invoices always starts on page 1.
+type SavedInvoiceView = { searchQuery: string; statusFilter: string; filter: InvoiceFilter };
 
 const STORAGE_KEY = "invoices:all-view";
 
 // Wait for the saved view to be read before mounting, so the first fetch already uses the restored filters.
 export const AllInvoices = () => {
   const { loaded, value } = usePersistedLoad<SavedInvoiceView>(STORAGE_KEY);
-  if (!loaded) return <Skeleton className="bg-bg-input-soft! h-screen w-full" />;
+  if (!loaded) return <PageSkeleton embedded />;
   return <AllInvoicesView saved={value} />;
 };
 
 const AllInvoicesView = ({ saved }: { saved?: SavedInvoiceView }) => {
   const { schoolId, branchIds, isMain, isAdmin, adminBranchIds } = useLoggedInUser();
-  const [page, setPage] = useState(saved?.page ?? 1);
+  const [page, setPage] = useState(1);
   const pageSize = 10;
 
   const [searchQuery, setSearchQuery] = useState(saved?.searchQuery ?? "");
@@ -98,7 +118,7 @@ const AllInvoicesView = ({ saved }: { saved?: SavedInvoiceView }) => {
   const [statusFilter, setStatusFilter] = useState(saved?.statusFilter ?? "");
   const [filter, setFilter] = useState<InvoiceFilter>(saved?.filter ?? {});
 
-  const view = useMemo(() => ({ page, searchQuery, statusFilter, filter }), [page, searchQuery, statusFilter, filter]);
+  const view = useMemo(() => ({ searchQuery, statusFilter, filter }), [searchQuery, statusFilter, filter]);
   usePersistValue(STORAGE_KEY, view);
 
   // A staff member with no branch-admin/main access is restricted to their own assigned
@@ -108,7 +128,7 @@ const AllInvoicesView = ({ saved }: { saved?: SavedInvoiceView }) => {
   const isBranchRestricted = !hasFullAccess && userBranchIds.length > 0;
   const restrictedBranchId = isBranchRestricted ? userBranchIds[0] : undefined;
 
-  const { data: allBranches, isPending: loadingBranches } = useGetBranches();
+  const { data: allBranches, isPending: loadingBranches, isError: branchesFailed, error: branchesErrorObj } = useGetBranches();
   const branches = useMemo(() => {
     if (!allBranches || !isBranchRestricted) return allBranches;
     return { data: allBranches.data.filter((b: BranchWithClassLevels) => userBranchIds.includes(b.branch.id)) };
@@ -132,7 +152,7 @@ const AllInvoicesView = ({ saved }: { saved?: SavedInvoiceView }) => {
     setFilter(prev => ({ ...prev, [key]: value }));
   };
 
-  // Reset to page 1 when search/status change, but not on mount (that would throw away the restored page).
+  // Reset to page 1 when search/status change, but not on mount.
   const lastCriteria = useRef(`${debouncedSearch}|${statusFilter}`);
   useEffect(() => {
     const criteria = `${debouncedSearch}|${statusFilter}`;
@@ -144,9 +164,8 @@ const AllInvoicesView = ({ saved }: { saved?: SavedInvoiceView }) => {
   const {
     data,
     isFetching: loadingInvoices,
-    isError: invoicesError,
-    error: invoicesErrorObj,
-    refetch: refetchInvoices,
+    isError: invoicesFailed,
+    error: invoicesQueryError,
   } = useGetInvoices({
     branchId: effectiveBranchId,
     classId: filter.classSelected?.id,
@@ -156,6 +175,11 @@ const AllInvoicesView = ({ saved }: { saved?: SavedInvoiceView }) => {
     search: debouncedSearch || undefined,
     status: statusFilter || undefined,
   });
+
+  // Without a branch the invoices are never requested, so failing to load the branches is what the page has to report.
+  const noBranch = branchesFailed && !effectiveBranchId;
+  const invoicesError = invoicesFailed || noBranch;
+  const invoicesErrorObj = noBranch ? branchesErrorObj : invoicesQueryError;
 
   const invoicesErrorMessage = getApiErrorMessage(invoicesErrorObj, "We couldn't load your invoices. Please try again.");
 
@@ -169,6 +193,13 @@ const AllInvoicesView = ({ saved }: { saved?: SavedInvoiceView }) => {
   const invoiceData = (data as { data: InvoicesResponse } | undefined)?.data;
   const invoices = invoiceData?.invoices ?? [];
   const totalCount = invoiceData?.totalElements ?? invoices.length;
+
+  // Nothing to show yet: still loading, or waiting for the branch to be known. Paging keeps the figures on screen.
+  const loadingTotals = !invoiceData && !invoicesError;
+
+  const totalCollected = (invoiceData?.totalRequiredPaid ?? invoiceData?.totalPaid ?? 0) + (invoiceData?.totalOptionalPaid ?? 0);
+  const totalInvoiced = (invoiceData?.totalRequiredIssued ?? invoiceData?.totalIssued ?? 0) + (invoiceData?.totalOptionalIssued ?? 0);
+  const collectedAboveInvoiced = invoiceData ? Math.max(0, totalCollected + (invoiceData.outstandingFees ?? 0) - totalInvoiced) : 0;
 
   return (
     <div className="space-y-4 md:space-y-6">
@@ -190,6 +221,8 @@ const AllInvoicesView = ({ saved }: { saved?: SavedInvoiceView }) => {
           paid={invoiceData?.totalRequiredPaid ?? invoiceData?.totalPaid}
           issued={invoiceData?.totalRequiredIssued ?? invoiceData?.totalIssued}
           icon={<FileList3Fill fill="var(--color-icon-default)" />}
+          loading={loadingTotals}
+          error={invoicesError}
         />
         <FeeProgressCard
           tone="lilac"
@@ -197,20 +230,27 @@ const AllInvoicesView = ({ saved }: { saved?: SavedInvoiceView }) => {
           paid={invoiceData?.totalOptionalPaid}
           issued={invoiceData?.totalOptionalIssued}
           icon={<FileList3Fill fill="var(--color-icon-default)" />}
+          loading={loadingTotals}
+          error={invoicesError}
         />
         <FeeProgressCard
           tone="yellow"
           title="Total Collected"
-          paid={(invoiceData?.totalRequiredPaid ?? invoiceData?.totalPaid ?? 0) + (invoiceData?.totalOptionalPaid ?? 0)}
-          issued={(invoiceData?.totalRequiredIssued ?? invoiceData?.totalIssued ?? 0) + (invoiceData?.totalOptionalIssued ?? 0)}
+          paid={totalCollected}
+          issued={totalInvoiced}
           issuedLabel="invoiced"
+          aboveBilled={collectedAboveInvoiced}
           icon={<Approve fill="var(--color-icon-default)" />}
+          loading={loadingTotals}
+          error={invoicesError}
         />
         <PastelCard
           tone="pink"
           title="Outstanding Fees"
           icon={<AlertFill fill="var(--color-icon-default)" />}
           value={formatNaira(invoiceData?.outstandingFees)}
+          loading={loadingTotals}
+          error={invoicesError}
         />
       </div>
 
@@ -229,10 +269,7 @@ const AllInvoicesView = ({ saved }: { saved?: SavedInvoiceView }) => {
 
         {!loadingInvoices && invoicesError && (
           <div className="flex justify-center py-12">
-            <ErrorComponent
-              title="Failed to load invoices"
-              {...getRetryErrorProps(invoicesErrorObj, invoicesErrorMessage, () => refetchInvoices())}
-            />
+            <ErrorComponent title="Couldn't load invoices" {...getErrorStateProps(invoicesErrorObj, invoicesErrorMessage)} />
           </div>
         )}
 

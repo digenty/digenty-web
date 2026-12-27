@@ -278,7 +278,7 @@ export const ClassReport = () => {
 
         {isErrorReport && (
           <div className="flex h-80 items-center justify-center">
-            <ErrorComponent title="Could not get class report" {...getErrorStateProps(reportError)} />
+            <ErrorComponent title="Couldn't load class report" {...getErrorStateProps(reportError)} />
           </div>
         )}
 
@@ -326,7 +326,7 @@ export const ClassReport = () => {
               {activeFilter === "promotion" && (
                 <div className="hidden overflow-x-auto pt-8 pb-24 md:block">
                   {isErrorCumulativeReport ? (
-                    <ErrorComponent title="Could not get Student's report" {...getErrorStateProps(cumulativeReportError)} />
+                    <ErrorComponent title="Couldn't load student's report" {...getErrorStateProps(cumulativeReportError)} />
                   ) : !classCumulativeReportData || isLoadingCumulativeReport ? (
                     <Skeleton className="bg-bg-input-soft h-100 w-full" />
                   ) : (
@@ -346,7 +346,7 @@ export const ClassReport = () => {
                 <div>
                   {isErrorStudentReport ? (
                     <div className="flex items-center justify-center pt-24">
-                      <ErrorComponent title="Could not get Student's report" {...getErrorStateProps(studentReportError)} />
+                      <ErrorComponent title="Couldn't load student's report" {...getErrorStateProps(studentReportError)} />
                     </div>
                   ) : loadingStudentReport && !studentReportData ? (
                     <div className="pt-6">

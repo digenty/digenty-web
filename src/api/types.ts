@@ -123,8 +123,9 @@ export interface Parent {
   email: string;
   phoneNumber: string;
   branch: string;
+  branchId?: number;
   gender: Gender;
-  relationship: Relationship;
+  relationship: Relationship | null;
   nationality: string;
   stateOfOrigin: string;
   address: string;
