@@ -12,10 +12,15 @@ import { cn } from "@/lib/utils";
 import { useWebsiteCustomization, WebsiteCustomizationProvider } from "./context";
 import { LivePreview } from "./preview/LivePreview";
 import { SchoolIdentitySection } from "./sections/SchoolIdentitySection";
+import { TemplateSection } from "./sections/TemplateSection";
 import { ThemeSection } from "./sections/ThemeSection";
 import { HeroSection } from "./sections/HeroSection";
 import { AboutSection } from "./sections/AboutSection";
 import { GallerySection } from "./sections/GallerySection";
+import { TeamSection } from "./sections/TeamSection";
+import { EventsSection } from "./sections/EventsSection";
+import { FaqSection } from "./sections/FaqSection";
+import { TestimonialsSection } from "./sections/TestimonialsSection";
 import { NewsSection } from "./sections/NewsSection";
 import { AdmissionsSection } from "./sections/AdmissionsSection";
 import { ContactSection } from "./sections/ContactSection";
@@ -24,6 +29,7 @@ import { FooterSection } from "./sections/FooterSection";
 const EditorColumn = ({ className }: { className?: string }) => (
   <div className={cn("w-full flex-col gap-3 xl:flex xl:w-115 xl:shrink-0 2xl:w-125", className)}>
     <SchoolIdentitySection />
+    <TemplateSection />
     <ThemeSection />
 
     <div className="mt-2 mb-1">
@@ -33,9 +39,13 @@ const EditorColumn = ({ className }: { className?: string }) => (
 
     <HeroSection />
     <AboutSection />
+    <TeamSection />
     <GallerySection />
+    <TestimonialsSection />
     <NewsSection />
+    <EventsSection />
     <AdmissionsSection />
+    <FaqSection />
     <ContactSection />
     <FooterSection />
   </div>
