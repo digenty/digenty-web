@@ -4,7 +4,14 @@ import { AllBranchesReport } from "@/api/types";
 import { Building2, CircleCheck, Clock, GraduationCap, Rocket } from "lucide-react";
 import { PastelCard, PastelCards } from "@/components/PastelCard";
 
-export const OverviewStats = ({ loadingStats, stats }: { loadingStats: boolean; stats: AllBranchesReport }) => {
+export const OverviewStats = ({ loadingStats, failed, stats }: { loadingStats: boolean; failed: boolean; stats: AllBranchesReport }) => {
+  // The server's count can be 0 while the branches it lists still have classes that haven't submitted.
+  const listedPending = (stats?.branchReports ?? []).reduce(
+    (sum, branch) => sum + Math.max(0, (branch.numberOfClassArm ?? 0) - (branch.numberOfClassTeacherSubmitted ?? 0)),
+    0,
+  );
+  const pendingSubmissions = Math.max(stats?.totalPendingArmSubmission ?? 0, listedPending);
+
   return (
     <PastelCards className="md:grid-cols-3 lg:grid-cols-5">
       <PastelCard
@@ -13,6 +20,7 @@ export const OverviewStats = ({ loadingStats, stats }: { loadingStats: boolean; 
         icon={<Building2 />}
         value={`${stats?.totalBranchesInSchool || 0}`}
         loading={loadingStats}
+        error={failed}
         footer="In your school"
       />
       <PastelCard
@@ -21,14 +29,16 @@ export const OverviewStats = ({ loadingStats, stats }: { loadingStats: boolean; 
         icon={<GraduationCap />}
         value={`${stats?.totalArmsInSchool || 0}`}
         loading={loadingStats}
+        error={failed}
         footer="Across all branches"
       />
       <PastelCard
         tone="blue"
         title="Pending Submission"
         icon={<Clock />}
-        value={`${stats?.totalPendingArmSubmission || 0}`}
+        value={`${pendingSubmissions}`}
         loading={loadingStats}
+        error={failed}
         footer="Reports outstanding"
       />
       <PastelCard
@@ -37,6 +47,7 @@ export const OverviewStats = ({ loadingStats, stats }: { loadingStats: boolean; 
         icon={<CircleCheck />}
         value={`${stats?.totalArmSubmitted || 0}`}
         loading={loadingStats}
+        error={failed}
         footer="Reports submitted"
       />
       <PastelCard
@@ -46,6 +57,7 @@ export const OverviewStats = ({ loadingStats, stats }: { loadingStats: boolean; 
         icon={<Rocket />}
         value={`${stats?.totalPublishedReport || 0}`}
         loading={loadingStats}
+        error={failed}
         footer="Live to parents"
       />
     </PastelCards>

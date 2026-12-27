@@ -5,7 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import { NoteEditor } from "./NoteEditor";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/FormField/MoneyInput";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup } from "@/components/ui/select";
@@ -127,18 +127,21 @@ export const Paid = ({ formik }: Props) => {
           )}
         >
           <span className="text-text-muted mr-1 text-sm">₦</span>
-          <Input
+          <MoneyInput
             id="amount"
-            type="number"
-            min={0}
+            name="amount"
             value={values.amount}
-            onChange={formik.handleChange}
+            onValueChange={amount => setFieldValue("amount", amount)}
             onBlur={formik.handleBlur}
             placeholder="0.00"
             className="h-full border-none bg-transparent p-0 text-sm shadow-none focus-visible:ring-0"
           />
         </div>
-        {touched.amount && errors.amount && <p className="text-text-destructive text-xs font-light">{errors.amount as string}</p>}
+        {touched.amount && errors.amount && (
+          <p data-field-error className="text-text-destructive text-xs font-light">
+            {errors.amount as string}
+          </p>
+        )}
       </div>
 
       {/* Transaction Date */}
@@ -151,7 +154,7 @@ export const Paid = ({ formik }: Props) => {
                 {values.transactionDate ? (
                   values.transactionDate.toLocaleDateString()
                 ) : (
-                  <small className="text-text-muted text-sm">dd / mm / yyyy</small>
+                  <small className="text-text-muted text-sm">DD / MM / YYYY</small>
                 )}
               </span>
               <CalendarEventFill fill="var(--color-icon-default-muted)" className="size-4" />
@@ -207,7 +210,11 @@ export const Paid = ({ formik }: Props) => {
             </SelectGroup>
           </SelectContent>
         </Select>
-        {touched.paidById && errors.paidById && <p className="text-text-destructive text-xs font-light">{errors.paidById as string}</p>}
+        {touched.paidById && errors.paidById && (
+          <p data-field-error className="text-text-destructive text-xs font-light">
+            {errors.paidById as string}
+          </p>
+        )}
       </div>
 
       <NoteEditor value={values.note} onChange={v => setFieldValue("note", v)} />

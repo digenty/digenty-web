@@ -262,9 +262,10 @@ const StaffsView = ({ saved }: { saved?: SavedView }) => {
       {isError && (
         <div className="flex h-80 items-center justify-center">
           <ErrorComponent
-            title="Could not get Staff"
+            title="Couldn't load staff"
             description="This is our problem, we are looking into it so as to serve you better"
-            buttonText="Go to the Home page"
+            buttonText="Retry"
+            retryFailed
           />
         </div>
       )}

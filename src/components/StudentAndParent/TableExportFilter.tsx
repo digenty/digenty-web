@@ -4,6 +4,7 @@ import { Arm, Branch, BranchWithClassLevels, ClassType, Department } from "@/api
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Label } from "../ui/label";
 import { Skeleton } from "../ui/skeleton";
+import { UnavailableFilter } from "./RecordHeader";
 import { studentsStatus } from "./constants";
 import { StudentsStatus } from "./types";
 
@@ -44,8 +45,10 @@ export const TableExportFilter = ({
         <div className="flex items-center gap-2">
           <Label className="text-text-default text-sm font-medium">Branch</Label>
         </div>
-        {!branches || loadingBranches ? (
+        {loadingBranches ? (
           <Skeleton className="bg-bg-input-soft h-9 w-full" />
+        ) : !branches ? (
+          <UnavailableFilter label="Branches" />
         ) : (
           <Select
             onValueChange={value => {
@@ -75,8 +78,10 @@ export const TableExportFilter = ({
           <div className="flex items-center gap-2">
             <Label className="text-text-default text-sm font-medium">Class</Label>
           </div>
-          {!classes || loadingClasses ? (
+          {loadingClasses ? (
             <Skeleton className="bg-bg-input-soft h-9 w-full" />
+          ) : !classes ? (
+            <UnavailableFilter label="Classes" />
           ) : (
             <Select
               onValueChange={value => {
@@ -107,8 +112,10 @@ export const TableExportFilter = ({
           <div className="flex items-center gap-2">
             <Label className="text-text-default text-sm font-medium">Arm</Label>
           </div>
-          {!arms || loadingArms ? (
+          {loadingArms ? (
             <Skeleton className="bg-bg-input-soft h-9 w-full" />
+          ) : !arms ? (
+            <UnavailableFilter label="Arms" />
           ) : (
             <Select
               onValueChange={value => {

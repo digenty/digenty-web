@@ -1,11 +1,13 @@
 import { ParentInputType } from "@/components/StudentAndParent/types";
 import { CommitUploadResponse, ValidateUploadResponse } from "@/components/StudentAndParent/BulkUpload/types";
 import api from "@/lib/axios/axios-auth";
+import { longestWord, matchesAllWords, normalizeParent, searchWords, toPage } from "@/lib/recordSearch";
 import { isAxiosError } from "axios";
+import { Parent } from "./types";
 
 export const addParent = async (payload: ParentInputType) => {
   try {
-    const { data } = await api.post("/parents", payload);
+    const { data } = await api.post("/parents", { ...payload, linkedStudents: [...new Set(payload.linkedStudents)] });
     return data;
   } catch (error: unknown) {
     if (isAxiosError(error)) {
@@ -42,6 +44,28 @@ export const updateParentOnboarding = async (payload: ParentInputType) => {
   }
 };
 
+const fetchParentsPage = async (params: { page: number; size: number; branchId?: number; search?: string }) => {
+  const { data } = await api.get("/parents/all", { params }); // page starts from 0
+  const page = data.data;
+  return page?.content ? { ...page, content: page.content.filter(Boolean).map((parent: Parent) => normalizeParent(parent)) } : page;
+};
+
+const FULL_NAME_PAGE_SIZE = 100;
+const FULL_NAME_MAX_PAGES = 5;
+
+// The backend matches the whole search text against one field at a time, so "Stone Daddy" matches neither the first nor the
+// last name. Search on the longest word instead and keep the parents that match every word.
+const findParentsByAllWords = async (words: string[], branchId?: number): Promise<Parent[]> => {
+  const matches: Parent[] = [];
+  for (let page = 0; page < FULL_NAME_MAX_PAGES; page++) {
+    const result = await fetchParentsPage({ page, size: FULL_NAME_PAGE_SIZE, branchId, search: longestWord(words) });
+    const found: Parent[] = result?.content ?? [];
+    matches.push(...found.filter(p => matchesAllWords(words, p.firstName, p.middleName, p.lastName, p.email, p.phoneNumber)));
+    if (!result || result.last || found.length === 0) break;
+  }
+  return matches;
+};
+
 export const getParents = async ({
   limit,
   pageParam,
@@ -54,10 +78,13 @@ export const getParents = async ({
   search?: string;
 }) => {
   try {
-    const { data } = await api.get(
-      `/parents/all?size=${limit}&page=${pageParam}${branchId ? `&branchId=${branchId}` : ""}${search ? `&search=${search}` : ""}`,
-    ); // page starts from 0
-    return data.data;
+    const term = search?.trim() || undefined;
+    const words = searchWords(term);
+    const result = await fetchParentsPage({ page: pageParam, size: limit, branchId: branchId || undefined, search: term });
+    if (words.length > 1 && result?.totalElements === 0) {
+      return toPage(await findParentsByAllWords(words, branchId || undefined), pageParam, limit);
+    }
+    return result;
   } catch (error: unknown) {
     if (isAxiosError(error)) {
       throw error.response?.data;
@@ -124,7 +151,7 @@ export const exportParents = async ({ branchId }: { branchId?: number }) => {
 export const getParent = async (parentId?: number) => {
   try {
     const { data } = await api.get(`/parents/${parentId}`);
-    return data;
+    return data?.data ? { ...data, data: normalizeParent(data.data) } : data;
   } catch (error: unknown) {
     if (isAxiosError(error)) {
       if (error.response?.status === 404) return null;
@@ -164,7 +191,7 @@ export const deleteParents = async (parentIds: number[]) => {
 
 export const editParent = async (payload: ParentInputType & { id: number }) => {
   try {
-    const { data } = await api.put("/parents", payload);
+    const { data } = await api.put("/parents", { ...payload, linkedStudents: [...new Set(payload.linkedStudents)] });
     return data;
   } catch (error: unknown) {
     if (isAxiosError(error)) {

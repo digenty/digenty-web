@@ -7,10 +7,10 @@ import { useState } from "react";
 import { BackLink } from "@/components/BackLink";
 import { PastelCard } from "@/components/PastelCard";
 import { Tabs } from "@/components/Tabs";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { useGetStockById } from "@/hooks/queryHooks/useStock";
+import { useStockItem } from "../useStockItem";
+import { getStockBranchEntries, getStockBranchIds, getStockCostPrice, getStockPrice, getStockQuantity, resolveStockStatus } from "../stockView";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 
 import { stockStatus } from "@/components/Status";
@@ -19,28 +19,13 @@ import { StockDetailsAdjustQtyModal } from "./StockDetailsAdjustQtyModal";
 import { StockDetailsManagement } from "./StockDetailsManagement";
 import { StockHistories } from "./StockHistories";
 import { StockHistoryDetailsModal } from "./StockHistoryDetailsModal";
-import { StockDetailResponse, StockTransactionRecord } from "./type";
-
-const extractStock = (resp: unknown): StockDetailResponse | null => {
-  if (!resp || typeof resp !== "object") return null;
-  const r = resp as { data?: StockDetailResponse } & StockDetailResponse;
-  if (r.data && typeof r.data === "object" && "id" in r.data) return r.data as StockDetailResponse;
-  if ("id" in r) return r as StockDetailResponse;
-  return null;
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  IN_STOCK: "In Stock",
-  LOW_STOCK: "Low Stock",
-  OUT_OF_STOCK: "Out of Stock",
-};
+import { StockTransactionRecord } from "./type";
 
 export const StockDetails = () => {
   const params = useParams();
   const stockId = Number(params?.id);
 
-  const { data: rawData, isLoading } = useGetStockById(stockId || undefined);
-  const stock = extractStock(rawData);
+  const { stock, isLoading } = useStockItem(stockId || undefined);
 
   useBreadcrumb([
     { label: "Stock", url: "/staff/stock" },
@@ -64,17 +49,24 @@ export const StockDetails = () => {
     );
   }
 
-  const currentQty = stock?.totalQuantity ?? stock?.quantity ?? 0;
+  const currentQty = getStockQuantity(stock);
   const branchName = stock?.branchName ?? stock?.branch?.name;
-  const branchId = stock?.branchId ?? stock?.branch?.id ?? stock?.branchStocks?.[0]?.branchId ?? stock?.branches?.[0]?.branchId;
+  const branchIds = getStockBranchIds(stock);
   const unitName = stock?.unit?.name ?? stock?.unitName;
 
-  const branchEntries = stock?.branchStocks ?? stock?.branches ?? [];
+  const branchEntries = getStockBranchEntries(stock);
   const mobileQtyItems =
-    Array.isArray(branchEntries) && branchEntries.length > 0
+    branchEntries.length > 0
       ? branchEntries
       : stock
-        ? [{ location: branchName ?? "-", quantity: currentQty, amount: stock.price ?? 0, status: stock.stockStatus ?? stock.status ?? "IN_STOCK" }]
+        ? [
+            {
+              location: branchName ?? "-",
+              quantity: currentQty,
+              amount: getStockPrice(stock),
+              status: stock.stockStatus ?? stock.status ?? "IN_STOCK",
+            },
+          ]
         : [];
 
   return (
@@ -88,7 +80,7 @@ export const StockDetails = () => {
           open={adjustQty}
           setOpen={setAdjustQty}
           stockId={stock.id}
-          branchId={branchId}
+          branchIds={branchIds}
           stockName={stock.name ?? stock.itemName}
           stockImage={stock.imagePath ?? stock.image}
           branchName={branchName}
@@ -183,11 +175,11 @@ export const StockDetails = () => {
                     <div className="flex items-center justify-between">
                       <div className="flex flex-col gap-1">
                         <div className="text-text-muted text-sm">{branchName ? `${branchName} Price` : "Price"}</div>
-                        <div className="text-text-default text-md font-medium">₦{Number(stock?.price ?? 0).toLocaleString()}</div>
+                        <div className="text-text-default text-md font-medium">₦{getStockPrice(stock).toLocaleString()}</div>
                       </div>
                       <div className="flex flex-col gap-1">
                         <div className="text-text-muted text-sm">Cost Price</div>
-                        <div className="text-text-default text-md font-medium">₦{Number(stock?.costPrice ?? 0).toLocaleString()}</div>
+                        <div className="text-text-default text-md font-medium">₦{getStockCostPrice(stock).toLocaleString()}</div>
                       </div>
                     </div>
                     <div className="flex flex-col gap-1">
@@ -227,7 +219,6 @@ export const StockDetails = () => {
                       const amt = (entry as { amount?: number; price?: number })?.amount ?? (entry as { price?: number })?.price ?? 0;
                       const st =
                         (entry as { status?: string; stockStatus?: string })?.status ?? (entry as { stockStatus?: string })?.stockStatus ?? "";
-                      const stLabel = STATUS_LABELS[st] ?? st.replace(/_/g, " ");
                       return (
                         <div key={i} className="border-border-default bg-bg-default shadow-light rounded-2xl border">
                           <div className="border-border-default flex justify-between border-b px-3 py-1">
@@ -244,15 +235,7 @@ export const StockDetails = () => {
                           </div>
                           <div className="flex justify-between px-3 py-2 text-sm">
                             <span className="text-text-muted font-medium">Status</span>
-                            <span>
-                              {stLabel ? (
-                                stockStatus(stLabel)
-                              ) : (
-                                <Badge className="bg-bg-badge-default text-text-subtle border-border-default h-5 rounded-md border text-xs">
-                                  {st}
-                                </Badge>
-                              )}
-                            </span>
+                            <span>{stockStatus(resolveStockStatus(st, qty))}</span>
                           </div>
                         </div>
                       );

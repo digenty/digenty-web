@@ -42,9 +42,7 @@ export function DateRangePicker({ label, className, disabled, date, setDate }: D
         </PopoverTrigger>
         <PopoverContent className="bg-bg-card! p-0!" align="start">
           <Calendar
-            // disabled={{
-            //   after: new Date(),
-            // }}
+            disabled={disabled}
             mode="single"
             required
             selected={date}

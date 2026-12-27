@@ -4,7 +4,7 @@ import { toast } from "@/components/Toast";
 import { Spinner } from "@/components/ui/spinner";
 import { useAddStudent } from "@/hooks/queryHooks/useStudent";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
-import { applyConflictFieldError } from "@/lib/formErrors";
+import { applyConflictFieldError, scrollToFirstError, validateAndFocus } from "@/lib/formErrors";
 import { studentSchema } from "@/schema/student";
 import { AdmissionStatus, BoardingStatus, Gender } from "@/types";
 import { format } from "date-fns";
@@ -34,6 +34,8 @@ import {
 } from "@/lib/studentDuplicates";
 import { AdmissionNumberClash } from "./AdmissionNumberField";
 import { DuplicateStudentDialog } from "./DuplicateStudentDialog";
+
+const PERSONAL_FIELDS = ["firstName", "lastName", "gender", "dateOfBirth", "nationality", "stateOfOrigin"];
 
 export const AddStudent = () => {
   const router = useRouter();
@@ -84,9 +86,10 @@ export const AddStudent = () => {
       lastName: "",
       middleName: "",
       email: "",
-      gender: Gender.Female,
+      // No default choice: an untouched field must be reported as missing, not saved as a guess.
+      gender: "" as Gender,
       boardingStatus: BoardingStatus.Day,
-      dateOfBirth: `${new Date()}`,
+      dateOfBirth: "",
       address: "",
       emergencyContactName: "",
       emergencyContact: "",
@@ -107,20 +110,21 @@ export const AddStudent = () => {
     validationSchema: studentSchema,
     validate: values => {
       const errors: FormikErrors<StudentInputValues> = {};
-      const isGenerated = !!values.admissionNumber && values.admissionNumber === generatedAdmissionNumber;
-      if (
-        !isGenerated &&
-        admissionResponse &&
-        !matchesDynamicAdmissionFormat(values.admissionNumber, admissionFormat(), admissionResponse?.data?.padding)
-      ) {
-        errors.admissionNumber = `Please enter a valid admission number in the format ${admissionFormat()}`;
-      }
+      if (!values.admissionNumber.trim()) errors.admissionNumber = "Admission Number is required!";
       return errors;
     },
-    onSubmit: values => sendRequest(values),
+    onSubmit: () => handleSubmit(),
   });
 
-  // Sent without client-side validation gating, so the API decides what is missing and its message is toasted.
+  const typedAdmissionNumber = formik.values.admissionNumber.trim();
+  const admissionFormatWarning =
+    typedAdmissionNumber &&
+    typedAdmissionNumber !== generatedAdmissionNumber &&
+    admissionResponse?.data?.prefix &&
+    !matchesDynamicAdmissionFormat(typedAdmissionNumber, admissionFormat(), admissionResponse.data.padding)
+      ? `This does not match your school's format, for example ${admissionFormat()}. You can still save it.`
+      : undefined;
+
   const sendRequest = (values: StudentInputValues, allowDuplicate = false) => {
     // A second submit while one is in flight would race the first on the admission number constraint.
     if (isPending) return;
@@ -157,9 +161,14 @@ export const AddStudent = () => {
               existingStudent: getExistingStudent(error),
             });
             formik.setFieldTouched("admissionNumber", true, false);
+            setStep(3);
+            scrollToFirstError();
             return;
           }
-          applyConflictFieldError(error, formik.setFieldError);
+          if (applyConflictFieldError(error, formik.setFieldError)) {
+            formik.setFieldTouched("phoneNumber", true, false);
+            scrollToFirstError();
+          }
           toast({
             title: "Could not add student",
             // An exact copy can't be overridden: if it really is a different child, one detail must differ.
@@ -173,11 +182,22 @@ export const AddStudent = () => {
     );
   };
 
+  // Marks every missing field at once. On a phone the form is split in steps, so go back to the step with the first problem.
+  const handleSubmit = async () => {
+    if (isPending) return;
+    const invalid = await validateAndFocus(formik);
+    if (invalid.length > 0) {
+      setStep(invalid.some(field => PERSONAL_FIELDS.includes(field)) ? 1 : invalid.includes("address") ? 2 : 3);
+      return;
+    }
+    sendRequest(formik.values);
+  };
+
   const handleSteps = () => {
     if (step < 3) {
       setStep(prev => prev + 1);
     } else {
-      sendRequest(formik.values);
+      handleSubmit();
     }
   };
 
@@ -220,7 +240,7 @@ export const AddStudent = () => {
         noValidate
         onSubmit={e => {
           e.preventDefault();
-          sendRequest(formik.values);
+          handleSubmit();
         }}
         className="text-text-default flex-1 px-4 pt-4 md:px-30 md:pt-8 xl:px-70"
       >
@@ -235,7 +255,12 @@ export const AddStudent = () => {
           {step === 2 && <ContactInformation formik={formik} />}
 
           {step === 3 && (
-            <AcademicInformation formik={formik} onAdmissionNumberGenerated={setGeneratedAdmissionNumber} admissionClash={admissionClash} />
+            <AcademicInformation
+              formik={formik}
+              onAdmissionNumberGenerated={setGeneratedAdmissionNumber}
+              admissionClash={admissionClash}
+              admissionFormatWarning={admissionFormatWarning}
+            />
           )}
 
           {/* Tags */}
@@ -249,14 +274,23 @@ export const AddStudent = () => {
           <ProfilePicture setAvatar={setAvatar} />
           <PersonalInformation date={date} setDate={setDate} formik={formik} />
           <ContactInformation formik={formik} />
-          <AcademicInformation formik={formik} onAdmissionNumberGenerated={setGeneratedAdmissionNumber} admissionClash={admissionClash} />
+          <AcademicInformation
+            formik={formik}
+            onAdmissionNumberGenerated={setGeneratedAdmissionNumber}
+            admissionClash={admissionClash}
+            admissionFormatWarning={admissionFormatWarning}
+          />
           <Tags tags={tags} setTags={setTags} />
           <LinkedParents setOpen={setOpen} setSelectedParents={setSelectedParents} selectedParents={selectedParents} />
         </div>
 
         <div className="border-border-default bg-bg-default bottom-0 w-full border-t py-3">
           <div className="flex items-center justify-between gap-2">
-            <Button onClick={() => handleBack()} className="bg-bg-state-soft text-text-subtle hover:bg-bg-state-soft-hover! h-7! text-sm">
+            <Button
+              type="button"
+              onClick={() => handleBack()}
+              className="bg-bg-state-soft text-text-subtle hover:bg-bg-state-soft-hover! h-7! text-sm"
+            >
               {step > 1 ? "Back" : "Cancel"}
             </Button>
 
@@ -272,6 +306,7 @@ export const AddStudent = () => {
 
             {/* Mobile Next/Submit button */}
             <Button
+              type="button"
               onClick={() => handleSteps()}
               disabled={isPending}
               className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default flex h-7! md:hidden"

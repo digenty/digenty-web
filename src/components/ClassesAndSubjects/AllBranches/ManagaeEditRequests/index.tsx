@@ -254,7 +254,7 @@ export const ManageEditRequest = () => {
         {isPending && <Skeleton className="bg-bg-input-soft h-100 w-full" />}
         {isError && (
           <div className="flex h-80 items-center justify-center">
-            <ErrorComponent title="Could not get Requests" {...getErrorStateProps(error)} />
+            <ErrorComponent title="Couldn't load requests" {...getErrorStateProps(error)} />
           </div>
         )}
         {!isPending && !isError && filteredData.length === 0 && (

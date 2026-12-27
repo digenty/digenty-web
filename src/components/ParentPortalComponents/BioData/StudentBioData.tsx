@@ -161,7 +161,7 @@ export const StudentBioData = ({ selectedStudentId }: StudentBioDataProps) => {
 
       {!isLoading && isError && (
         <div className="flex h-screen items-center justify-center">
-          <ErrorComponent title="Could not get Student's details" description={errorMessage} />
+          <ErrorComponent title="Couldn't load student's details" description={errorMessage} />
         </div>
       )}
 

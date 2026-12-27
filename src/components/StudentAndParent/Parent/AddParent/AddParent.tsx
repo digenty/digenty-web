@@ -4,7 +4,7 @@ import { toast } from "@/components/Toast";
 import { Spinner } from "@/components/ui/spinner";
 import { useAddParent } from "@/hooks/queryHooks/useParent";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
-import { applyConflictFieldError } from "@/lib/formErrors";
+import { applyConflictFieldError, scrollToFirstError, validateAndFocus } from "@/lib/formErrors";
 import { parentSchema } from "@/schema/parent";
 import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
@@ -20,6 +20,8 @@ import { ProfilePicture } from "../../ProfilePicture";
 import { SendLoginDetailsModal } from "../SendLoginDetailsModal";
 import { Gender, Relationship } from "@/types";
 import { getApiErrorReason } from "@/lib/apiError";
+
+const CONTACT_FIELDS = ["email", "phoneNumber", "secondaryPhoneNumber", "address"];
 
 export const AddParent = () => {
   const router = useRouter();
@@ -47,20 +49,20 @@ export const AddParent = () => {
       lastName: "",
       middleName: "",
       email: "",
-      gender: Gender.Female,
+      // No default choice: an untouched select must be reported as missing, not saved as a guess.
+      gender: "" as Gender,
       address: "",
       phoneNumber: "",
       secondaryPhoneNumber: "",
       nationality: "",
       stateOfOrigin: "",
-      relationship: Relationship.Father,
+      relationship: "" as Relationship,
       branchId: null,
     },
     validationSchema: parentSchema,
-    onSubmit: values => sendRequest(values),
+    onSubmit: () => handleSubmit(),
   });
 
-  // Sent without client-side validation gating, so the API decides what is missing and its message is toasted.
   const sendRequest = (values: ParentInputValues) => {
     mutate(
       {
@@ -86,7 +88,10 @@ export const AddParent = () => {
           });
         },
         onError: error => {
-          applyConflictFieldError(error, formik.setFieldError);
+          if (applyConflictFieldError(error, formik.setFieldError)) {
+            formik.setFieldTouched("phoneNumber", true, false);
+            scrollToFirstError();
+          }
           toast({
             title: "Could not add parent",
             description: getApiErrorReason(error),
@@ -97,11 +102,22 @@ export const AddParent = () => {
     );
   };
 
+  // Marks every missing field at once. On a phone the form is split in steps, so go back to the step with the first problem.
+  const handleSubmit = async () => {
+    if (isPending) return;
+    const invalid = await validateAndFocus(formik);
+    if (invalid.length > 0) {
+      setStep(invalid.every(field => CONTACT_FIELDS.includes(field)) ? 2 : 1);
+      return;
+    }
+    sendRequest(formik.values);
+  };
+
   const handleSteps = () => {
     if (step < 3) {
       setStep(prev => prev + 1);
     } else {
-      sendRequest(formik.values);
+      handleSubmit();
     }
   };
 
@@ -152,7 +168,7 @@ export const AddParent = () => {
         noValidate
         onSubmit={e => {
           e.preventDefault();
-          sendRequest(formik.values);
+          handleSubmit();
         }}
         className="text-text-default flex-1 px-4 pt-4 md:px-30 md:pt-8 xl:px-70"
       >
@@ -187,7 +203,7 @@ export const AddParent = () => {
             {step > 1 ? "Back" : "Cancel"}
           </Button>
           <Button
-            onClick={() => sendRequest(formik.values)}
+            onClick={() => handleSubmit()}
             disabled={isPending}
             className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default hidden h-7! md:flex"
           >

@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 import { useBreadcrumbStore } from "@/store/breadcrumb";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AdmissionCyclesManagement } from "./SetupConfiguration/AdmissionCyclesManagement";
 import { AdmissionDashboard } from "./Dashboard";
 import { ProcessApplicants } from "./ProcessApplicants";
@@ -29,24 +29,33 @@ export const AdmissionManagement = () => {
     setBreadcrumbs([{ label: "Admission Management", url: "/staff/admission-management" }, { label: activeTabLabel }]);
   }, [activeTab, activeTabLabel, setBreadcrumbs]);
 
+  // On phones the tabs scroll sideways; keep the open one in view.
+  const activeTabRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    activeTabRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [activeTab]);
+
   return (
     <div>
       <div className="border-border-default flex min-h-14 items-center border-b px-4 py-2 sm:px-8">
-        {activeTab !== "dashboard" && (
-          <Button
-            onClick={() => router.back()}
-            className="border-border-darker text-text-default bg-bg-state-secondary hover:bg-bg-state-secondary-hover! mr-2 flex shrink-0 items-center gap-1.5 border text-sm font-medium transition-colors"
-          >
-            <span className="text-base leading-none">←</span>
-            Back
-          </Button>
-        )}
+        {/* Always takes up its space, so the tabs don't move when it hides on the dashboard. */}
+        <Button
+          onClick={() => router.back()}
+          className={cn(
+            "border-border-darker text-text-default bg-bg-state-secondary hover:bg-bg-state-secondary-hover! mr-2 flex shrink-0 items-center gap-1.5 border text-sm font-medium transition-colors",
+            activeTab === "dashboard" && "invisible",
+          )}
+        >
+          <span className="text-base leading-none">←</span>
+          Back
+        </Button>
 
-        <div className="w-0 flex-1 overflow-x-auto md:overflow-x-hidden">
+        <div className="w-0 flex-1 overflow-x-auto">
           <div className="flex items-center">
             {tabs.map(tab => (
               <button
                 key={tab.value}
+                ref={activeTab === tab.value ? activeTabRef : undefined}
                 onClick={() => router.push(`?tab=${tab.value}`)}
                 className={cn(
                   "relative h-8 shrink-0 cursor-pointer px-3 text-sm font-medium whitespace-nowrap transition-all duration-150 sm:px-4",

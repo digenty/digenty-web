@@ -1,3 +1,4 @@
+import { keepPreviousPage } from "@/lib/keepPreviousPage";
 import {
   addPayment,
   AddPaymentPayload,
@@ -29,7 +30,7 @@ import {
   updatePayment,
 } from "@/api/invoice";
 import { invoiceKeys } from "@/queries/invoice";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useGetInvoices = ({
   branchId,
@@ -56,7 +57,7 @@ export const useGetInvoices = ({
     queryKey: invoiceKeys.byBranch(branchId, page, size, classId, termId, search, status, startDate, endDate),
     queryFn: () => getInvoicesByBranch({ branchId: branchId as number, page, size, classId, termId, search, status, startDate, endDate }),
     enabled: !!branchId,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousPage(invoiceKeys.byBranch(branchId, page, size, classId, termId, search, status, startDate, endDate), [2, 3, 6]),
   });
 };
 
@@ -155,7 +156,7 @@ export const useGetPaymentHistory = (invoiceId?: string, page = 0, size = 10) =>
     queryKey: [...invoiceKeys.paymentHistory(invoiceId), page, size],
     queryFn: () => getPaymentHistory(invoiceId!, page, size),
     enabled: !!invoiceId,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousPage([...invoiceKeys.paymentHistory(invoiceId), page, size], [3, 4]),
   });
 
 export const useSendInvoiceReminder = () => {
@@ -189,7 +190,7 @@ export const useGetInvoicesByStudent = (studentId?: number, page = 0, size = 50)
     queryKey: invoiceKeys.byStudent(studentId, page, size),
     queryFn: () => getInvoicesByStudent(studentId!, page, size),
     enabled: !!studentId,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousPage(invoiceKeys.byStudent(studentId, page, size), [3, 4]),
   });
 
 export const useGetPaymentById = (invoiceId?: string, paymentId?: string) =>
@@ -232,7 +233,7 @@ export const useGetPendingPayments = (params: PendingPaymentsParams) => {
   return useQuery({
     queryKey: invoiceKeys.pendingPayments(branchId, termId, search, page, size),
     queryFn: () => getPendingPayments({ branchId, termId, search, page, size }),
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousPage(invoiceKeys.pendingPayments(branchId, termId, search, page, size), [5, 6, 7]),
     retry: false,
   });
 };

@@ -1,4 +1,5 @@
 "use client";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { Branch, Term } from "@/api/types";
 import { CircleAlert, Users, Wallet } from "lucide-react";
 import { useGetDashboard } from "@/hooks/queryHooks/useDashboard";
@@ -9,7 +10,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Alerts } from "../Alert";
 
-import { Skeleton } from "../ui/skeleton";
 import { Chart } from "./Chart";
 import { PastelCard } from "../PastelCard";
 import { FeesBreakdown } from "./FeesBreakdown";
@@ -33,11 +33,11 @@ export default function Dashboard() {
   const [branchSelected, setBranchSelected] = useState<Branch | null>(null);
   const [termSelected, setTermSelected] = useState<Term | null>(null);
 
-  const { data, isLoading } = useGetDashboard(termSelected?.termId ?? null, branchSelected?.id ?? null);
+  const { data, isLoading, isError } = useGetDashboard(termSelected?.termId ?? null, branchSelected?.id ?? null);
   const dashboardInfo = data?.data;
 
   if (isUserLoading || !user.permissions || !hasAccess) {
-    return <Skeleton className="bg-bg-basic-gray-subtle2 h-200 w-full rounded-none" />;
+    return <PageSkeleton />;
   }
 
   const money = (v?: number) => `₦${v?.toLocaleString() || 0}`;
@@ -61,6 +61,7 @@ export default function Dashboard() {
               value={money(dashboardInfo?.totalFeesCollected)}
               footer="This term"
               loading={isLoading}
+              error={isError}
               tone="pink"
             />
             <PastelCard
@@ -69,6 +70,7 @@ export default function Dashboard() {
               value={money(dashboardInfo?.outstandingFees)}
               footer="This term"
               loading={isLoading}
+              error={isError}
               tone="yellow"
             />
             <PastelCard
@@ -77,12 +79,13 @@ export default function Dashboard() {
               value={dashboardInfo?.totalStudents?.toLocaleString() || 0}
               footer="Enrolled"
               loading={isLoading}
+              error={isError}
               tone="blue"
             />
           </div>
 
           <div className="border-border-default bg-bg-default shadow-light order-3 min-w-0 rounded-2xl border text-sm lg:order-none">
-            <Chart branchSelected={branchSelected} />
+            <Chart branchSelected={branchSelected} mainTerm={termSelected} />
           </div>
 
           <div className="order-4 hidden md:block lg:order-none">
@@ -95,13 +98,14 @@ export default function Dashboard() {
             <QuickActions />
           </div>
 
-          <div className="border-border-default bg-bg-default shadow-light order-5 max-h-120 min-w-0 overflow-hidden rounded-2xl border text-sm lg:order-none">
+          <div className="border-border-default bg-bg-default shadow-light order-5 flex max-h-120 min-w-0 flex-col overflow-hidden rounded-2xl border text-sm lg:order-none">
             <Alerts termId={termSelected?.termId ?? null} branchId={branchSelected?.id ?? null} />
           </div>
 
           <div className="order-6 lg:order-none">
             <FeesBreakdown
               loading={isLoading}
+              error={isError}
               collected={dashboardInfo?.totalFeesCollected ?? 0}
               outstanding={dashboardInfo?.outstandingFees ?? 0}
               expenses={dashboardInfo?.totalExpenses ?? 0}

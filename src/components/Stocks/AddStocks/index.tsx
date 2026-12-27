@@ -5,9 +5,9 @@ import { useFormik } from "formik";
 import { Minus } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChangeEvent, useMemo, useRef, useState } from "react";
+import { ChangeEvent, useRef, useState } from "react";
 
-import { CreateStockDto, EditStockDto } from "@/api/stock";
+import { CreateStockDto, EditStockDto, getStockById } from "@/api/stock";
 import { BranchWithClassLevels } from "@/api/types";
 import { uploadImage } from "@/app/actions/upload-image";
 import { BackButton } from "@/components/BackButton";
@@ -18,7 +18,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { useGetBranches } from "@/hooks/queryHooks/useBranch";
-import { useCreateStock, useEditStock, useGetStockById, useGetStockCategories, useGetStockUnits } from "@/hooks/queryHooks/useStock";
+import { useAdjustStockQuantity, useCreateStock, useEditStock, useGetStockCategories, useGetStockUnits } from "@/hooks/queryHooks/useStock";
+import { validateAndFocus } from "@/lib/formErrors";
+import { extractStock, getStockBranchIds, getStockCostPrice, getStockPrice, getStockQuantity } from "../stockView";
+import { useStockItem } from "../useStockItem";
 import { AddNewUnitModal } from "@/components/Stocks/StockUnits/StockUnitModals";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
 import { cn } from "@/lib/utils";
@@ -38,12 +41,11 @@ export const AddStock = () => {
 
   const user = useLoggedInUser();
 
-  const { data: existingRaw, isLoading: loadingExisting } = useGetStockById(stockId);
-  const existing = useMemo(() => {
-    if (!existingRaw || typeof existingRaw !== "object") return null;
-    const r = existingRaw as { data?: object } & object;
-    return ("data" in r && r.data && typeof r.data === "object" && "id" in r.data ? r.data : r) as Record<string, unknown>;
-  }, [existingRaw]);
+  const { stock: existing, isLoading: loadingExisting } = useStockItem(stockId);
+  const existingQuantity = getStockQuantity(existing);
+  const existingBranchIds = getStockBranchIds(existing);
+  // The total of several branches can't be typed over: each branch has its own quantity.
+  const quantityLocked = isEdit && existingBranchIds.length > 1;
 
   const { data: branchesResp } = useGetBranches();
   const branches = ((branchesResp?.data ?? []) as BranchWithClassLevels[]).map(b => b.branch);
@@ -58,7 +60,8 @@ export const AddStock = () => {
 
   const { mutateAsync: createStock, isPending: creating } = useCreateStock();
   const { mutateAsync: editStock, isPending: editing } = useEditStock();
-  const isPending = creating || editing;
+  const { mutateAsync: adjustQuantityOnServer, isPending: adjusting } = useAdjustStockQuantity();
+  const isPending = creating || editing || adjusting;
 
   const [uploading, setUploading] = useState(false);
 
@@ -66,19 +69,35 @@ export const AddStock = () => {
   // create/edit request when the two clicks race (e.g. fast double click).
   const submittingRef = useRef(false);
 
+  // Saving the item can leave its quantity untouched. Read the item back and, when it did, correct the difference through
+  // the quantity adjustment, which also records it in the history. Returns what went wrong, if anything.
+  const saveQuantity = async (target: number): Promise<string | undefined> => {
+    if (!stockId || quantityLocked || target === existingQuantity) return undefined;
+    try {
+      const saved = getStockQuantity(extractStock(await getStockById(stockId)));
+      if (saved === target) return undefined;
+      const branchId = existingBranchIds[0] ?? user.branchIds?.[0] ?? (branches.length === 1 ? branches[0].id : undefined);
+      if (!branchId) return "Use Adjust Quantity on the item's page to choose the branch.";
+      await adjustQuantityOnServer({ stockId, branchId, quantityAdjustment: target - saved, reason: "CORRECTION_OF_PREVIOUS_ERROR" });
+      return undefined;
+    } catch (error) {
+      return getApiErrorReason(error) ?? "Try Adjust Quantity on the item's page.";
+    }
+  };
+
   const formik = useFormik<FormValues>({
     enableReinitialize: true,
     initialValues: {
       stockId: isEdit ? stockId : undefined,
-      name: (existing?.name ?? existing?.itemName ?? "") as string,
-      description: (existing?.description ?? "") as string,
-      categoryId: (existing?.categoryId ?? (existing?.category as { id?: number } | null)?.id ?? 0) as number,
-      imagePath: (existing?.imagePath ?? existing?.image ?? "") as string,
-      stockUnitId: (existing?.stockUnitId ?? (existing?.unit as { id?: number } | null)?.id ?? 0) as number,
-      quantity: (existing?.quantity ?? (isEdit ? 0 : 1)) as number,
-      price: (existing?.price ?? 0) as number,
-      costPrice: (existing?.costPrice ?? 0) as number,
-      branchId: (existing?.branchId ?? user.branchIds?.[0] ?? 0) as number,
+      name: existing?.name ?? existing?.itemName ?? "",
+      description: existing?.description ?? "",
+      categoryId: existing?.categoryId ?? existing?.category?.id ?? categories.find(c => c.name === existing?.categoryName)?.id ?? 0,
+      imagePath: existing?.imagePath || existing?.image || "",
+      stockUnitId: existing?.stockUnitId ?? existing?.unit?.id ?? units.find(u => u.name === existing?.unitName)?.id ?? 0,
+      quantity: isEdit ? existingQuantity : 1,
+      price: getStockPrice(existing),
+      costPrice: getStockCostPrice(existing),
+      branchId: existing?.branchId ?? user.branchIds?.[0] ?? 0,
     },
     validationSchema: isEdit ? editStockSchema : stockSchema,
     onSubmit: async values => {
@@ -86,9 +105,19 @@ export const AddStock = () => {
       submittingRef.current = true;
       try {
         if (isEdit) {
-          const { branchId: _b, ...rest } = values;
+          const { branchId: _b, price, costPrice, ...rest } = values;
           void _b;
-          await editStock(rest as EditStockDto);
+          await editStock({
+            ...rest,
+            // The item can load without its prices. Sending an untouched 0 would wipe the real price, so leave it out.
+            ...(price || getStockPrice(existing) ? { price } : {}),
+            ...(costPrice || getStockCostPrice(existing) ? { costPrice } : {}),
+          } as EditStockDto);
+          const quantityProblem = await saveQuantity(Number(values.quantity));
+          if (quantityProblem) {
+            toast({ title: "Details saved, but the quantity was not changed", description: quantityProblem, type: "error" });
+            return;
+          }
           toast({ title: "Stock updated successfully", type: "success" });
           router.push(`/staff/stock/${stockId}`);
         } else {
@@ -108,11 +137,7 @@ export const AddStock = () => {
 
   const handleSaveAndAddAnother = async () => {
     if (isEdit || submittingRef.current) return;
-    const errors = await formik.validateForm();
-    if (Object.keys(errors).length > 0) {
-      formik.setTouched(Object.keys(formik.values).reduce<Record<string, boolean>>((acc, key) => ({ ...acc, [key]: true }), {}));
-      return;
-    }
+    if ((await validateAndFocus(formik)).length > 0) return;
     if (submittingRef.current) return;
     submittingRef.current = true;
     try {
@@ -149,6 +174,7 @@ export const AddStock = () => {
 
   const adjustQuantity = (delta: number) => {
     formik.setFieldValue("quantity", Math.max(0, Number(formik.values.quantity || 0) + delta));
+    formik.setFieldTouched("quantity", true, false);
   };
 
   const selectedCategory = categories.find(c => c.id === formik.values.categoryId);
@@ -156,7 +182,11 @@ export const AddStock = () => {
   const selectedUnit = units.find(u => u.id === formik.values.stockUnitId);
 
   const fieldError = (field: keyof FormValues) =>
-    formik.touched[field] && formik.errors[field] ? <p className="text-text-destructive text-xs font-light">{String(formik.errors[field])}</p> : null;
+    formik.touched[field] && formik.errors[field] ? (
+      <p data-field-error className="text-text-destructive text-xs font-light">
+        {String(formik.errors[field])}
+      </p>
+    ) : null;
 
   const inputCls = (field: keyof FormValues) =>
     cn(
@@ -178,7 +208,13 @@ export const AddStock = () => {
   }
 
   return (
-    <form onSubmit={formik.handleSubmit}>
+    <form
+      noValidate
+      onSubmit={async e => {
+        e.preventDefault();
+        if ((await validateAndFocus(formik)).length === 0) formik.submitForm();
+      }}
+    >
       <div className="px-4 pt-3 md:hidden">
         <BackButton />
       </div>
@@ -370,6 +406,7 @@ export const AddStock = () => {
                 <button
                   type="button"
                   aria-label="Decrease quantity"
+                  disabled={quantityLocked}
                   onClick={() => adjustQuantity(-1)}
                   className="border-border-default bg-bg-default text-text-default hover:bg-bg-state-secondary-hover flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border"
                 >
@@ -381,19 +418,28 @@ export const AddStock = () => {
                   type="number"
                   min={0}
                   value={formik.values.quantity}
-                  onChange={e => formik.setFieldValue("quantity", e.target.value === "" ? 0 : Math.max(0, Number(e.target.value)))}
+                  disabled={quantityLocked}
+                  onChange={e => {
+                    // Keep what was typed: a negative or empty quantity is refused with a message, not turned into 0.
+                    formik.setFieldTouched("quantity", true, false);
+                    formik.setFieldValue("quantity", e.target.value === "" ? "" : Number(e.target.value));
+                  }}
                   onBlur={formik.handleBlur}
                   className="text-text-default w-full [appearance:textfield] bg-transparent text-center text-base font-semibold outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />
                 <button
                   type="button"
                   aria-label="Increase quantity"
+                  disabled={quantityLocked}
                   onClick={() => adjustQuantity(1)}
                   className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#FFB8E8] hover:bg-[#ffa6e2]"
                 >
                   <AddFill fill="#1c1b29" className="size-4" />
                 </button>
               </div>
+              {quantityLocked && (
+                <p className="text-text-muted text-xs">This item is in several branches. Use Adjust Quantity on its page instead.</p>
+              )}
               {fieldError("quantity")}
             </div>
           </div>
@@ -414,7 +460,6 @@ export const AddStock = () => {
                 className={inputCls("price")}
                 type="number"
                 placeholder="₦0.00"
-                defaultValue={1}
               />
               {fieldError("price")}
             </div>
@@ -431,7 +476,6 @@ export const AddStock = () => {
                 className={inputCls("costPrice")}
                 type="number"
                 placeholder="₦0.00"
-                defaultValue={1}
               />
               {fieldError("costPrice")}
             </div>

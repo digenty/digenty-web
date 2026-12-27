@@ -123,12 +123,12 @@ export const AcademicRecord = () => {
 
       {view === "term" && selectedStudentId && isErrorStudentReport && (
         <div className="flex h-screen items-center justify-center">
-          <ErrorComponent title="Could not get Student's report" description={studentReportErrorMessage} />
+          <ErrorComponent title="Couldn't load student's report" description={studentReportErrorMessage} />
         </div>
       )}
 
       {view === "term" && selectedStudentId && !loadingStudentReport && !isErrorStudentReport && !studentReportData && (
-        <PageEmptyState title="Could not get Student's report" description="No report available for student" />
+        <PageEmptyState title="Couldn't load student's report" description="No report available for student" />
       )}
 
       {view === "term" && selectedStudentId && !loadingStudentReport && !isErrorStudentReport && studentReportData && (

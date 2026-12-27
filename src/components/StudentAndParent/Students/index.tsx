@@ -1,5 +1,6 @@
 "use client";
-import { Import, ShareBox, WarningIcon } from "@digenty/icons";
+import { PageSkeleton } from "@/components/PageSkeleton";
+import { FileCopy, Import, ShareBox, WarningIcon } from "@digenty/icons";
 import { Arm, Branch, BranchWithClassLevels, ClassType, Student } from "@/api/types";
 import { DataTable } from "@/components/DataTable";
 import { useHasActiveSubscription } from "@/hooks/queryHooks/useSubscription";
@@ -38,14 +39,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { RECORD_FILTERS_SLOT_ID, studentsStatus } from "../constants";
 import { createPortal } from "react-dom";
+import { describePeople } from "../deleteCopy";
 import { RecordFilters, RecordHeader } from "../RecordHeader";
+import { ActiveSearch } from "../ActiveSearch";
 import { RecordPagination } from "../RecordPagination";
 import { TableExportFilter } from "../TableExportFilter";
 import { columns } from "./Columns";
 import { MobileCard } from "./MobileCard";
 
 const ALL_STATUSES = "ALL";
-const outlineButton = "bg-bg-state-secondary border-border-darker text-text-default h-10 gap-2 rounded-xl border px-3.5! text-sm font-medium";
+const outlineButton =
+  "bg-bg-state-secondary border-border-darker text-text-default h-10 gap-2 rounded-xl border px-3.5! text-sm font-medium max-lg:px-2.5!";
 
 type SavedView<F> = { page: number; searchQuery: string; filter: F };
 
@@ -64,7 +68,7 @@ export const StudentsTable = () => {
   // Arriving from a "View students" link pre-selects its own filters, so a remembered view must not fight them.
   const searchParams = useSearchParams();
   const fromLink = Boolean(searchParams.get("branchId") || searchParams.get("classId") || searchParams.get("armId"));
-  if (!loaded) return <Skeleton className="bg-bg-input-soft! h-screen w-full" />;
+  if (!loaded) return <PageSkeleton embedded />;
   return <StudentsView saved={fromLink ? undefined : value} />;
 };
 
@@ -116,6 +120,12 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
   const [filter, setFilter] = useState<ViewFilter>(saved?.filter ?? {});
 
+  const handleSearch = (value: string) => {
+    setSearchQuery(value);
+    // Page numbers belong to the previous result set.
+    setPage(1);
+  };
+
   const view = useMemo(() => ({ page, searchQuery, filter }), [page, searchQuery, filter]);
   usePersistValue(STORAGE_KEY, view);
 
@@ -137,9 +147,9 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
     status: filter?.statusSelected?.value,
     search: debouncedSearchQuery,
   });
-  const students = (data?.pages.flatMap(page => page.content) ?? []).filter(Boolean);
+  const students: Student[] = (data?.pages.flatMap(page => page.content) ?? []).filter(Boolean);
 
-  const { data: distribution } = useGetStudentsDistribution(effectiveBranchId);
+  const { data: distribution, isError: distributionFailed } = useGetStudentsDistribution(effectiveBranchId);
   const { data: branches, isPending: loadingBranches } = useGetBranches();
   const { data: classes, isPending: loadingClasses } = useGetClasses();
   const { data: arms, isPending: loadingArms } = useGetArmsByClass(filter?.classSelected?.id || null);
@@ -173,6 +183,13 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
       },
     });
   };
+
+  const toggleDelete = (isOpen: boolean) => {
+    setOpenDelete(isOpen);
+    if (!isOpen) setIsChecked(false);
+  };
+  const studentsToDelete = students.filter(student => studentIdsToDelete.includes(student.id));
+  const studentsToWithdraw = students.filter(student => studentIdsToWithdraw.includes(student.id));
 
   const handleWithdrawal = () => {
     withdrawStudents(undefined, {
@@ -208,7 +225,7 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
           description: [result?.message, ...failed.map(f => `Student ${f.studentId}: ${f.reason}`)].filter(Boolean).join(" "),
           type: failed.length ? "warning" : "success",
         });
-        setOpenDelete(false);
+        toggleDelete(false);
         setStudentIdsToDelete([]);
       },
       onError: error => {
@@ -217,7 +234,7 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
           description: getApiErrorReason(error),
           type: "error",
         });
-        setOpenDelete(false);
+        toggleDelete(false);
         setStudentIdsToDelete([]);
       },
     });
@@ -384,8 +401,8 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
       >
         <div className="space-y-5 px-6 py-5">
           <DialogDescription className="text-text-subtle text-sm font-normal">
-            {/* Are you sure you want to withdraw <span className="font-normal">Damilare John?</span>{" "} */}
-            Are you sure you want to withdraw <span className="font-normal">this student</span>{" "}
+            Are you sure you want to withdraw{" "}
+            <span className="text-text-default font-medium">{describePeople(studentsToWithdraw, studentIdsToWithdraw.length, "student")}</span>?
           </DialogDescription>
           <div className="bg-bg-basic-orange-subtle shadow-light border-border-default text-text-subtle rounded-sm border px-2.5 py-2.5 text-sm font-normal">
             <p>
@@ -399,12 +416,12 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
       {/* Delete open modal */}
       <Modal
         open={openDelete}
-        setOpen={setOpenDelete}
-        title="Delete Student?"
+        setOpen={toggleDelete}
+        title={studentIdsToDelete.length > 1 ? "Delete Students?" : "Delete Student?"}
         className="block"
         ActionButton={
           <Button
-            disabled={!isChecked}
+            disabled={!isChecked || deleting}
             onClick={() => handleDeletion()}
             className={`h-7 rounded-md text-sm font-medium ${
               isChecked ? "bg-bg-state-destructive text-text-white-default hover:bg-bg-state-destructive-hover!" : "bg-bg-state-soft text-text-subtle"
@@ -417,7 +434,9 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
       >
         <div className="space-y-5 px-6 py-5">
           <DialogDescription className="text-text-subtle text-sm font-normal">
-            Are you sure you want to permanently delete this student’s profile? This action cannot be undone.
+            Are you sure you want to permanently delete{" "}
+            <span className="text-text-default font-medium">{describePeople(studentsToDelete, studentIdsToDelete.length, "student")}</span>? This
+            action cannot be undone.
           </DialogDescription>
 
           <div className="bg-bg-basic-orange-subtle border-border-default text-text-subtle shadow-light flex items-center gap-3 rounded-sm border px-2.5 py-2.5 text-sm font-normal">
@@ -433,7 +452,7 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
           <div className="flex items-center gap-3">
             <Checkbox id="terms" checked={isChecked} onCheckedChange={(checked: boolean) => setIsChecked(checked)} />
             <label htmlFor="terms" className="text-text-subtle text-sm font-normal">
-              I understand that deleting this student is permanent and cannot be undone.
+              I understand that this is permanent and cannot be undone.
             </label>
           </div>
         </div>
@@ -509,7 +528,8 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             title="Total Students"
             icon={<Users />}
             value={studentDistribution.total.toLocaleString()}
-            loading={!distribution}
+            loading={!distribution && !distributionFailed}
+            error={distributionFailed && !distribution}
             footer="All records"
           />
           <PastelCard
@@ -517,7 +537,8 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             title="Active"
             icon={<UserCheck />}
             value={studentDistribution.active.toLocaleString()}
-            loading={!distribution}
+            loading={!distribution && !distributionFailed}
+            error={distributionFailed && !distribution}
             footer="Enrolled now"
             badge={share(studentDistribution.active)}
           />
@@ -526,7 +547,8 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             title="Graduated"
             icon={<GraduationCap />}
             value={studentDistribution.graduated.toLocaleString()}
-            loading={!distribution}
+            loading={!distribution && !distributionFailed}
+            error={distributionFailed && !distribution}
             footer="Of all students"
             badge={share(studentDistribution.graduated)}
           />
@@ -535,7 +557,8 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             title="Withdrawn"
             icon={<UserMinus />}
             value={studentDistribution.withdrawn.toLocaleString()}
-            loading={!distribution}
+            loading={!distribution && !distributionFailed}
+            error={distributionFailed && !distribution}
             footer="Of all students"
             badge={share(studentDistribution.withdrawn)}
           />
@@ -544,8 +567,9 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
 
       <div className="border-border-default bg-bg-default shadow-light space-y-4 rounded-2xl border p-3 md:p-5">
         {/* Status tabs and actions */}
-        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-          <div className="hidden max-w-full overflow-x-auto md:block">
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:flex-wrap md:items-center">
+          {/* Never squeezed: when the buttons don't fit beside the tabs they move to the next row. */}
+          <div className="hidden max-w-full shrink-0 overflow-x-auto md:block">
             <PillTabs
               tabs={statusTabs}
               activeId={filter.statusSelected?.value ?? ALL_STATUSES}
@@ -556,7 +580,7 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
                 )
               }
               className="w-max max-w-none gap-1.5 rounded-full p-1.5"
-              tabClassName="rounded-full px-4 whitespace-nowrap"
+              tabClassName="rounded-full px-4 whitespace-nowrap max-lg:px-2.5"
             />
           </div>
 
@@ -564,6 +588,7 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             {/* Cleanup, not creation: available on every screen size and without an active subscription. */}
             <PermissionCheck permissionUtility={canManageStudentParentRecords}>
               <Button onClick={() => router.push(POSSIBLE_DUPLICATES_PATH)} className={cn(outlineButton, "hidden md:flex")}>
+                <FileCopy fill="var(--color-icon-default-muted)" className="size-4" />
                 Duplicate students
               </Button>
             </PermissionCheck>
@@ -603,7 +628,7 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             placeholder="Search by name, admission no. or parent"
             value={searchQuery}
             onChange={evt => {
-              setSearchQuery(evt.target.value);
+              handleSearch(evt.target.value);
             }}
           />
         </div>
@@ -616,6 +641,7 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
                   onClick={() => router.push(POSSIBLE_DUPLICATES_PATH)}
                   className="bg-bg-state-secondary border-border-darker text-text-default h-8 justify-start gap-2 text-sm font-medium"
                 >
+                  <FileCopy fill="var(--color-icon-default-muted)" className="size-4" />
                   <span>Duplicate students</span>
                 </Button>
                 <Button
@@ -640,6 +666,8 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             </div>
           </MobileDrawer>
         )}
+
+        <ActiveSearch search={searchQuery} onClear={() => handleSearch("")} />
 
         {/* Row manipulation */}
         {selectedRows.length > 0 && (
@@ -675,18 +703,29 @@ const StudentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
 
         {isError && (
           <div className="flex h-80 items-center justify-center">
-            <ErrorComponent title="Could not get Students" {...getErrorStateProps(error)} />
+            <ErrorComponent title="Couldn't load students" {...getErrorStateProps(error)} />
           </div>
         )}
         {loadingStudents && <Skeleton className="bg-bg-input-soft h-100 w-full" />}
 
         {!loadingStudents && !isError && students.length === 0 && (
           <div className="flex h-80 items-center justify-center">
-            <ErrorComponent
-              title="No Students"
-              description="No student has been added yet"
-              {...(hasActiveSubscription && { buttonText: "Add a student", url: "/staff/student-and-parent-record/add-student" })}
-            />
+            {debouncedSearchQuery.trim() ? (
+              <ErrorComponent
+                title="No student found"
+                description={`No student matches “${debouncedSearchQuery.trim()}”. Check the spelling or clear the search.`}
+                buttonText="Clear search"
+                onClick={() => handleSearch("")}
+              />
+            ) : Object.values(filter).some(Boolean) ? (
+              <ErrorComponent title="No student found" description="No student matches the filters you picked." />
+            ) : (
+              <ErrorComponent
+                title="No Students"
+                description="No student has been added yet"
+                {...(hasActiveSubscription && { buttonText: "Add a student", url: "/staff/student-and-parent-record/add-student" })}
+              />
+            )}
           </div>
         )}
 

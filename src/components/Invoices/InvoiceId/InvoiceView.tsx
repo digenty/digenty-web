@@ -3,6 +3,11 @@ import { Avatar } from "@/components/Avatar";
 import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InvoiceDetailResponse } from "./invoiceIdTypes";
+import { UNNAMED_STUDENT } from "../types";
+import { Term, Terms } from "@/api/types";
+import { useGetTerms } from "@/hooks/queryHooks/useTerm";
+import { useLoggedInUser } from "@/hooks/useLoggedInUser";
+import { toTitleCase } from "@/lib/utils";
 
 type InvoiceViewProps = {
   invoice?: InvoiceDetailResponse;
@@ -27,6 +32,12 @@ const getInitials = (name?: string) =>
     .join("");
 
 export const InvoiceView = ({ invoice, loading }: InvoiceViewProps) => {
+  // The invoice only carries the term. Its session is known when the term belongs to the active session.
+  const { data: termList } = useGetTerms(useLoggedInUser()?.schoolId);
+  const session = termList?.data as Terms | undefined;
+  const sessionName = session?.terms?.some((t: Term) => t.termId === invoice?.termId) ? session.academicSessionName : "";
+  const termName = invoice?.termName ? `${toTitleCase(invoice.termName)}${/term/i.test(invoice.termName) ? "" : " term"}` : "";
+
   if (loading) {
     return <Skeleton className="bg-bg-input-soft h-52 w-full rounded-2xl" />;
   }
@@ -44,8 +55,8 @@ export const InvoiceView = ({ invoice, loading }: InvoiceViewProps) => {
           </span>
         )}
         <div className="min-w-0">
-          <p className="text-text-muted text-sm">Issued to</p>
-          <p className="truncate text-lg font-semibold text-[#1c1b29]">{invoice?.issueTo?.name ?? "-"}</p>
+          <p className="text-sm text-[#5b5a6b]">Issued to</p>
+          <p className="truncate text-lg font-semibold text-[#1c1b29]">{invoice?.issueTo?.name?.trim() || UNNAMED_STUDENT}</p>
         </div>
       </div>
 
@@ -54,7 +65,7 @@ export const InvoiceView = ({ invoice, loading }: InvoiceViewProps) => {
         <Field label="Due date" className={overdue ? "[&>span:last-child]:text-orange-700" : ""}>
           {formatDate(invoice?.dueDate)}
         </Field>
-        <Field label="Term & session">{invoice?.termName ?? "-"}</Field>
+        <Field label="Term & session">{[sessionName, termName].filter(Boolean).join(" · ") || "-"}</Field>
         <Field label="Branch">{invoice?.branchName ?? "-"}</Field>
         <Field label="Last updated">{formatDate(invoice?.lastUpdated)}</Field>
         <Field label="Updated by">{invoice?.lastUpdatedBy?.name ?? "-"}</Field>

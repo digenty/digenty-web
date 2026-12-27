@@ -21,7 +21,8 @@ import { MobileDrawer } from "../MobileDrawer";
 import { stockStatus } from "../Status";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
-import { buildStocksOverviewTableColumns, STATUS_DISPLAY } from "./Columns";
+import { buildStocksOverviewTableColumns } from "./Columns";
+import { resolveStockStatus } from "./stockView";
 import { StockListItem } from "./types";
 import { Skeleton } from "../ui/skeleton";
 import { PageEmptyState } from "../Error/PageEmptyState";
@@ -49,9 +50,10 @@ export const StockOverviewTable = ({ branchId, search, statusFilter, categoryFil
   const router = useRouter();
   const [page, setPage] = useState(1);
   const [rowSelection, setRowSelection] = useState({});
-  const [, setSelectedRows] = useState<StockListItem[]>([]);
+  const [selectedRows, setSelectedRows] = useState<StockListItem[]>([]);
   const [drawerStock, setDrawerStock] = useState<StockListItem | null>(null);
-  const [stockToDelete, setStockToDelete] = useState<StockListItem | null>(null);
+  const [stocksToDelete, setStocksToDelete] = useState<StockListItem[]>([]);
+  const [deleting, setDeleting] = useState(false);
   const [visibleCount, setVisibleCount] = useState(3);
 
   const useDefault = !statusFilter && !categoryFilter;
@@ -76,26 +78,36 @@ export const StockOverviewTable = ({ branchId, search, statusFilter, categoryFil
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeQuery.isError]);
 
-  const { mutate: deleteStock, isPending: deleting } = useDeleteStock();
+  const { mutateAsync: deleteStock } = useDeleteStock();
 
-  const handleDelete = () => {
-    if (!stockToDelete) return;
-    deleteStock(stockToDelete.id, {
-      onSuccess: () => {
-        toast({ title: "Stock deleted", type: "success" });
-        setStockToDelete(null);
-      },
-      onError: (error: unknown) => {
-        toast({ title: "Could not delete stock", description: getApiErrorReason(error), type: "error" });
-      },
-    });
+  const handleDelete = async () => {
+    if (stocksToDelete.length === 0 || deleting) return;
+    setDeleting(true);
+    const failed: string[] = [];
+    // One at a time: the backend has no bulk delete.
+    for (const stock of stocksToDelete) {
+      try {
+        await deleteStock(stock.id);
+      } catch (error) {
+        failed.push([stock.name, getApiErrorReason(error)].filter(Boolean).join(": "));
+      }
+    }
+    setDeleting(false);
+    const deleted = stocksToDelete.length - failed.length;
+    if (deleted > 0) toast({ title: deleted === 1 ? "Stock deleted" : `${deleted} stock items deleted`, type: "success" });
+    if (failed.length > 0) toast({ title: "Could not delete stock", description: failed.join(". "), type: "error" });
+    setStocksToDelete([]);
+    setRowSelection({});
+    setSelectedRows([]);
+    if (deleted >= items.length && page > 1) setPage(page - 1);
   };
 
   const columns = useMemo(
     () =>
       buildStocksOverviewTableColumns({
         onView: row => router.push(`/staff/stock/${row.original.id}`),
-        onDelete: row => setStockToDelete(row.original),
+        onEdit: row => router.push(`/staff/stock/add-stock?id=${row.original.id}`),
+        onDelete: row => setStocksToDelete([row.original]),
       }),
     [router],
   );
@@ -104,10 +116,10 @@ export const StockOverviewTable = ({ branchId, search, statusFilter, categoryFil
 
   return (
     <div>
-      {stockToDelete && (
+      {stocksToDelete.length > 0 && (
         <Modal
-          open={!!stockToDelete}
-          setOpen={open => !open && setStockToDelete(null)}
+          open
+          setOpen={open => !open && !deleting && setStocksToDelete([])}
           title="Delete Stock?"
           ActionButton={
             <Button
@@ -121,8 +133,11 @@ export const StockOverviewTable = ({ branchId, search, statusFilter, categoryFil
         >
           <div className="px-4 py-4">
             <p className="text-text-subtle text-sm">
-              Are you sure you want to permanently delete <span className="text-text-default font-medium">{stockToDelete.name}</span>? This action
-              cannot be undone.
+              Are you sure you want to permanently delete{" "}
+              <span className="text-text-default font-medium">
+                {stocksToDelete.length === 1 ? stocksToDelete[0].name : `${stocksToDelete.length} items`}
+              </span>
+              ? This action cannot be undone.
             </p>
           </div>
         </Modal>
@@ -149,6 +164,22 @@ export const StockOverviewTable = ({ branchId, search, statusFilter, categoryFil
       {!isLoading && !activeQuery.isError && items.length > 0 && (
         <>
           <div className="hidden md:block">
+            {selectedRows.length > 0 && (
+              <PermissionCheck permissionUtility={canDeleteStock}>
+                <div className="mb-4 flex items-center gap-2">
+                  <span className="bg-bg-state-soft text-text-default flex h-7 items-center rounded-md px-2.5 text-sm font-medium">
+                    {selectedRows.length} selected
+                  </span>
+                  <Button
+                    onClick={() => setStocksToDelete(selectedRows)}
+                    className="bg-bg-state-secondary border-border-darker text-text-default h-7 border px-2.5 text-sm font-medium"
+                  >
+                    <DeleteBin fill="var(--color-icon-destructive)" className="size-4" />
+                    Delete stock
+                  </Button>
+                </div>
+              </PermissionCheck>
+            )}
             <DataTable
               columns={columns}
               data={items}
@@ -185,16 +216,17 @@ export const StockOverviewTable = ({ branchId, search, statusFilter, categoryFil
                         <PermissionCheck permissionUtility={canManageStock}>
                           <div
                             role="button"
+                            onClick={() => router.push(`/staff/stock/add-stock?id=${stock.id}`)}
                             className="text-text-default hover:bg-bg-muted border-border-darker flex h-8 w-full items-center justify-center gap-2 rounded-md border p-2 text-sm"
                           >
                             <Edit fill="var(--color-icon-default-subtle)" className="size-4" /> Edit stock
                           </div>
                         </PermissionCheck>
-                        {/* <PermissionCheck permissionUtility={canDeleteStock}>
+                        <PermissionCheck permissionUtility={canDeleteStock}>
                           <div
                             role="button"
                             onClick={() => {
-                              setStockToDelete(stock);
+                              setStocksToDelete([stock]);
                               setDrawerStock(null);
                             }}
                             className="text-text-destructive hover:bg-bg-muted border-border-darker flex h-8 w-full items-center justify-center gap-2 rounded-md border p-2 text-sm"
@@ -202,7 +234,7 @@ export const StockOverviewTable = ({ branchId, search, statusFilter, categoryFil
                             <DeleteBin fill="var(--color-icon-destructive)" className="size-4" />
                             <span>Delete stock</span>
                           </div>
-                        </PermissionCheck> */}
+                        </PermissionCheck>
                       </div>
                     </div>
                   </MobileDrawer>
@@ -210,7 +242,7 @@ export const StockOverviewTable = ({ branchId, search, statusFilter, categoryFil
                   <div>
                     <div className="border-border-default flex justify-between border-b px-3 py-1 text-sm">
                       <div className="flex items-center gap-2">
-                        <Image src={stock.imagePath || "/staff/images/image.png"} alt={stock.name} width={20} height={20} />
+                        <Image src={stock.imagePath || "/images/noImage.png"} alt={stock.name} width={20} height={20} />
                         <span className="text-text-default text-sm font-medium">{stock.name}</span>
                       </div>
                       <Button onClick={() => setDrawerStock(stock)} className="text-text-muted cursor-pointer p-0! focus-visible:ring-0!">
@@ -235,7 +267,7 @@ export const StockOverviewTable = ({ branchId, search, statusFilter, categoryFil
 
                   <div className="flex justify-between px-3 py-2 text-sm">
                     <span className="text-text-muted font-medium">Status</span>
-                    {stockStatus(STATUS_DISPLAY[stock.status] ?? stock.status)}
+                    {stockStatus(resolveStockStatus(stock.status, stock.quantity))}
                   </div>
                 </div>
               );

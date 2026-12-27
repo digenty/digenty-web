@@ -29,7 +29,7 @@ export const StockDetailHeader = ({ stock }: Props) => {
   const name = stock?.name ?? stock?.itemName ?? "Stock";
   const description = stock?.description ?? "";
   const categoryName = stock?.category?.name ?? stock?.categoryName ?? "";
-  const image = stock?.imagePath ?? stock?.image ?? "/staff/images/image.png";
+  const image = stock?.imagePath || stock?.image || "/images/noImage.png";
 
   const handleDelete = () => {
     if (!stock?.id) return;
@@ -86,14 +86,15 @@ export const StockDetailHeader = ({ stock }: Props) => {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* <PermissionCheck permissionUtility={canDeleteStock}>
+          <PermissionCheck permissionUtility={canDeleteStock}>
             <Button
               onClick={() => setConfirmDelete(true)}
-              className="border-border-darker bg-bg-state-secondary! hover:bg-bg-state-secondary-hover! h-8! rounded-md border"
+              disabled={!stock?.id}
+              className="border-border-default text-text-destructive bg-bg-default! hover:bg-bg-state-secondary-hover! h-10! gap-1.5 rounded-xl border px-4 text-sm font-medium"
             >
-              <DeleteBin fill="var(--color-icon-destructive)" />
+              <DeleteBin fill="var(--color-icon-destructive)" className="size-4" /> Delete
             </Button>
-          </PermissionCheck> */}
+          </PermissionCheck>
           <PermissionCheck permissionUtility={canManageStock}>
             <Button
               onClick={() => stock?.id && router.push(`/staff/stock/add-stock?id=${stock.id}`)}

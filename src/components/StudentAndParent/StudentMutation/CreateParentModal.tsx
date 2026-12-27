@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useAddParent } from "@/hooks/queryHooks/useParent";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import { applyConflictFieldError } from "@/lib/formErrors";
+import { applyConflictFieldError, scrollToFirstError, validateAndFocus } from "@/lib/formErrors";
 import { parentSchema } from "@/schema/parent";
 import { Gender, Relationship } from "@/types";
 import { useFormik } from "formik";
@@ -28,20 +28,20 @@ export const CreateParentModal = ({ open, setOpen }: { open: boolean; setOpen: (
       lastName: "",
       middleName: "",
       email: "",
-      gender: Gender.Female,
+      // No default choice: an untouched select must be reported as missing, not saved as a guess.
+      gender: "" as Gender,
       address: "",
       phoneNumber: "",
       secondaryPhoneNumber: "",
       nationality: "",
       stateOfOrigin: "",
-      relationship: Relationship.Father,
+      relationship: "" as Relationship,
       branchId: null,
     },
     validationSchema: parentSchema,
-    onSubmit: values => sendRequest(values),
+    onSubmit: () => handleSubmit(),
   });
 
-  // Sent without client-side validation gating, so the API decides what is missing and its message is toasted.
   const sendRequest = (values: ParentInputValues) => {
     mutate(
       { ...values, tags: [], linkedStudents: [], image: avatar },
@@ -57,11 +57,20 @@ export const CreateParentModal = ({ open, setOpen }: { open: boolean; setOpen: (
           setOpen(false);
         },
         onError: error => {
-          applyConflictFieldError(error, formik.setFieldError);
+          if (applyConflictFieldError(error, formik.setFieldError)) {
+            formik.setFieldTouched("phoneNumber", true, false);
+            scrollToFirstError();
+          }
           toast({ title: "Could not add parent", description: getApiErrorReason(error), type: "error" });
         },
       },
     );
+  };
+
+  const handleSubmit = async () => {
+    if (isPending) return;
+    const invalid = await validateAndFocus(formik);
+    if (invalid.length === 0) sendRequest(formik.values);
   };
 
   const body = (
@@ -74,7 +83,7 @@ export const CreateParentModal = ({ open, setOpen }: { open: boolean; setOpen: (
 
   const actionButton = (
     <Button
-      onClick={() => sendRequest(formik.values)}
+      onClick={() => handleSubmit()}
       disabled={isPending}
       className="bg-bg-state-primary hover:bg-bg-state-primary-hover! text-text-white-default h-7 px-2 py-1"
     >

@@ -12,7 +12,8 @@ import {
   SubmitReceiptPayload,
 } from "@/api/parent-fees";
 import { parentFeesKeys } from "@/queries/parent-fees";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousPage } from "@/lib/keepPreviousPage";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isNotFoundError } from "@/lib/academicStructureCache";
 import { parentKeys } from "@/queries/parent";
 import { parentStudentsKeys } from "@/queries/parent-students";
@@ -81,7 +82,7 @@ export const useGetParentPaymentHistory = (studentId?: number, termId?: number, 
     queryFn: dropDeletedChild(() => getParentPaymentHistory(studentId!, termId, page, size)),
     enabled: !!studentId,
     retry: false,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousPage(parentFeesKeys.paymentHistory(studentId, termId, page, size), [3, 4]),
   });
 };
 

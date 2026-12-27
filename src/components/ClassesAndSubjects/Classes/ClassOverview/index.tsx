@@ -96,7 +96,7 @@ export const ClassOverview = () => {
 
         {isError && (
           <div className="flex h-80 items-center justify-center">
-            <ErrorComponent title="Could not get Class Subjects" {...getErrorStateProps(error)} />
+            <ErrorComponent title="Couldn't load class subjects" {...getErrorStateProps(error)} />
           </div>
         )}
 

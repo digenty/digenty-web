@@ -5,7 +5,7 @@ import { useFormik } from "formik";
 import { X } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChangeEvent, useMemo, useRef, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { CreateExpenseDto, EditExpenseDto, RecurringInterval } from "@/api/expense";
 import type { PaymentMethod } from "@/api/invoice";
@@ -27,6 +27,7 @@ import { useGetBranches } from "@/hooks/queryHooks/useBranch";
 import { useCreateExpense, useEditExpense, useGetExpenseById, useGetExpenseCategories } from "@/hooks/queryHooks/useExpense";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
+import { validateAndFocus } from "@/lib/formErrors";
 import { cn } from "@/lib/utils";
 import { canManageExpenses } from "@/lib/permissions/expenses";
 import { RECURRING_INTERVAL_CONFIG } from "@/queries/expense";
@@ -151,13 +152,16 @@ const AddExpenseForm = () => {
     },
   });
 
+  // A school with one branch has nothing to choose. With more, the branch has to be picked, never assumed.
+  const onlyBranchId = branches.length === 1 ? branches[0].id : undefined;
+  const { setFieldValue } = formik;
+  useEffect(() => {
+    if (onlyBranchId && !formik.values.branchId) setFieldValue("branchId", onlyBranchId);
+  }, [onlyBranchId, formik.values.branchId, setFieldValue]);
+
   const handleSaveAndAddAnother = async () => {
     if (isEdit || submittingRef.current) return;
-    const errors = await formik.validateForm();
-    if (Object.keys(errors).length > 0) {
-      formik.setTouched(Object.keys(formik.values).reduce<Record<string, boolean>>((acc, key) => ({ ...acc, [key]: true }), {}));
-      return;
-    }
+    if ((await validateAndFocus(formik)).length > 0) return;
     submittingRef.current = true;
     setSavingAnother(true);
     try {
@@ -201,7 +205,11 @@ const AddExpenseForm = () => {
   };
 
   const fieldError = (field: keyof FormValues) =>
-    formik.touched[field] && formik.errors[field] ? <p className="text-text-destructive text-xs font-light">{String(formik.errors[field])}</p> : null;
+    formik.touched[field] && formik.errors[field] ? (
+      <p data-field-error role="alert" className="text-text-destructive text-xs font-light">
+        {String(formik.errors[field])}
+      </p>
+    ) : null;
 
   const inputCls = (field: keyof FormValues) =>
     cn(
@@ -233,8 +241,13 @@ const AddExpenseForm = () => {
     );
   }
 
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if ((await validateAndFocus(formik)).length === 0) formik.handleSubmit();
+  };
+
   return (
-    <form onSubmit={formik.handleSubmit}>
+    <form onSubmit={handleSubmit} noValidate>
       <div className="px-4 pt-3 md:hidden">
         <BackButton />
       </div>
@@ -306,6 +319,7 @@ const AddExpenseForm = () => {
                 Date <span className="text-text-destructive">*</span>
               </Label>
               <DateRangePicker
+                disabled={{ after: new Date() }}
                 date={formik.values.date ? parseLocalIsoDate(formik.values.date) : undefined}
                 setDate={date => formik.setFieldValue("date", date ? toLocalIsoDate(date) : "")}
               />
@@ -347,7 +361,9 @@ const AddExpenseForm = () => {
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div className="flex flex-col gap-2">
-              <Label className="text-text-default text-sm font-medium">Branch</Label>
+              <Label className="text-text-default text-sm font-medium">
+                Branch <span className="text-text-destructive">*</span>
+              </Label>
               <Select
                 value={formik.values.branchId ? String(formik.values.branchId) : ""}
                 onValueChange={value => formik.setFieldValue("branchId", Number(value))}

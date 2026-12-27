@@ -1,3 +1,4 @@
+import { keepPreviousPage } from "@/lib/keepPreviousPage";
 import {
   addBranch,
   deleteBranch,
@@ -8,7 +9,7 @@ import {
   updateBranch,
 } from "@/api/branch";
 import { branchKeys } from "@/queries/branch";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { invalidateAcademicStructure, refreshIfStale } from "@/lib/academicStructureCache";
 
 export const useGetBranches = () => {
@@ -29,7 +30,7 @@ export const useGetAllBranchesDetails = (termId?: number, search?: string) => {
   return useQuery({
     queryKey: branchKeys.allBranchesDetail(termId, search),
     queryFn: getAllBranchesDetails,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousPage(branchKeys.allBranchesDetail(termId, search), [2]),
   });
 };
 

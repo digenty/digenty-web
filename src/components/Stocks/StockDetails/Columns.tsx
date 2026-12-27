@@ -5,6 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import { stockStatus } from "@/components/Status";
 
 import { ADJUST_REASON_LABELS } from "./constants";
+import { resolveStockStatus } from "../stockView";
 import { StockBranchEntry, StockTransactionRecord } from "./type";
 
 const formatDate = (raw?: string) => {
@@ -49,13 +50,9 @@ export const StocksQuantityManagementColumns: ColumnDef<StockBranchEntry>[] = [
     header: () => <div className="text-text-muted text-sm font-medium">Status</div>,
     cell: ({ row }) => {
       const s = row.original.status ?? row.original.stockStatus;
-      const label = s
-        ? s
-            .toString()
-            .replace(/_/g, " ")
-            .replace(/\b\w/g, c => c.toUpperCase())
-        : "-";
-      return <span className="text-text-muted cursor-pointer text-sm font-normal">{stockStatus(label)}</span>;
+      return (
+        <span className="text-text-muted cursor-pointer text-sm font-normal">{stockStatus(resolveStockStatus(s, row.original.quantity ?? 0))}</span>
+      );
     },
     size: 32,
   },
@@ -84,7 +81,7 @@ export const StocksHistoryColumns: ColumnDef<StockTransactionRecord>[] = [
       <div className="flex items-center gap-2">
         <Avatar className="size-8" />
         <span className="text-text-default text-sm font-normal">
-          {row.original.changedBy ?? row.original.userName ?? row.original.user?.name ?? "-"}
+          {row.original.changedBy ?? row.original.changedByName ?? row.original.userName ?? row.original.user?.name ?? "-"}
         </span>
       </div>
     ),
@@ -110,7 +107,7 @@ export const StocksHistoryColumns: ColumnDef<StockTransactionRecord>[] = [
     id: "change",
     header: () => <div className="text-text-muted text-sm font-medium">Change</div>,
     cell: ({ row }) => {
-      const change = row.original.change ?? row.original.quantityAdjustment ?? 0;
+      const change = row.original.change ?? row.original.quantityAdjustment ?? row.original.quantityChange ?? 0;
       const isIncrease = row.original.type ? row.original.type === "INCREASE" : change >= 0;
       return (
         <div className="flex items-center gap-3">

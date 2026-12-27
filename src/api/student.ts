@@ -2,7 +2,10 @@ import { StudentInputType, StudentsStatus } from "@/components/StudentAndParent/
 import { PossibleDuplicateGroup } from "@/lib/studentDuplicates";
 import { CommitUploadResponse, ValidateUploadResponse } from "@/components/StudentAndParent/BulkUpload/types";
 import api from "@/lib/axios/axios-auth";
+import { longestWord, searchWords, toPage, uniqueById } from "@/lib/recordSearch";
 import { isAxiosError } from "axios";
+import { getParents } from "./parent";
+import { Parent, Student } from "./types";
 
 // allowDuplicate: true = the user confirmed this is a different child, so the probable-duplicate check is skipped.
 export const addStudent = async (payload: StudentInputType & { allowDuplicate?: boolean }) => {
@@ -33,6 +36,28 @@ export const addStudentByParent = async (payload: StudentOnboardingInput) => {
   }
 };
 
+type StudentFilters = { branchId?: number; classId?: number; armId?: number; status?: StudentsStatus };
+
+const PARENT_SEARCH_MAX_NAMES = 10;
+
+// The student search only looks at the student's own details. When it finds nobody, look for a parent with that name and
+// return their children, keeping the filters that are on. Whoever can't read parent records just gets no extra matches.
+const findStudentsByParent = async (search: string, filters: StudentFilters): Promise<Student[]> => {
+  try {
+    const parents = await getParents({ limit: 50, pageParam: 0, branchId: filters.branchId, search });
+    const children = uniqueById(((parents?.content ?? []) as Parent[]).flatMap(parent => parent.linkedStudents));
+    if (children.length === 0) return [];
+
+    const childIds = new Set(children.map(child => child.id));
+    const names = [...new Set(children.map(child => longestWord(searchWords(child.fullName))).filter(Boolean))].slice(0, PARENT_SEARCH_MAX_NAMES);
+    const results = await Promise.all(names.map(name => api.get("/students/school", { params: { ...filters, size: 100, page: 0, search: name } })));
+    const students = results.flatMap(({ data }) => (data.data?.content ?? []) as Student[]).filter(Boolean);
+    return uniqueById(students.filter(student => childIds.has(student.id)));
+  } catch {
+    return [];
+  }
+};
+
 export const getStudents = async ({
   limit,
   pageParam,
@@ -51,9 +76,10 @@ export const getStudents = async ({
   search?: string;
 }) => {
   try {
-    const { data } = await api.get(
-      `/students/school?size=${limit}&page=${pageParam}${branchId ? `&branchId=${branchId}` : ""}${classId ? `&classId=${classId}` : ""}${armId ? `&armId=${armId}` : ""}${status ? `&status=${status}` : ""}${search ? `&search=${search}` : ""}`,
-    ); // page starts from 0
+    const term = search?.trim() || undefined;
+    const filters = { branchId: branchId || undefined, classId: classId || undefined, armId: armId || undefined, status: status || undefined };
+    const { data } = await api.get("/students/school", { params: { ...filters, size: limit, page: pageParam, search: term } }); // page starts from 0
+    if (term && data.data?.totalElements === 0) return toPage(await findStudentsByParent(term, filters), pageParam, limit);
     return data.data;
   } catch (error: unknown) {
     if (isAxiosError(error)) {

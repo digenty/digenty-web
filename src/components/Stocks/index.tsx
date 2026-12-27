@@ -27,9 +27,11 @@ export const StockMain = () => {
   const [statusFilter, setStatusFilter] = useState<StockStatus | undefined>(undefined);
   const [categoryFilter, setCategoryFilter] = useState<number | undefined>(undefined);
 
-  const { data: inStockData } = useGetStockByStatus("IN_STOCK");
-  const { data: lowStockData } = useGetStockByStatus("LOW_STOCK");
-  const { data: outOfStockData } = useGetStockByStatus("OUT_OF_STOCK");
+  const inStock = useGetStockByStatus("IN_STOCK");
+  const lowStock = useGetStockByStatus("LOW_STOCK");
+  const outOfStock = useGetStockByStatus("OUT_OF_STOCK");
+  const allCounts = [inStock, lowStock, outOfStock];
+  const countFailed = allCounts.some(query => query.isError);
 
   const extractCount = (resp: unknown): number => {
     if (!resp || typeof resp !== "object") return 0;
@@ -42,9 +44,9 @@ export const StockMain = () => {
     return 0;
   };
 
-  const inStockCount = extractCount(inStockData);
-  const lowStockCount = extractCount(lowStockData);
-  const outOfStockCount = extractCount(outOfStockData);
+  const inStockCount = extractCount(inStock.data);
+  const lowStockCount = extractCount(lowStock.data);
+  const outOfStockCount = extractCount(outOfStock.data);
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8">
@@ -57,7 +59,9 @@ export const StockMain = () => {
             title="Total Items"
             icon={<Store3 fill="var(--color-icon-default)" />}
             value={String(inStockCount + lowStockCount + outOfStockCount)}
-            footer={`${inStockCount} in stock`}
+            loading={!countFailed && allCounts.some(query => query.isPending)}
+            error={countFailed}
+            footer={inStock.isPending ? undefined : `${inStockCount} in stock`}
           />
         </div>
 
@@ -67,6 +71,8 @@ export const StockMain = () => {
             title="Low Stock Items"
             icon={<AlertFill fill="var(--color-icon-default)" />}
             value={String(lowStockCount)}
+            loading={lowStock.isPending}
+            error={lowStock.isError}
             footer="Below reorder level"
           />
         </div>
@@ -78,6 +84,8 @@ export const StockMain = () => {
             footer="Needs restocking"
             icon={<IndeterminateCircleFill fill="var(--color-icon-default)" />}
             value={String(outOfStockCount)}
+            loading={outOfStock.isPending}
+            error={outOfStock.isError}
           />
         </div>
       </div>

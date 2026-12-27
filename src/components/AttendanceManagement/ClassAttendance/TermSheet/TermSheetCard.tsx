@@ -1,6 +1,7 @@
 "use client";
 import { Avatar } from "@/components/Avatar";
 import { DayAttendanceDto, StudentTermAttendance } from "@/api/types";
+import { getMarkedAttendance } from "@/lib/attendance";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, Dot, XIcon } from "lucide-react";
@@ -16,6 +17,8 @@ export const TermSheetCard = ({
   activeStudent?: number;
   setActiveStudent: React.Dispatch<React.SetStateAction<number | undefined>>;
 }) => {
+  const { present, marked, percentage } = getMarkedAttendance(student);
+
   const toggleCard = () => {
     setActiveStudent(prev => (prev === student.studentId ? undefined : student.studentId));
   };
@@ -36,9 +39,9 @@ export const TermSheetCard = ({
             <span className="font-medium">{student.studentName}</span>
             <div className="flex items-center gap-0.5 text-xs">
               <span>
-                {student.sessionsPresent}/{student.totalSessions} sessions
+                {present}/{marked} session{marked !== 1 && "s"}
               </span>{" "}
-              <Dot className="size-2" /> <span className="font-medium">{student.attendancePercentage.toFixed(0)}%</span>
+              <Dot className="size-2" /> <span className="font-medium">{marked > 0 ? `${percentage.toFixed(0)}%` : "--"}</span>
             </div>
           </div>
         </div>

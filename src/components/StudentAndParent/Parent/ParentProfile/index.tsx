@@ -26,6 +26,7 @@ import { LinkedChildren } from "./LinkedChildren";
 import StatusBadge from "@/components/StatusBadge";
 import Link from "next/link";
 import { ArrowLeft, Phone } from "lucide-react";
+import { describeChildrenAfterParentDelete } from "../../deleteCopy";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canManageStudentParentRecords } from "@/lib/permissions/students-and-parents";
 import { ErrorComponent } from "@/components/Error/ErrorComponent";
@@ -57,6 +58,11 @@ export const ParentProfile = () => {
     { label: "Parent", url: "" },
   ]);
 
+  const toggleDelete = (isOpen: boolean) => {
+    setOpenDelete(isOpen);
+    if (!isOpen) setIsChecked(false);
+  };
+
   const handleDeletion = () => {
     deleteParents(undefined, {
       onSuccess: data => {
@@ -64,10 +70,10 @@ export const ParentProfile = () => {
 
         toast({
           title: "Successfully deleted parent",
-          description: data.data.message,
+          description: data?.data?.message ?? data?.message,
           type: "success",
         });
-        setOpenDelete(false);
+        toggleDelete(false);
         router.push("/staff/student-and-parent-record?tab=Parents");
       },
       onError: error => {
@@ -85,7 +91,7 @@ export const ParentProfile = () => {
       <div className="base:px-20.5 mb-5 space-y-8 px-4 py-4">
         <BackLink href="/staff/student-and-parent-record?tab=Parents" />
         <div className="flex h-80 items-center justify-center">
-          <ErrorComponent title="Could not get Parent" {...getErrorStateProps(error)} />
+          <ErrorComponent title="Couldn't load parent" {...getErrorStateProps(error)} />
         </div>
       </div>
     );
@@ -190,35 +196,37 @@ export const ParentProfile = () => {
         {/* Delete open modal */}
         <Modal
           open={openDelete}
-          setOpen={setOpenDelete}
+          setOpen={toggleDelete}
           title="Delete Parent?"
           className="block"
           ActionButton={
             <Button
-              disabled={!isChecked}
+              disabled={!isChecked || deleting}
               onClick={() => handleDeletion()}
               className={`hover:bg-bg-state-destructive-hover! h-7 rounded-md text-sm font-medium ${
                 isChecked ? "bg-bg-state-destructive text-text-white-default" : "bg-bg-state-soft text-text-subtle"
               }`}
             >
+              {deleting && <Spinner className="text-text-white-default" />}
               Delete Parent
             </Button>
           }
         >
           <div className="space-y-5 px-6 py-5">
             <DialogDescription className="text-text-subtle text-sm font-normal">
-              Are you sure you want to permanently delete this student’s profile? This action cannot be undone.
+              Are you sure you want to permanently delete{" "}
+              <span className="text-text-default font-medium">{formatPersonName(`${parent.firstName} ${parent.lastName}`)}</span>?
             </DialogDescription>
 
             <div className="bg-bg-basic-orange-subtle border-border-default text-text-subtle shadow-light flex items-center gap-3 rounded-sm border px-2.5 py-2.5 text-sm font-normal">
               <WarningIcon />
-              <p>Deleting will remove the student’s profile and records. This cannot be undone.</p>
+              <p>{describeChildrenAfterParentDelete(parent.linkedStudents ?? [])}</p>
             </div>
 
             <div className="flex items-center gap-3">
               <Checkbox id="terms" checked={isChecked} onCheckedChange={(checked: boolean) => setIsChecked(checked)} />
               <label htmlFor="terms" className="text-text-subtle text-sm font-normal">
-                I understand that deleting this student is permanent and cannot be undone.
+                I understand that deleting this parent is permanent and cannot be undone.
               </label>
             </div>
           </div>

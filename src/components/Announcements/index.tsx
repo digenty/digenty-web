@@ -206,7 +206,7 @@ export const Announcements = () => {
           ))}
         </div>
       ) : isError ? (
-        <ErrorComponent title="Could not get announcements" {...getErrorStateProps(error)} />
+        <ErrorComponent title="Couldn't load announcements" {...getErrorStateProps(error)} />
       ) : items.length === 0 ? (
         <div className="py-16 text-center">
           <p className="text-text-default text-base font-medium">No announcements</p>

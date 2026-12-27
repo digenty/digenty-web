@@ -1,9 +1,9 @@
 "use client";
 
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { useEffect, useState } from "react";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
 import { PageEmptyState } from "../Error/PageEmptyState";
-import { Skeleton } from "../ui/skeleton";
 
 export const ModulePermissionsWrapper = ({
   children,
@@ -26,7 +26,7 @@ export const ModulePermissionsWrapper = ({
   }, []);
 
   if (!hasMounted || !user?.permissions) {
-    return <Skeleton className="bg-bg-basic-gray-subtle2 h-200 w-full rounded-none" />;
+    return <PageSkeleton />;
   }
 
   if (!hasPermission) {

@@ -42,6 +42,7 @@ export interface StockBranchEntry {
   quantity?: number;
   amount?: number;
   price?: number;
+  costPrice?: number;
   status?: string;
   stockStatus?: StockStatus;
   lastModified?: string;

@@ -144,7 +144,7 @@ export const ViewScore = () => {
 
               <div className="pr-4">
                 <Button className="bg-bg-state-soft block size-7 rounded-md p-1.5 md:hidden" onClick={() => setTermFilterOpen(true)}>
-                  <Image src="/staff/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} />
+                  <Image src="/icons/open-filter-modal.svg" alt="filter icon" width={20} height={20} />
                 </Button>
                 {!terms || isLoadingTerm ? (
                   <Skeleton className="bg-bg-input-soft h-8 w-41" />
@@ -250,7 +250,7 @@ export const ViewScore = () => {
         <>
           {isError && !isLoadingScores && !viewScoreData && (
             <div className="flex h-80 items-center justify-center">
-              <ErrorComponent title="Could not get Students Scores" {...getErrorStateProps(error)} />
+              <ErrorComponent title="Couldn't load students scores" {...getErrorStateProps(error)} />
             </div>
           )}
 

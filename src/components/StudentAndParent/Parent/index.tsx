@@ -1,4 +1,5 @@
 "use client";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { DeleteBin, Import, Mail, ShareBox, WarningIcon } from "@digenty/icons";
 import { Arm, Branch, BranchWithClassLevels, ClassType, Department, Parent } from "@/api/types";
 import { DataTable } from "@/components/DataTable";
@@ -35,9 +36,11 @@ import { PastelCard, PastelCards } from "@/components/PastelCard";
 import { RECORD_FILTERS_SLOT_ID } from "../constants";
 import { RecordPagination } from "../RecordPagination";
 import { RecordFilters, RecordHeader } from "../RecordHeader";
+import { ActiveSearch } from "../ActiveSearch";
 import { TableExportFilter } from "../TableExportFilter";
 import { parentColumns } from "./ParentColumns";
 import { ParentsMobileCard } from "./ParentMobileCard";
+import { describeChildrenAfterParentDelete, describePeople } from "../deleteCopy";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canManageStudentParentRecords } from "@/lib/permissions/students-and-parents";
 import { SendLoginDetailsModal } from "./SendLoginDetailsModal";
@@ -57,7 +60,7 @@ const STORAGE_KEY = "student-parent-record:parents-view";
 // Wait for the saved view to be read before mounting, so the first fetch already uses the restored filters.
 export const ParentsTable = () => {
   const { loaded, value } = usePersistedLoad<SavedView<ViewFilter>>(STORAGE_KEY);
-  if (!loaded) return <Skeleton className="bg-bg-input-soft! h-screen w-full" />;
+  if (!loaded) return <PageSkeleton embedded />;
   return <ParentsView saved={value} />;
 };
 
@@ -95,6 +98,12 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
   const [filter, setFilter] = useState<ViewFilter>(saved?.filter ?? {});
 
+  const handleSearch = (value: string) => {
+    setSearchQuery(value);
+    // Page numbers belong to the previous result set.
+    setPage(1);
+  };
+
   const view = useMemo(() => ({ page, searchQuery, filter }), [page, searchQuery, filter]);
   usePersistValue(STORAGE_KEY, view);
 
@@ -113,10 +122,34 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
     branchId: effectiveBranchId,
     search: debouncedSearchQuery,
   });
-  const parents = data?.pages.flatMap(page => page.content) ?? [];
-
-  const { data: inviteStatus, isPending: loadingInvites } = useParentInviteStatus({ branchId: effectiveBranchId, enabled: canManage });
   const { data: branches, isPending: loadingBranches } = useGetBranches();
+
+  // The list endpoint can leave out the branch name that the profile has, so look it up (or use the branch the list is filtered by).
+  const withBranchName = (parent: Parent): Parent => ({
+    ...parent,
+    branch:
+      parent.branch ||
+      branches?.data?.find((b: BranchWithClassLevels) => b.branch.id === parent.branchId)?.branch.name ||
+      filter.branchSelected?.name ||
+      "",
+  });
+  const parents: Parent[] = (data?.pages.flatMap(page => page.content) ?? []).map(withBranchName);
+
+  // The card counts every parent, so a search must not change it. Same query (and cache entry) as the list when nothing is searched.
+  const {
+    data: allParents,
+    isPending: loadingTotal,
+    isError: totalFailed,
+  } = useGetParents({ limit: pageSize, branchId: effectiveBranchId, search: "" });
+  const totalParents = allParents?.pages[0]?.totalElements;
+
+  const parentsToDelete = parents.filter(parent => parentIds.includes(parent.id));
+
+  const {
+    data: inviteStatus,
+    isPending: loadingInvites,
+    isError: invitesFailed,
+  } = useParentInviteStatus({ branchId: effectiveBranchId, enabled: canManage });
   const { data: classes, isPending: loadingClasses } = useGetClasses();
 
   const exportBranches = useMemo(() => {
@@ -158,7 +191,7 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
           description: data.data.message,
           type: "success",
         });
-        setOpenDelete(false);
+        toggleDelete(false);
         setParentIds([]);
       },
       onError: error => {
@@ -167,7 +200,7 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
           description: getApiErrorReason(error),
           type: "error",
         });
-        setOpenDelete(false);
+        toggleDelete(false);
         setParentIds([]);
       },
     });
@@ -178,6 +211,7 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
     value: Branch | ClassType | Department | Arm | { value: StudentsStatus; label: string } | undefined,
   ) => {
     setFilter(prev => ({ ...prev, [filter]: value }));
+    setPage(1);
   };
 
   useEffect(() => {
@@ -196,7 +230,12 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
     }
   }, [page, data?.pages.length, fetchNextPage]);
 
-  const dataForDesktop = data?.pages[page - 1]?.content ?? [];
+  const dataForDesktop: Parent[] = (data?.pages[page - 1]?.content ?? []).map(withBranchName);
+
+  const toggleDelete = (isOpen: boolean) => {
+    setOpenDelete(isOpen);
+    if (!isOpen) setIsChecked(false);
+  };
 
   return (
     <div className="space-y-4.5 px-4 py-6 md:space-y-6 md:px-8">
@@ -249,43 +288,44 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
       {/* Delete open modal */}
       <Modal
         open={openDelete}
-        setOpen={setOpenDelete}
-        title="Delete Parent?"
+        setOpen={toggleDelete}
+        title={parentIds.length > 1 ? "Delete Parents?" : "Delete Parent?"}
         className="block"
         ActionButton={
           <Button
-            disabled={!isChecked}
+            disabled={!isChecked || deleting}
             onClick={() => handleDeletion()}
             className={`h-7 rounded-md text-sm font-medium ${
               isChecked ? "bg-bg-state-destructive text-text-white-default hover:bg-bg-state-destructive-hover!" : "bg-bg-state-soft text-text-subtle"
             }`}
           >
             {deleting && <Spinner className="text-text-white-default" />}
-            Delete Parent
+            {parentIds.length > 1 ? "Delete Parents" : "Delete Parent"}
           </Button>
         }
       >
         <div className="space-y-5 px-6 py-5">
           <DialogDescription className="text-text-subtle text-sm font-normal">
-            Are you sure you want to permanently delete this parent’s profile? This action cannot be undone.
+            Are you sure you want to permanently delete{" "}
+            <span className="text-text-default font-medium">{describePeople(parentsToDelete, parentIds.length, "parent")}</span>?
           </DialogDescription>
 
           <div className="bg-bg-basic-orange-subtle border-border-default text-text-subtle shadow-light flex items-center gap-3 rounded-sm border px-2.5 py-2.5 text-sm font-normal">
             <WarningIcon />
-            <p>Deleting will remove the parent’s profile and records. This cannot be undone.</p>
+            <p>{describeChildrenAfterParentDelete(parentsToDelete.flatMap(parent => parent.linkedStudents ?? []))}</p>
           </div>
 
           <div className="flex items-center gap-3">
             <Checkbox id="terms" checked={isChecked} onCheckedChange={(checked: boolean) => setIsChecked(checked)} />
             <label htmlFor="terms" className="text-text-subtle text-sm font-normal">
-              I understand that deleting this parent is permanent and cannot be undone.
+              I understand that this is permanent and cannot be undone.
             </label>
           </div>
         </div>
       </Modal>
 
       {isMobile && (
-        <MobileDrawer open={openExportFilter} setIsOpen={setOpenExportFilter} title="Export Students">
+        <MobileDrawer open={openExportFilter} setIsOpen={setOpenExportFilter} title="Export Parents">
           <TableExportFilter
             tab="Parents"
             filter={filter}
@@ -338,7 +378,7 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
         loadingBranches={loadingBranches}
         classes={classes}
         loadingClasses={loadingClasses}
-        totalParents={data?.pages[0].totalElements}
+        totalParents={totalParents}
       />
 
       <PermissionCheck permissionUtility={canManageStudentParentRecords}>
@@ -347,8 +387,9 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             tone="pink"
             title="Total Parents"
             icon={<Users />}
-            value={(data?.pages[0].totalElements ?? 0).toLocaleString()}
-            loading={loadingParents}
+            value={(totalParents ?? 0).toLocaleString()}
+            loading={loadingTotal}
+            error={totalFailed && !allParents}
             footer="All records"
           />
           <PastelCard
@@ -357,6 +398,7 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             icon={<Send />}
             value={inviteStatus ? inviteStatus.invited.toLocaleString() : "—"}
             loading={!!effectiveBranchId && loadingInvites}
+            error={!!effectiveBranchId && invitesFailed && !inviteStatus}
             footer={effectiveBranchId ? "Active parents in this branch" : "Select a branch"}
             badge={
               inviteStatus && inviteStatus.totalActive > 0
@@ -371,6 +413,7 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             className="col-span-2 lg:col-span-1"
             value={inviteStatus ? inviteStatus.pending.toLocaleString() : "—"}
             loading={!!effectiveBranchId && loadingInvites}
+            error={!!effectiveBranchId && invitesFailed && !inviteStatus}
             footer={effectiveBranchId ? "Not yet invited" : "Select a branch"}
           />
         </PastelCards>
@@ -384,7 +427,7 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             placeholder="Search by name, email or phone"
             value={searchQuery}
             onChange={evt => {
-              setSearchQuery(evt.target.value);
+              handleSearch(evt.target.value);
             }}
           />
 
@@ -472,6 +515,8 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
           </MobileDrawer>
         )}
 
+        <ActiveSearch search={searchQuery} onClear={() => handleSearch("")} />
+
         {/* Row manipulation */}
         {selectedRows.length > 0 && (
           <div className="mb-4 hidden items-center gap-1 md:flex">
@@ -497,7 +542,7 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
 
         {isError && (
           <div className="flex h-80 items-center justify-center">
-            <ErrorComponent title="Could not get Parents" {...getErrorStateProps(error)} />
+            <ErrorComponent title="Couldn't load parents" {...getErrorStateProps(error)} />
           </div>
         )}
 
@@ -505,11 +550,22 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
 
         {parents.length === 0 && !loadingParents && !isError && (
           <div className="flex h-80 items-center justify-center">
-            <ErrorComponent
-              title="No Parents"
-              description="No parent has been added yet"
-              {...(hasActiveSubscription && { buttonText: "Add a parent", url: "/staff/student-and-parent-record/add-parent" })}
-            />
+            {debouncedSearchQuery.trim() ? (
+              <ErrorComponent
+                title="No parent found"
+                description={`No parent matches “${debouncedSearchQuery.trim()}”. Check the spelling or clear the search.`}
+                buttonText="Clear search"
+                onClick={() => handleSearch("")}
+              />
+            ) : filter.branchSelected ? (
+              <ErrorComponent title="No parent found" description="No parent is in the branch you picked." />
+            ) : (
+              <ErrorComponent
+                title="No Parents"
+                description="No parent has been added yet"
+                {...(hasActiveSubscription && { buttonText: "Add a parent", url: "/staff/student-and-parent-record/add-parent" })}
+              />
+            )}
           </div>
         )}
 

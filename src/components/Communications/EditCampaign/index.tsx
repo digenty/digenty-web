@@ -12,6 +12,7 @@ import { useGetCampaign, useUpdateCampaign } from "@/hooks/queryHooks/useCampaig
 import { campaignEditSchema } from "@/schema/communications";
 
 import { buildTarget, combineDateTime } from "../campaignPayload";
+import { htmlToPlainText } from "../messageText";
 import { ErrorComponent } from "../../Error/ErrorComponent";
 import { CampaignFormFields } from "../NewCampaign/CampaignFormFields";
 import { ScheduleDialog } from "../NewCampaign/ScheduleDialog";
@@ -20,6 +21,7 @@ import { RATE_PER_MESSAGE } from "../mockData";
 import { CampaignFormValues } from "../types";
 import { EditCampaignHeader } from "./EditCampaignHeader";
 import { getApiErrorMessage } from "@/lib/apiError";
+import { validateAndFocus } from "@/lib/formErrors";
 
 type EditCampaignProps = {
   id: string;
@@ -37,7 +39,8 @@ export const EditCampaign = ({ id }: EditCampaignProps) => {
     initialValues: {
       title: campaign?.title ?? "",
       channel: campaign?.channel ?? "",
-      message: campaign?.message ?? "",
+      // SMS drafts saved before SMS became plain text can still hold formatting.
+      message: campaign?.channel === "SMS" ? htmlToPlainText(campaign.message ?? "") : (campaign?.message ?? ""),
       recipients: [],
       scheduledDate: campaign?.scheduledAt ?? null,
       scheduledTime: null,
@@ -94,11 +97,16 @@ export const EditCampaign = ({ id }: EditCampaignProps) => {
     );
   }
 
+  const handleSave = async () => {
+    if ((await validateAndFocus(formik)).length === 0) return formik.submitForm();
+    toast({ title: "Some details are missing", description: "Fill in the fields marked in red.", type: "error" });
+  };
+
   const saving = updateMutation.isPending || formik.isSubmitting;
 
   return (
     <div className="pb-10">
-      <EditCampaignHeader campaignId={id} onCancel={() => router.push(`/staff/communications/${id}`)} onSave={formik.submitForm} saving={saving} />
+      <EditCampaignHeader campaignId={id} onCancel={() => router.push(`/staff/communications/${id}`)} onSave={handleSave} saving={saving} />
 
       <div className="grid grid-cols-1 gap-4 px-4 pt-4 md:grid-cols-3 md:gap-6 md:px-8 md:pt-6">
         <div className="md:col-span-2">

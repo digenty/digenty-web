@@ -48,8 +48,8 @@ export const StockHistories = ({ stockId, stock }: Props) => {
   const transactions = useMemo(() => extractTransactions(data), [data]);
   const totalCount = useMemo(() => {
     if (!data || typeof data !== "object") return 0;
-    const r = data as { totalElements?: number };
-    return r.totalElements ?? transactions.length;
+    const r = data as { totalElements?: number; data?: { totalElements?: number } };
+    return r.totalElements ?? r.data?.totalElements ?? transactions.length;
   }, [data, transactions.length]);
 
   const formatReason = (reason?: string) => ADJUST_REASON_LABELS[reason as keyof typeof ADJUST_REASON_LABELS] ?? reason ?? "-";
@@ -75,7 +75,12 @@ export const StockHistories = ({ stockId, stock }: Props) => {
           </div>
         ) : (
           <>
-            <div className="hidden md:block">
+            {transactions.length === 0 && (
+              <div className="text-text-muted hidden py-8 text-center text-sm md:block">
+                No quantity changes have been recorded for this item yet.
+              </div>
+            )}
+            <div className={transactions.length === 0 ? "hidden" : "hidden md:block"}>
               <DataTable
                 columns={StocksHistoryColumns}
                 data={transactions}
@@ -97,7 +102,7 @@ export const StockHistories = ({ stockId, stock }: Props) => {
             <div className="flex flex-col gap-4 md:hidden">
               {transactions.length === 0 && <div className="text-text-muted py-4 text-center text-sm">No history found</div>}
               {transactions.map(tx => {
-                const change = tx.change ?? tx.quantityAdjustment ?? 0;
+                const change = tx.change ?? tx.quantityAdjustment ?? tx.quantityChange ?? 0;
                 return (
                   <div key={tx.id} className="border-border-default bg-bg-default shadow-light rounded-2xl border">
                     <div className="border-border-default flex justify-between border-b px-3 py-1">

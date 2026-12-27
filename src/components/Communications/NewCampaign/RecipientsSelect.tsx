@@ -79,7 +79,11 @@ export const RecipientsSelect = ({ value, onChange, error }: RecipientsSelectPro
           </div>
         )}
 
-        {error && <p className="text-text-destructive text-xs">{error}</p>}
+        {error && (
+          <p data-field-error role="alert" className="text-text-destructive text-xs">
+            {error}
+          </p>
+        )}
       </div>
 
       {/* Summary card */}

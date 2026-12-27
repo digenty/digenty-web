@@ -179,9 +179,10 @@ export const RolesAndPermissions = () => {
       {isError && (
         <div className="flex h-80 items-center justify-center">
           <ErrorComponent
-            title="Could not get roles"
+            title="Couldn't load roles"
             description="This is our problem, we are looking into it so as to serve you better"
-            buttonText="Go to the Home page"
+            buttonText="Retry"
+            retryFailed
           />
         </div>
       )}

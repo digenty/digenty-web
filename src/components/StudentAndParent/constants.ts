@@ -6,7 +6,6 @@ export const AdmissionStatusValues = [
   { label: "Suspended", value: "SUSPENDED" },
   { label: "Withdrawn", value: "WITHDRAWN" },
   { label: "Inactive", value: "INACTIVE" },
-  { label: "Total", value: "TOTAL" },
 ];
 
 export const studentsStatus = [

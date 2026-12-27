@@ -26,6 +26,7 @@ import { LEVELS } from "@/store/classes";
 import { addMonths, addYears, differenceInCalendarDays, differenceInCalendarMonths, endOfMonth, format, parseISO, startOfMonth } from "date-fns";
 import { useEffect, useState } from "react";
 import { getApiErrorMessage } from "@/lib/apiError";
+import { getTermDateProblems, getTermPhase } from "@/lib/term";
 import { viewStudentsAction } from "@/lib/academicStructureCache";
 import { canManageClassesAndSubjects } from "@/lib/permissions/classes-and-subjects";
 import { useRouter } from "next/navigation";
@@ -52,15 +53,24 @@ type TermView = { key: "FIRST" | "SECOND" | "THIRD"; label: string; start?: Date
 
 const fmt = (d?: Date) => (d ? format(d, "d MMM yyyy") : "");
 
-/** Flags a term whose end is before its start, or that starts before the previous term has ended. */
-const findProblems = (terms: TermView[]) =>
-  terms.map((t, i) => {
-    if (!t.start || !t.end) return { ...t, problem: "Dates not set" };
-    if (t.end < t.start) return { ...t, problem: "Ends before it starts" };
-    const prev = terms[i - 1];
-    if (prev?.end && t.start < prev.end) return { ...t, problem: `Starts before ${prev.label.toLowerCase()} ends` };
-    return t;
-  });
+const findProblems = (terms: TermView[]): TermView[] => {
+  const problems = getTermDateProblems(terms);
+  return terms.map((t, i) => ({ ...t, problem: !t.start || !t.end ? "Dates not set" : problems[i] }));
+};
+
+/** Where the term is today by its dates, whichever term is set as the current one. */
+const phaseOf = (t?: TermView) =>
+  getTermPhase({ startDate: t?.start && format(t.start, "yyyy-MM-dd"), endDate: t?.end && format(t.end, "yyyy-MM-dd") });
+
+const describeTerm = (t?: TermView) => {
+  if (!t) return "No current term";
+  const phase = phaseOf(t);
+  if (phase === "ended") return `${t.label} ended on ${fmt(t.end)}`;
+  if (phase === "upcoming") return `${t.label} starts on ${fmt(t.start)}`;
+  return phase === "current" ? `${t.label} is on now · ends ${fmt(t.end)}` : `Current term: ${t.label.toLowerCase()}`;
+};
+
+const listProblems = (problems: TermView[]) => problems.map(p => `${p.label}: ${p.problem?.toLowerCase()}`).join(" · ");
 
 const Timeline = ({ terms }: { terms: TermView[] }) => {
   const dated = terms.filter(t => t.start && t.end && !t.problem);
@@ -332,6 +342,10 @@ export const SchoolSectionAndTerm = ({
   };
 
   const handleSave = async () => {
+    if (mode === "terms" && orderProblems.length > 0) {
+      toast({ title: "Check the term dates", description: `${listProblems(orderProblems)}.`, type: "error" });
+      return;
+    }
     const ok = await persist({ fs: firstTermStart, fe: firstTermEnd, ss: secondTermStart, se: secondTermEnd, ts: thirdTermStart, te: thirdTermEnd });
     if (ok) setIsEditing(false);
   };
@@ -448,7 +462,8 @@ export const SchoolSectionAndTerm = ({
   ] as TermView[]);
   const problems = termViews.filter(t => t.problem);
   const activeView = termViews.find(t => t.key === currentTerm);
-  const today = new Date();
+  // Missing dates are allowed while a school is still planning; impossible ones are not.
+  const orderProblems = problems.filter(t => t.start && t.end);
 
   const dateFields: { label: string; date?: Date; set: (d?: Date) => void }[] = [
     { label: "First term start date", date: firstTermStart, set: setFirstTermStart },
@@ -465,7 +480,7 @@ export const SchoolSectionAndTerm = ({
   );
   const canAutoFix = problems.length > 0 && problems.every(p => p.start && p.end) && shiftedProblems.every(t => !t.problem);
   const fixYear = canAutoFix ? termViews.find(t => t.problem)?.start && addYears(termViews.find(t => t.problem)!.start!, 1).getFullYear() : null;
-  const problemNames = problems.map(p => p.label.toLowerCase().replace(" term", ""));
+  const problemNames = problems.map(p => p.label.replace(" term", "")).map((name, i) => (i === 0 ? name : name.toLowerCase()));
   const firstReason = problems[0]?.problem?.toLowerCase().replace(/^starts /, "") ?? "";
   const problemTitle = canAutoFix
     ? `${problemNames.join(" and ")} term${problems.length > 1 ? "s are" : " is"} dated ${problems[0].start?.getFullYear()} — ${firstReason}.`
@@ -479,10 +494,7 @@ export const SchoolSectionAndTerm = ({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <h2 className="text-lg font-semibold">School year {sessionName || "—"}</h2>
-                <p className="text-text-muted text-sm capitalize">
-                  {currentTerm ? `${currentTerm.toLowerCase()} term is on now` : "No current term"}
-                  {activeView?.end ? ` · ends ${fmt(activeView.end)}` : ""}
-                </p>
+                <p className="text-text-muted text-sm">{describeTerm(activeView)}</p>
               </div>
               <div className="flex items-center gap-2">
                 <div className="border-border-default bg-bg-default flex h-11 items-center rounded-xl border px-4 text-sm font-medium">
@@ -545,6 +557,12 @@ export const SchoolSectionAndTerm = ({
                 {dateFields.map(f => (
                   <DateRangePicker key={f.label} label={f.label} date={f.date} setDate={f.set} className={DATE_FIELD} />
                 ))}
+
+                {orderProblems.length > 0 && (
+                  <p role="alert" className="text-text-destructive text-sm md:col-span-2">
+                    {listProblems(orderProblems)}. Correct the dates before saving.
+                  </p>
+                )}
               </div>
             ) : (
               <>
@@ -557,8 +575,7 @@ export const SchoolSectionAndTerm = ({
                         <p className="text-sm">
                           {canAutoFix
                             ? `They probably should be in ${fixYear}. We can move them for you; nothing else changes.`
-                            : problems.map(p => `${p.label}: ${p.problem?.toLowerCase()}`).join(" · ") +
-                              ". Parents and teachers will see the wrong calendar."}
+                            : listProblems(problems) + ". Parents and teachers will see the wrong calendar."}
                         </p>
                       </div>
                     </div>
@@ -583,13 +600,12 @@ export const SchoolSectionAndTerm = ({
           {!isEditing && !isLoadingSession && (
             <div className="grid gap-4 md:grid-cols-3">
               {termViews.map(t => {
-                const isNow = currentTerm === t.key;
-                const ended = !!t.end && t.end < today && !isNow;
+                const phase = phaseOf(t);
                 const badge = t.problem
                   ? { text: "Check dates", cls: "bg-[#FFF1F1] text-[#C0261D]" }
-                  : isNow
+                  : phase === "current"
                     ? { text: "On now", cls: "bg-[#E3F6EA] text-[#1B7A4B]" }
-                    : ended
+                    : phase === "ended"
                       ? { text: "Ended", cls: "bg-bg-state-soft text-text-muted" }
                       : { text: "Upcoming", cls: "bg-[#E8EEFF] text-[#3730A3]" };
                 const weeks = t.start && t.end && t.end >= t.start ? Math.ceil((differenceInCalendarDays(t.end, t.start) + 1) / 7) : null;
@@ -638,9 +654,10 @@ export const SchoolSectionAndTerm = ({
           {isLevelError && (
             <div className="flex h-80 items-center justify-center">
               <ErrorComponent
-                title="Could not get Branch"
+                title="Couldn't load branch"
                 description="This is our problem, we are looking into it so as to serve you better"
-                buttonText="Go to the Home page"
+                buttonText="Retry"
+                retryFailed
                 url="/staff/"
               />
             </div>

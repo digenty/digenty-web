@@ -146,9 +146,9 @@ export const ClassAttendanceHeader = ({
                   className="text-text-default"
                   mode="single"
                   selected={date}
+                  defaultMonth={date}
                   onSelect={selected => {
-                    const newDate = selected as Date;
-                    setDate(newDate);
+                    if (selected) setDate(selected);
                     setOpen(false);
                   }}
                   disabled={[

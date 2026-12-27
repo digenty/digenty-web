@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { AdjustQuantityDto, StockAdjustReason } from "@/api/stock";
-import { Student } from "@/api/types";
+import { BranchWithClassLevels, Student } from "@/api/types";
 import { MobileDrawer } from "@/components/MobileDrawer";
 import { Modal } from "@/components/Modal";
 import { toast } from "@/components/Toast";
@@ -20,6 +20,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { useGetStudents } from "@/hooks/queryHooks/useStudent";
 import { useAdjustStockQuantity } from "@/hooks/queryHooks/useStock";
 import useDebounce from "@/hooks/useDebounce";
+import { useGetBranches } from "@/hooks/queryHooks/useBranch";
+import { useLoggedInUser } from "@/hooks/useLoggedInUser";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
 import { DECREASE_REASONS, INCREASE_REASONS } from "./constants";
@@ -30,7 +32,8 @@ type Qtyprops = {
   open: boolean;
   setOpen: (open: boolean) => void;
   stockId: number;
-  branchId?: number;
+  /** Branches that hold the item. With exactly one there is nothing to choose; otherwise the modal asks. */
+  branchIds?: number[];
   stockName?: string;
   stockImage?: string;
   branchName?: string;
@@ -42,6 +45,7 @@ type Qtyprops = {
 type AdjustValues = {
   amount: number;
   direction: "increase" | "decrease" | null;
+  branchId?: number;
   reason: string;
   studentId?: number;
   studentName?: string;
@@ -51,7 +55,7 @@ export const StockDetailsAdjustQtyModal = ({
   open,
   setOpen,
   stockId,
-  branchId,
+  branchIds = [],
   stockName,
   stockImage,
   branchName,
@@ -66,12 +70,24 @@ export const StockDetailsAdjustQtyModal = ({
   const [showStudentDropdown, setShowStudentDropdown] = useState(false);
   const debouncedStudentSearch = useDebounce(studentSearch, 400);
 
+  const { branchIds: userBranchIds, isMain, isAdmin, adminBranchIds } = useLoggedInUser();
+  const hasFullAccess = isMain || isAdmin || (adminBranchIds?.length ?? 0) > 0;
+  const { data: branchesResp } = useGetBranches();
+  const branchOptions = ((branchesResp?.data ?? []) as BranchWithClassLevels[])
+    .map(b => b.branch)
+    .filter(b => branchIds.length === 0 || branchIds.includes(b.id))
+    .filter(b => hasFullAccess || !userBranchIds?.length || userBranchIds.includes(b.id));
+  const knownBranchId = branchIds.length === 1 ? branchIds[0] : branchOptions.length === 1 ? branchOptions[0].id : undefined;
+
   const formik = useFormik<AdjustValues>({
-    initialValues: { amount: 0, direction: null, reason: "", studentId: undefined, studentName: "" },
+    initialValues: { amount: 0, direction: null, branchId: knownBranchId, reason: "", studentId: undefined, studentName: "" },
     validate: values => {
       const errors: Partial<Record<keyof AdjustValues, string>> = {};
+      // The backend rejects an adjustment without a branch with a bare "Validation failed".
+      if (!values.branchId) errors.branchId = "Branch is required";
       if (!values.direction) errors.direction = "Choose increase or decrease";
       if (!values.amount || values.amount <= 0) errors.amount = "Enter an amount";
+      if (values.direction === "decrease" && values.amount > currentQuantity) errors.amount = `Only ${currentQuantity} left to remove`;
       if (values.direction && !values.reason) errors.reason = "Reason is required";
       if (values.direction === "decrease" && values.reason === "SOLD" && !values.studentId) {
         errors.studentId = "Please select a student";
@@ -83,7 +99,7 @@ export const StockDetailsAdjustQtyModal = ({
       try {
         const payload: AdjustQuantityDto = {
           stockId,
-          branchId,
+          branchId: values.branchId,
           quantityAdjustment: signed,
           reason: values.reason as StockAdjustReason,
           studentId: values.studentId,
@@ -122,6 +138,12 @@ export const StockDetailsAdjustQtyModal = ({
       setShowStudentDropdown(false);
     }
   }, [open]);
+
+  // The only possible branch can become known after the modal opened.
+  useEffect(() => {
+    if (knownBranchId && !formik.values.branchId) formik.setFieldValue("branchId", knownBranchId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [knownBranchId, formik.values.branchId]);
 
   const isSold = formik.values.direction === "decrease" && formik.values.reason === "SOLD";
 
@@ -169,7 +191,7 @@ export const StockDetailsAdjustQtyModal = ({
       ? `Removing ${formik.values.amount} ${unitName ?? "Pcs"} - sold to ${formik.values.studentName}`
       : `${isDecrease ? "Removing" : "Increasing"} ${formik.values.amount} ${unitName ?? "Pcs"} - ${selectedReasonLabel}`;
 
-  const stockImg = stockImage || "/staff/images/image.png";
+  const stockImg = stockImage || "/images/noImage.png";
 
   const body = (
     <div className="flex w-full flex-col gap-4 px-3 py-4">
@@ -189,6 +211,28 @@ export const StockDetailsAdjustQtyModal = ({
 
         {branchName && <Badge className="border-border-darker bg-bg-state-secondary! text-text-default h-7! rounded-md border">{branchName}</Badge>}
       </div>
+
+      {!knownBranchId && (
+        <div className="flex flex-col gap-2">
+          <Label className="text-text-default text-sm font-medium">Branch</Label>
+          <Select
+            value={formik.values.branchId ? String(formik.values.branchId) : ""}
+            onValueChange={value => formik.setFieldValue("branchId", Number(value))}
+          >
+            <SelectTrigger className="bg-bg-input-soft! text-text-default h-10 w-full rounded-xl border-none px-3 py-2 text-left text-sm font-normal">
+              <SelectValue placeholder="Select branch" />
+            </SelectTrigger>
+            <SelectContent className="bg-bg-default border-border-default">
+              {branchOptions.map(branch => (
+                <SelectItem key={branch.id} value={String(branch.id)} className="text-text-default text-sm">
+                  {branch.name ?? `Branch ${branch.id}`}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {formik.touched.branchId && formik.errors.branchId && <p className="text-text-destructive text-xs font-light">{formik.errors.branchId}</p>}
+        </div>
+      )}
 
       <div className="flex flex-col gap-3">
         <Label className="text-text-default text-sm font-medium">What do you want to do?</Label>

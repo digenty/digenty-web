@@ -1,3 +1,4 @@
+import { keepPreviousPage } from "@/lib/keepPreviousPage";
 import {
   adjustStockQuantity,
   createStock,
@@ -27,12 +28,13 @@ import {
 import { stockKeys } from "@/queries/stock";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-export const useSearchStocks = (params: { branchId?: number; search?: string; page?: number; size?: number }) => {
+export const useSearchStocks = (params: { branchId?: number; search?: string; page?: number; size?: number }, enabled = true) => {
   const { branchId, search = "", page = 0, size = 20 } = params;
   return useQuery({
     queryKey: stockKeys.search(branchId ?? 0, search, page, size),
     queryFn: () => searchStocks({ branchId, search, page, size }),
-    placeholderData: keepPreviousData,
+    enabled,
+    placeholderData: keepPreviousPage(stockKeys.search(branchId ?? 0, search, page, size), [3, 4, 5]),
     retry: false,
   });
 };
@@ -42,7 +44,7 @@ export const useGetStocksByBranch = (branchId?: number, page = 0, size = 15) => 
     queryKey: stockKeys.byBranch(branchId ?? 0, page, size),
     queryFn: () => getStocksByBranch(branchId as number, { page, size }),
     enabled: !!branchId,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousPage(stockKeys.byBranch(branchId ?? 0, page, size), [3, 4]),
     retry: false,
   });
 };
@@ -138,6 +140,8 @@ export const useGetStockSettings = (branchId?: number) => {
 
 const invalidateStockLists = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: stockKeys.all });
+  // An edit or an adjustment adds a line to the item's history, which has its own key.
+  queryClient.invalidateQueries({ queryKey: ["stockTransactions"] });
 };
 
 export const useCreateStock = () => {

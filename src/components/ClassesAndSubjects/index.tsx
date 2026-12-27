@@ -1,4 +1,7 @@
 "use client";
+import { getErrorStateProps, isServerUnreachable } from "@/lib/apiError";
+import { ErrorComponent } from "../Error/ErrorComponent";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { PillTabs } from "../PillTabs";
 import { BookOpen, CircleCheck, Clock, GraduationCap } from "lucide-react";
 import { useBreadcrumbStore } from "@/store/breadcrumb";
@@ -8,7 +11,6 @@ import { MyClasses } from "./Classes";
 import { Subjects } from "./Subjects";
 import { useGetTeacherSubjects } from "@/hooks/queryHooks/useSubject";
 import { useGetTeacherClasses } from "@/hooks/queryHooks/useClass";
-import { Skeleton } from "../ui/skeleton";
 import { PageEmptyState } from "../Error/PageEmptyState";
 import { ClassesAndSubjectsPermissionWrapper } from "./ClassesAndSubjectsPermissionWrapper";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
@@ -28,8 +30,8 @@ const ClassesAndSubjects = () => {
   const params = useSearchParams();
   const activeTab = params.get("tab") ?? "classes";
 
-  const { data: subjectListResponse, isLoading: isLoadingSubjects } = useGetTeacherSubjects();
-  const { data: classesResponse, isLoading: isLoadingClasses } = useGetTeacherClasses();
+  const { data: subjectListResponse, isLoading: isLoadingSubjects, error: subjectsError } = useGetTeacherSubjects();
+  const { data: classesResponse, isLoading: isLoadingClasses, error: classesError } = useGetTeacherClasses();
   const subjectList = subjectListResponse?.data?.data ?? [];
   const classes = classesResponse?.data?.data ?? [];
   const isLoading = isLoadingClasses || isLoadingSubjects;
@@ -57,9 +59,7 @@ const ClassesAndSubjects = () => {
   if (isLoading || isUserLoading) {
     return (
       <ClassesAndSubjectsPermissionWrapper isLoading={true}>
-        <div className="flex flex-col gap-4 px-4 py-4 md:px-8">
-          <Skeleton className="bg-bg-input-soft h-100 w-full md:h-150" />
-        </div>
+        <PageSkeleton />
       </ClassesAndSubjectsPermissionWrapper>
     );
   }
@@ -75,6 +75,16 @@ const ClassesAndSubjects = () => {
   // Has module access but nothing assigned: show the full class list instead of an empty page.
   if (user && canViewClassesAndSubjects(user.permissions) && !hasClasses && !hasSubjects) {
     return <AllClassesMain />;
+  }
+
+  // The server answering "nothing assigned" is not a failure; not reaching it is, and must not read as "nothing assigned".
+  const loadError = [subjectsError, classesError].find(isServerUnreachable);
+  if (loadError && !hasClasses && !hasSubjects) {
+    return (
+      <div className="flex h-120 items-center justify-center px-4">
+        <ErrorComponent title="Couldn't load your classes and subjects" {...getErrorStateProps(loadError)} />
+      </div>
+    );
   }
 
   return (

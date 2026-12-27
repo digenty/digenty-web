@@ -34,4 +34,10 @@ export const formatInvoiceStatus = (status?: string) => {
   return map[status.toUpperCase()] ?? status;
 };
 
+/** Shown when the server sends an invoice without the student's name, so the row isn't simply blank. */
+export const UNNAMED_STUDENT = "Name not available";
+
+/** Only fully paid invoices may be deleted: anything else is money the school is still owed, or not finished yet. */
+export const canDeleteInvoiceStatus = (status?: string) => (status ?? "").toUpperCase() === "PAID";
+
 export const formatNaira = (amount?: number) => `₦${(amount ?? 0).toLocaleString()}`;
