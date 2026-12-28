@@ -20,7 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useGetBranches } from "@/hooks/queryHooks/useBranch";
 import { useGetClasses } from "@/hooks/queryHooks/useClass";
-import { useDeleteParents, useExportParents, useGetParents, useParentInviteStatus } from "@/hooks/queryHooks/useParent";
+import { useDeleteParents, useExportParents, useGetParents, useParentInviteStatus, useParentInviteStatusTotals } from "@/hooks/queryHooks/useParent";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import useDebounce from "@/hooks/useDebounce";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -145,11 +145,13 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
 
   const parentsToDelete = parents.filter(parent => parentIds.includes(parent.id));
 
-  const {
-    data: inviteStatus,
-    isPending: loadingInvites,
-    isError: invitesFailed,
-  } = useParentInviteStatus({ branchId: effectiveBranchId, enabled: canManage });
+  const branchInvites = useParentInviteStatus({ branchId: effectiveBranchId, enabled: canManage });
+  const allBranchInvites = useParentInviteStatusTotals({
+    branchIds: branches?.data?.map((b: BranchWithClassLevels) => b.branch.id) ?? [],
+    enabled: canManage && !effectiveBranchId,
+  });
+  const { data: inviteStatus, isError: invitesFailed } = effectiveBranchId ? branchInvites : allBranchInvites;
+  const loadingInvites = effectiveBranchId ? branchInvites.isPending : loadingBranches || allBranchInvites.isPending;
   const { data: classes, isPending: loadingClasses } = useGetClasses();
 
   const exportBranches = useMemo(() => {
@@ -397,9 +399,9 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             title="Login details sent"
             icon={<Send />}
             value={inviteStatus ? inviteStatus.invited.toLocaleString() : "—"}
-            loading={!!effectiveBranchId && loadingInvites}
-            error={!!effectiveBranchId && invitesFailed && !inviteStatus}
-            footer={effectiveBranchId ? "Active parents in this branch" : "Select a branch"}
+            loading={loadingInvites}
+            error={invitesFailed && !inviteStatus}
+            footer={effectiveBranchId ? "Active parents in this branch" : "Active parents in all branches"}
             badge={
               inviteStatus && inviteStatus.totalActive > 0
                 ? { label: `${((inviteStatus.invited / inviteStatus.totalActive) * 100).toFixed(1)}%` }
@@ -412,9 +414,9 @@ const ParentsView = ({ saved }: { saved?: SavedView<ViewFilter> }) => {
             icon={<Clock />}
             className="col-span-2 lg:col-span-1"
             value={inviteStatus ? inviteStatus.pending.toLocaleString() : "—"}
-            loading={!!effectiveBranchId && loadingInvites}
-            error={!!effectiveBranchId && invitesFailed && !inviteStatus}
-            footer={effectiveBranchId ? "Not yet invited" : "Select a branch"}
+            loading={loadingInvites}
+            error={invitesFailed && !inviteStatus}
+            footer={effectiveBranchId ? "Not yet invited" : "Not yet invited, all branches"}
           />
         </PastelCards>
       </PermissionCheck>

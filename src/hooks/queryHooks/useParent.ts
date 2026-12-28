@@ -14,7 +14,7 @@ import {
   validateParentsUpload,
 } from "@/api/parent";
 import { parentKeys } from "@/queries/parent";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, useQueries } from "@tanstack/react-query";
 
 export const useAddParent = () => {
   const queryClient = useQueryClient();
@@ -93,6 +93,35 @@ export const useSendParentInvites = () => {
 
 // Branch totals for the invites screen: how many parents already have their login
 // details and how many the next send would target.
+// The status endpoint needs a branch, so the "all branches" figures are each branch's counts added up.
+// Shares its cache entries with useParentInviteStatus.
+export const useParentInviteStatusTotals = ({ branchIds, enabled }: { branchIds: number[]; enabled?: boolean }) =>
+  useQueries({
+    queries: branchIds.map(branchId => ({
+      queryKey: parentKeys.parentInviteStatus(branchId),
+      queryFn: () => getParentInviteStatus(branchId),
+      enabled: enabled !== false,
+      retry: false,
+      staleTime: 0,
+    })),
+    combine: results => {
+      const statuses = results.flatMap(result => (result.data ? [result.data] : []));
+      // A total that is missing a branch would be wrong, so there is none until every branch has answered.
+      const complete = results.length > 0 && statuses.length === results.length;
+      return {
+        data: complete
+          ? statuses.reduce((sum, status) => ({
+              totalActive: sum.totalActive + status.totalActive,
+              invited: sum.invited + status.invited,
+              pending: sum.pending + status.pending,
+            }))
+          : undefined,
+        isPending: results.some(result => result.isLoading),
+        isError: results.some(result => result.isError),
+      };
+    },
+  });
+
 export const useParentInviteStatus = ({ branchId, enabled, refetchInterval }: { branchId?: number; enabled?: boolean; refetchInterval?: number }) => {
   return useQuery({
     queryKey: parentKeys.parentInviteStatus(branchId),

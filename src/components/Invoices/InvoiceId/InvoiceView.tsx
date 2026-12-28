@@ -1,5 +1,6 @@
 "use client";
 import { Avatar } from "@/components/Avatar";
+import Link from "next/link";
 import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InvoiceDetailResponse } from "./invoiceIdTypes";
@@ -7,6 +8,8 @@ import { UNNAMED_STUDENT } from "../types";
 import { Term, Terms } from "@/api/types";
 import { useGetTerms } from "@/hooks/queryHooks/useTerm";
 import { useLoggedInUser } from "@/hooks/useLoggedInUser";
+import { canViewStudentParentRecords } from "@/lib/permissions/students-and-parents";
+import { studentPath } from "@/lib/studentDuplicates";
 import { toTitleCase } from "@/lib/utils";
 
 type InvoiceViewProps = {
@@ -33,7 +36,8 @@ const getInitials = (name?: string) =>
 
 export const InvoiceView = ({ invoice, loading }: InvoiceViewProps) => {
   // The invoice only carries the term. Its session is known when the term belongs to the active session.
-  const { data: termList } = useGetTerms(useLoggedInUser()?.schoolId);
+  const user = useLoggedInUser();
+  const { data: termList } = useGetTerms(user?.schoolId);
   const session = termList?.data as Terms | undefined;
   const sessionName = session?.terms?.some((t: Term) => t.termId === invoice?.termId) ? session.academicSessionName : "";
   const termName = invoice?.termName ? `${toTitleCase(invoice.termName)}${/term/i.test(invoice.termName) ? "" : " term"}` : "";
@@ -43,6 +47,9 @@ export const InvoiceView = ({ invoice, loading }: InvoiceViewProps) => {
   }
 
   const overdue = !!invoice?.dueDate && new Date(invoice.dueDate) < new Date() && (invoice?.outstandingBalance ?? 0) > 0;
+
+  const studentName = invoice?.issueTo?.name?.trim() || UNNAMED_STUDENT;
+  const studentHref = invoice?.issueTo?.id && canViewStudentParentRecords(user?.permissions) ? studentPath(invoice.issueTo.id) : null;
 
   return (
     <div className="border-border-default bg-bg-default shadow-light grid overflow-hidden rounded-2xl border lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -56,7 +63,15 @@ export const InvoiceView = ({ invoice, loading }: InvoiceViewProps) => {
         )}
         <div className="min-w-0">
           <p className="text-sm text-[#5b5a6b]">Issued to</p>
-          <p className="truncate text-lg font-semibold text-[#1c1b29]">{invoice?.issueTo?.name?.trim() || UNNAMED_STUDENT}</p>
+          <p className="truncate text-lg font-semibold text-[#1c1b29]">
+            {studentHref ? (
+              <Link href={studentHref} className="underline-offset-4 hover:underline">
+                {studentName}
+              </Link>
+            ) : (
+              studentName
+            )}
+          </p>
         </div>
       </div>
 
