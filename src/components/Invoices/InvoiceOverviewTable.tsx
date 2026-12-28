@@ -122,7 +122,7 @@ export const InvoiceOverviewTable = ({ invoices, loading, page, setPage, pageSiz
             >
               <span>Delete Invoice{selectedRows.length !== 1 && "s"}</span>
             </Button>
-            {blockedCount > 0 && <span className="text-text-muted ml-1 text-sm">Only fully paid invoices can be deleted.</span>}
+            {blockedCount > 0 && <span className="text-text-muted ml-1 text-sm">Only paid or unpaid invoices can be deleted.</span>}
           </PermissionCheck>
         </div>
       )}
@@ -178,7 +178,7 @@ export const InvoiceOverviewTable = ({ invoices, loading, page, setPage, pageSiz
           <div className="bg-bg-basic-orange-subtle border-border-default text-text-subtle shadow-light flex items-center gap-3 rounded-sm border px-2.5 py-2.5 text-sm font-normal">
             <WarningIcon />
             <p>
-              {blockedCount > 0 && `${blockedCount} selected invoice${blockedCount === 1 ? " is" : "s are"} not fully paid and will be kept. `}
+              {blockedCount > 0 && `${blockedCount} selected invoice${blockedCount === 1 ? " is" : "s are"} not paid or unpaid and will be kept. `}
               Invoices auto-generated from a fee can&apos;t be deleted this way and will be skipped. Everything else is removed permanently.
             </p>
           </div>
