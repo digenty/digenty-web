@@ -1,6 +1,6 @@
 "use client";
 import { DeleteBin, Edit, Printer } from "@digenty/icons";
-import React from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
@@ -8,11 +8,12 @@ import { useBreadcrumb } from "@/hooks/useBreadcrumb";
 import { useRouter } from "next/navigation";
 import { useDeleteInvoice, useDownloadInvoicePdf } from "@/hooks/queryHooks/useInvoice";
 import { toast } from "@/components/Toast";
+import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canDeleteInvoices, canManageInvoices } from "@/lib/permissions/invoices";
 import { getApiErrorReason } from "@/lib/apiError";
 import { getBadge } from "@/components/StudentAndParent/Students/StudentProfile/StudentInvoiceTable";
-import { formatInvoiceStatus } from "@/components/Invoices/types";
+import { canDeleteInvoiceStatus, formatInvoiceStatus } from "@/components/Invoices/types";
 
 type InvoiceIdHeaderProps = {
   invoiceNumber?: string;
@@ -24,6 +25,7 @@ type InvoiceIdHeaderProps = {
 
 export const InvoiceIdHeader = ({ invoiceNumber, invoiceId, urlInvoiceId, loading, status }: InvoiceIdHeaderProps) => {
   const router = useRouter();
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const { mutate: deleteInvoice, isPending: deleting } = useDeleteInvoice();
   const { mutate: downloadPdf, isPending: downloadingPdf } = useDownloadInvoicePdf();
 
@@ -37,6 +39,7 @@ export const InvoiceIdHeader = ({ invoiceNumber, invoiceId, urlInvoiceId, loadin
     deleteInvoice(String(invoiceId), {
       onSuccess: () => {
         toast({ title: "Invoice deleted", type: "success" });
+        setConfirmOpen(false);
         router.push("/staff/invoices");
       },
       onError: (error: unknown) => {
@@ -90,16 +93,6 @@ export const InvoiceIdHeader = ({ invoiceNumber, invoiceId, urlInvoiceId, loadin
           </>
         ) : (
           <>
-            {/* <PermissionCheck permissionUtility={canDeleteInvoices}>
-              <Button
-                onClick={handleDelete}
-                disabled={deleting}
-                className="bg-bg-state-destructive text-text-white-default hover:bg-bg-state-destructive-hover! flex h-8 w-22! items-center gap-1 px-2.5! py-1.5!"
-              >
-                {deleting ? <Spinner className="text-text-white-default size-4" /> : <DeleteBin fill="var(--color-icon-white-default)" />}
-                {deleting ? "Deleting..." : "Delete"}
-              </Button>
-            </PermissionCheck> */}
             <PermissionCheck permissionUtility={canManageInvoices}>
               <Button
                 onClick={() => router.push(`/staff/invoices/edit-invoice?id=${invoiceId}`)}
@@ -117,9 +110,31 @@ export const InvoiceIdHeader = ({ invoiceNumber, invoiceId, urlInvoiceId, loadin
               {downloadingPdf ? <Spinner className="size-4" /> : <Printer fill="var(--color-icon-default-muted)" />}
               {downloadingPdf ? "..." : "Print"}
             </Button>
+            {canDeleteInvoiceStatus(status) && (
+              <PermissionCheck permissionUtility={canDeleteInvoices}>
+                <Button
+                  onClick={() => setConfirmOpen(true)}
+                  className="bg-bg-state-destructive text-text-white-default hover:bg-bg-state-destructive-hover! flex h-10 items-center gap-1.5 rounded-xl px-4"
+                >
+                  <DeleteBin fill="var(--color-icon-white-default)" />
+                  Delete
+                </Button>
+              </PermissionCheck>
+            )}
           </>
         )}
       </div>
+
+      <ConfirmDelete
+        open={confirmOpen}
+        setOpen={setConfirmOpen}
+        title="Delete Invoice?"
+        actionLabel="Delete Invoice"
+        isPending={deleting}
+        onConfirm={handleDelete}
+      >
+        You are about to permanently delete invoice {invoiceNumber}. This action cannot be undone.
+      </ConfirmDelete>
     </div>
   );
 };
