@@ -1,12 +1,13 @@
 "use client";
 
+import { useSettingsNav } from "@/hooks/useSettingsNav";
 import { useSidebarStore } from "@/store";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SETTINGS_NAV } from "../../settingsConstants";
 
 export const SettingsHeader = () => {
   const pathname = usePathname();
+  const settingsNav = useSettingsNav();
   const { isSidebarOpen } = useSidebarStore();
 
   return (
@@ -18,7 +19,7 @@ export const SettingsHeader = () => {
       }}
     >
       <div className="hide-scrollbar flex w-full flex-nowrap items-center justify-start gap-2 overflow-x-auto px-8 py-3">
-        {SETTINGS_NAV.map(item => {
+        {settingsNav.map(item => {
           const isActive = pathname === item.url || pathname.startsWith(item.url + "/staff/");
 
           return (

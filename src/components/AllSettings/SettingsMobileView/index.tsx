@@ -1,13 +1,14 @@
 import { ArrowRightS } from "@digenty/icons";
 import { Avatar } from "@/components/Avatar";
 
+import { useSettingsNav } from "@/hooks/useSettingsNav";
 import { useGetSchoolDetails } from "@/hooks/queryHooks/useSchool";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SETTINGS_NAV } from "../settingsConstants";
 
 export const SettingsMobileNav = () => {
   const pathname = usePathname();
+  const settingsNav = useSettingsNav();
   const { data: schoolResponse } = useGetSchoolDetails();
 
   return (
@@ -21,7 +22,7 @@ export const SettingsMobileNav = () => {
         </div>
       </div>
       <div className="flex flex-col gap-2 rounded-md p-0">
-        {SETTINGS_NAV.map(item => {
+        {settingsNav.map(item => {
           const active = pathname === item.url;
 
           return (

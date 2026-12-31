@@ -1,5 +1,6 @@
 import { AddFill, DeleteBin2, Edit } from "@digenty/icons";
 import { ClassLevel, CommentAuthorTitle, PrincipalsComment } from "@/api/types";
+import { COMMENT_AUTHOR_TITLES } from "@/queries/result";
 
 import { PermissionCheck } from "@/components/ModulePermissionsWrapper/PermissionCheck";
 import { canManageSettings } from "@/lib/permissions/settings";
@@ -30,16 +31,8 @@ const defaultRow = (): CommentRow => ({
   comment: "",
 });
 
-const AUTHOR_TITLE_LABELS: Record<CommentAuthorTitle, string> = {
-  PRINCIPAL: "Principal",
-  HEAD_MASTER: "Head Master",
-  HEAD_MISTRESS: "Head Mistress",
-  HEAD_OF_SCHOOL: "Head of School",
-  HEAD_TEACHER: "Head Teacher",
-};
-
-const AUTHOR_TITLE_OPTIONS: { value: CommentAuthorTitle; label: string }[] = (Object.keys(AUTHOR_TITLE_LABELS) as CommentAuthorTitle[]).map(
-  value => ({ value, label: AUTHOR_TITLE_LABELS[value] }),
+const AUTHOR_TITLE_OPTIONS: { value: CommentAuthorTitle; label: string }[] = (Object.keys(COMMENT_AUTHOR_TITLES) as CommentAuthorTitle[]).map(
+  value => ({ value, label: COMMENT_AUTHOR_TITLES[value] }),
 );
 
 const COMMENT_LABELS: Record<CommentAuthorTitle, string> = {
@@ -113,7 +106,7 @@ const CommentSetup = ({ rows, onChange, isEditing, setIsEditing, isLoading, auth
         </div>
         <div className="text-text-default text-md font-semibold">{commentLabel} Automation</div>
         <div className="text-text-muted text-sm">
-          Auto-generate {AUTHOR_TITLE_LABELS[authorTitle].toLowerCase()} comments based on student average scores.
+          Auto-generate {COMMENT_AUTHOR_TITLES[authorTitle].toLowerCase()} comments based on student average scores.
         </div>
       </div>
 

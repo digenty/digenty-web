@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   ColorFilter,
   DoorOpen,
+  Draft,
   FileList3,
   Global,
   GraduationCap,
@@ -46,6 +47,7 @@ import { NavigationType } from "./types";
 import { canViewClassesAndSubjects } from "@/lib/permissions/classes-and-subjects";
 import { canViewAttendance } from "@/lib/permissions/attendance";
 import { canViewDailyDiary } from "@/lib/permissions/daily-diary";
+import { canViewLessonNotes } from "@/lib/permissions/lesson-notes";
 import { canViewFinanceReport } from "@/lib/permissions/finance-report";
 import { canViewFeeCollection } from "@/lib/permissions/fee-collection";
 import { canViewExpenses } from "@/lib/permissions/expenses";
@@ -130,6 +132,16 @@ export const Sidebar = () => {
                 title: "Daily Diary",
                 url: "daily-diary",
                 icon: BookOpen,
+              },
+            ]
+          : []),
+
+        ...(canViewLessonNotes(user?.permissions)
+          ? [
+              {
+                title: "Lesson Notes",
+                url: "lesson-notes",
+                icon: Draft,
               },
             ]
           : []),
