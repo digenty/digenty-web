@@ -5,18 +5,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGetBranches } from "@/hooks/queryHooks/useBranch";
 import { useGetSchoolDetails } from "@/hooks/queryHooks/useSchool";
 import { useBreadcrumb } from "@/hooks/useBreadcrumb";
+import { useSettingsNav } from "@/hooks/useSettingsNav";
 import { cn } from "@/lib/utils";
 import { ArrowRightS } from "@digenty/icons";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { NAV_META, SETTINGS_NAV } from "./settingsConstants";
+import { NAV_META } from "./settingsConstants";
 
 type Attention = { key: string; title: string; text: string; cta: string; href: string; tone: "red" | "amber" };
 
 export const SettingsHub = () => {
   useBreadcrumb([{ label: "Settings", url: "/staff/settings" }]);
 
+  const settingsNav = useSettingsNav();
   const [query, setQuery] = useState("");
   const { data: schoolResponse, isLoading: loadingSchool } = useGetSchoolDetails();
   const { data: branchesResponse } = useGetBranches();
@@ -75,7 +77,7 @@ export const SettingsHub = () => {
   const percent = Math.round((doneCount / checklist.length) * 100);
 
   const q = query.trim().toLowerCase();
-  const items = SETTINGS_NAV.filter(item => {
+  const items = settingsNav.filter(item => {
     if (!q) return true;
     const meta = NAV_META[item.url];
     return item.label.toLowerCase().includes(q) || meta?.description.toLowerCase().includes(q);
@@ -177,7 +179,7 @@ export const SettingsHub = () => {
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {items.map(item => {
               const meta = NAV_META[item.url];
-              const isLast = item.url === SETTINGS_NAV[SETTINGS_NAV.length - 1].url && !q;
+              const isLast = item.url === settingsNav[settingsNav.length - 1].url && !q;
               const summary =
                 item.url === "/staff/settings/general" && school
                   ? [school.name, branchCount ? `${branchCount} branch${branchCount > 1 ? "es" : ""}` : null, school.country]

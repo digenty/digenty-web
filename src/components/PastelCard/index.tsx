@@ -3,10 +3,10 @@
 import { useRetryFailed } from "@/hooks/useRetryFailed";
 import { cn } from "@/lib/utils";
 import { ArrowDown, ArrowUp, RotateCw } from "lucide-react";
-import { CSSProperties, ReactNode } from "react";
+import { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { Skeleton } from "../ui/skeleton";
 
-export type PastelCardTone = "pink" | "yellow" | "blue" | "lilac";
+export type PastelCardTone = "pink" | "yellow" | "blue" | "lilac" | "coral" | "green";
 
 // Fixed pastel fills (not themed) so the dark text stays readable in light and dark mode alike.
 const TONE_CLASSES: Record<PastelCardTone, string> = {
@@ -14,6 +14,8 @@ const TONE_CLASSES: Record<PastelCardTone, string> = {
   yellow: "bg-[#FFD166]",
   blue: "bg-[#C7DCFF]",
   lilac: "bg-[#D6C2FF]",
+  coral: "bg-[#F7A1A8]",
+  green: "bg-[#ABEFC6]",
 };
 
 export type PastelCardBadge = {
@@ -37,6 +39,9 @@ export type PastelCardProps = {
   valueText?: string;
   /** Icon shown in a white tile at the top right. Its fill is forced dark so it reads on the white tile in dark mode too. */
   icon?: ReactNode;
+  /** Makes the whole card a toggle, e.g. a tile that filters the list below it. */
+  onClick?: () => void;
+  selected?: boolean;
   className?: string;
 };
 
@@ -45,12 +50,31 @@ const CHAR_WIDTH = 0.62;
 const fitTo = (text?: string) => ({ "--fit": text ? `${(100 / (text.length * CHAR_WIDTH)).toFixed(2)}cqi` : "100rem" }) as CSSProperties;
 
 /** A pastel summary tile: title, big value, and a footer line with an optional badge. */
-export const PastelCard = ({ title, value, tone, footer, badge, loading, error, valueText, icon, className }: PastelCardProps) => {
+export const PastelCard = ({ title, value, tone, footer, badge, loading, error, valueText, icon, onClick, selected, className }: PastelCardProps) => {
   const retry = useRetryFailed();
   const text = valueText ?? (typeof value === "string" || typeof value === "number" ? String(value) : undefined);
 
   return (
-    <div className={cn("flex min-w-0 flex-col justify-between gap-6 rounded-2xl p-4 text-[#1c1b29] md:p-5", TONE_CLASSES[tone], className)}>
+    <div
+      {...(onClick && {
+        role: "button",
+        tabIndex: 0,
+        "aria-pressed": selected,
+        onClick,
+        onKeyDown: (event: KeyboardEvent) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          onClick();
+        },
+      })}
+      className={cn(
+        "flex min-w-0 flex-col justify-between gap-6 rounded-2xl p-4 text-[#1c1b29] md:p-5",
+        TONE_CLASSES[tone],
+        onClick && "focus-visible:ring-border-highlight cursor-pointer focus-visible:ring-2 focus-visible:outline-none",
+        selected && "ring-2 ring-[#1c1b29] ring-inset",
+        className,
+      )}
+    >
       <div className="flex items-start justify-between gap-2">
         <span className="min-w-0 text-sm font-medium break-words">{title}</span>
         {icon && (

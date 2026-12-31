@@ -1,15 +1,17 @@
 "use client";
 
+import { useSettingsNav } from "@/hooks/useSettingsNav";
 import { cn } from "@/lib/utils";
 import { Home2 } from "@digenty/icons";
 import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { NAV_META, SETTINGS_NAV, isNavActive } from "./settingsConstants";
+import { NAV_META, isNavActive } from "./settingsConstants";
 
 /** Left menu of every settings section, shown beside a settings page on large screens. */
 const SideNavInner = () => {
   const pathname = usePathname();
+  const settingsNav = useSettingsNav();
   const view = useSearchParams().get("view");
 
   return (
@@ -26,7 +28,7 @@ const SideNavInner = () => {
           <span className="text-text-muted block text-xs">What needs your attention</span>
         </span>
       </Link>
-      {SETTINGS_NAV.map(item => {
+      {settingsNav.map(item => {
         const active = isNavActive(item.url, pathname, view);
         return (
           <Link

@@ -18,6 +18,8 @@ export type RichEditorInstance = {
   toggleUnderline: () => void;
   toggleOrderedList: () => void;
   toggleBulletList: () => void;
+  /** Turns the current line into a heading, or back into plain text. */
+  toggleHeading: (tag: "H3" | "H4") => void;
   insertLink: (url: string) => void;
   removeLink: () => void;
   insertImage: (src: string, alt: string) => void;
@@ -65,6 +67,7 @@ export function useRichEditor({
         if (node.nodeName === "OL") next.add("orderedList");
         if (node.nodeName === "UL") next.add("bulletList");
         if (node.nodeName === "A") next.add("link");
+        if (["H3", "H4", "TABLE"].includes(node.nodeName)) next.add(node.nodeName);
         node = node.parentNode;
       }
     }
@@ -184,6 +187,7 @@ export function useRichEditor({
     toggleUnderline: () => exec("underline"),
     toggleOrderedList: () => exec("insertOrderedList"),
     toggleBulletList: () => exec("insertUnorderedList"),
+    toggleHeading: tag => exec("formatBlock", formatsRef.current.has(tag) ? "P" : tag),
     insertLink,
     removeLink,
     insertHTML,
@@ -201,9 +205,11 @@ type RichEditorContentProps = {
   /** HTML string used to seed the editor on first mount. */
   initialContent?: string;
   className?: string;
+  /** Accessible name, for editors without a visible label. */
+  label?: string;
 };
 
-export function RichEditorContent({ editor, initialContent, className }: RichEditorContentProps) {
+export function RichEditorContent({ editor, initialContent, className, label }: RichEditorContentProps) {
   const [isEmpty, setIsEmpty] = useState(!initialContent);
 
   // Seed content synchronously before first paint to avoid a flash of empty editor
@@ -212,7 +218,7 @@ export function RichEditorContent({ editor, initialContent, className }: RichEdi
     if (!el || !initialContent) return;
     el.innerHTML = initialContent;
     const text = el.textContent?.trim() ?? "";
-    setIsEmpty(!text && !el.querySelector("img"));
+    setIsEmpty(!text && !el.querySelector("img, table"));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- run once on mount
 
   // Track emptiness for external setContent() calls (e.g. form reset)
@@ -221,7 +227,7 @@ export function RichEditorContent({ editor, initialContent, className }: RichEdi
     if (!el) return;
     const check = () => {
       const text = el.textContent?.trim() ?? "";
-      setIsEmpty(!text && !el.querySelector("img"));
+      setIsEmpty(!text && !el.querySelector("img, table"));
     };
     const observer = new MutationObserver(check);
     observer.observe(el, { childList: true, subtree: true, characterData: true });
@@ -234,6 +240,7 @@ export function RichEditorContent({ editor, initialContent, className }: RichEdi
         ref={editor.editorRef}
         contentEditable
         suppressContentEditableWarning
+        {...(label && { role: "textbox", "aria-multiline": true, "aria-label": label })}
         onInput={editor._handleInput}
         onKeyUp={editor._handleSelectionChange}
         onMouseUp={editor._handleSelectionChange}

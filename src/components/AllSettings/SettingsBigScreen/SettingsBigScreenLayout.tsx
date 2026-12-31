@@ -10,6 +10,7 @@ const SIDE_NAV_PAGES = [
   "/staff/settings/general",
   "/staff/settings/academic",
   "/staff/settings/attendance",
+  "/staff/settings/lesson-notes",
   "/staff/settings/result",
   "/staff/settings/invoice",
 ];

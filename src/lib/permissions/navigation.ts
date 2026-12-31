@@ -7,6 +7,7 @@ import { canViewDomain } from "./domain";
 import { canViewFeeCollection } from "./fee-collection";
 import { canViewFees } from "./fees";
 import { canViewInvoices } from "./invoices";
+import { canViewLessonNotes } from "./lesson-notes";
 import { canViewWebsiteCustomization } from "./website-customization";
 import { canViewStock } from "./stock";
 import { canViewStudentParentRecords } from "./students-and-parents";
@@ -16,6 +17,7 @@ const STAFF_ROUTES_BY_PRIORITY: { canView: (permissions: string[] | undefined) =
   { canView: canViewStudentParentRecords, url: "student-and-parent-record" },
   { canView: canViewClassesAndSubjects, url: "classes-and-subjects" },
   { canView: canViewAttendance, url: "attendance" },
+  { canView: canViewLessonNotes, url: "lesson-notes" },
   { canView: canViewAdmissionManagement, url: "admission-management" },
   { canView: canViewInvoices, url: "invoices" },
   { canView: canViewFees, url: "fees" },
